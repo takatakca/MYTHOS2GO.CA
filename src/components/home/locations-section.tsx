@@ -92,7 +92,11 @@ export function LocationsSection() {
             </div>
             {googleProfile.rating != null && (
               <a
-                href={store.google.reviewsUrl ?? externalPresence.discovery.google ?? pppBusiness.google.directionsUrl}
+                href={
+                  store.google.reviewsUrl ??
+                  externalPresence.discovery.google ??
+                  pppBusiness.google.directionsUrl
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 border border-border px-3 py-2 text-right focus-ppp hover:border-primary"

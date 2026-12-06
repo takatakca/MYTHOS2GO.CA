@@ -25,7 +25,12 @@ import { trackSupportRouted } from "@/lib/analytics";
 type Channel = SupportOrderChannel;
 
 const CHANNELS: { id: Channel; labelEn: string; labelFr: string; icon: typeof Store }[] = [
-  { id: "direct", labelEn: "Mythos & Go Direct (this site)", labelFr: "Mythos & Go Direct (ce site)", icon: Store },
+  {
+    id: "direct",
+    labelEn: "Mythos & Go Direct (this site)",
+    labelFr: "Mythos & Go Direct (ce site)",
+    icon: Store,
+  },
   { id: "phone", labelEn: "Called it in", labelFr: "Commandé par téléphone", icon: Phone },
   { id: "uber_eats", labelEn: "Uber Eats", labelFr: "Uber Eats", icon: Package },
   { id: "doordash", labelEn: "DoorDash", labelFr: "DoorDash", icon: Package },

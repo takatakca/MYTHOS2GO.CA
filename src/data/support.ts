@@ -352,8 +352,10 @@ export const faqEntries: FaqEntry[] = [
   {
     id: "marketplace-vs-direct",
     category: "ordering",
-    questionEn: "What's the difference between Mythos & Go Direct and ordering through a delivery app?",
-    questionFr: "Quelle est la différence entre Mythos & Go Direct et une application de livraison?",
+    questionEn:
+      "What's the difference between Mythos & Go Direct and ordering through a delivery app?",
+    questionFr:
+      "Quelle est la différence entre Mythos & Go Direct et une application de livraison?",
     answerEn:
       "Mythos & Go Direct means you're ordering straight from this website or by phone — Mythos & Go handles the whole order. Uber Eats, DoorDash and SkipTheDishes are separate marketplaces: they own the order, the courier and the refund process for anything placed through them.",
     answerFr:

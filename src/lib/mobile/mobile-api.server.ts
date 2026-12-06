@@ -22,8 +22,7 @@ import {
   brandPhone,
   liveLinks,
   orderLinkUrl,
-  type Brand,
-} from "@/config/brands";
+  type Brand, DEFAULT_BRAND_ID } from "@/config/brands";
 import { itemForClover, kitchenAddress } from "@/lib/brand/facts";
 import { brandMarkSvg } from "@/components/brand/brand-mark";
 import {
@@ -99,8 +98,8 @@ function brandView(brand: Brand, origin: string) {
     url: `https://${brand.domain}`,
     icon: brand.icon,
     // Mythos & Go keeps its own artwork; the other brands use their text-logo mark (the same SVG the website shows).
-    logo: brand.id === "ppp" ? abs(origin, "/brand/ppp-pizzeria-logo.png") : null,
-    markSvg: brand.id === "ppp" ? null : brandMarkSvg(brand),
+    logo: null,
+    markSvg: brandMarkSvg(brand),
     colors: {
       primary: brand.primary || "#d61f1f",
       accent: brand.accent || "#ffc93c",
@@ -210,7 +209,7 @@ export function mobileCatalog(
     })),
     brands: [...BRANDS]
       .sort((a, b) =>
-        a.id === "ppp" ? -1 : b.id === "ppp" ? 1 : a.name.localeCompare(b.name, "fr"),
+        a.id === DEFAULT_BRAND_ID ? -1 : b.id === DEFAULT_BRAND_ID ? 1 : a.name.localeCompare(b.name, "fr"),
       )
       .map((b) => brandView(b, origin))
       .map((b) => ({

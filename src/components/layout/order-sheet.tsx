@@ -5,7 +5,7 @@ import { DeliveryAddressSheet } from "@/components/order/delivery-address-sheet"
 import { usePPP, useSelectedLocation } from "@/context/ppp-store";
 import { orderChannels } from "@/lib/channels";
 import { useBrand, useOrderingChannels } from "@/context/brand";
-import { brandPhone } from "@/config/brands";
+import { brandPhone, DEFAULT_BRAND_ID } from "@/config/brands";
 import { trackExternalOrder } from "@/lib/analytics";
 import { startOrder } from "@/lib/order";
 
@@ -29,7 +29,9 @@ export function OrderSheet() {
   const direct = channels.find((c) => c.id === "direct");
   const pppPhone = channels.find((c) => c.id === "phone");
   const phone =
-    brand.id === "ppp" ? pppPhone : { ...pppPhone, href: `tel:${brandPhone(brand).e164}` };
+    brand.id === DEFAULT_BRAND_ID
+      ? pppPhone
+      : { ...pppPhone, href: `tel:${brandPhone(brand).e164}` };
 
   const beginDirect = () => {
     const result = startOrder({ locationId, mode, channel: "direct" });

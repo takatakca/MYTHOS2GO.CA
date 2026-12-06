@@ -126,7 +126,10 @@ function ConnectPage() {
                     `${googleProfile.reviewCount} Google reviews`,
                     `${googleProfile.reviewCount} avis Google`,
                   )}`
-                : t("No Google rating published yet.", "Aucune note Google publiée pour l'instant.")}
+                : t(
+                    "No Google rating published yet.",
+                    "Aucune note Google publiée pour l'instant.",
+                  )}
             </p>
             <ul className="mt-4 grid gap-2">
               {[
@@ -136,18 +139,18 @@ function ConnectPage() {
               ]
                 .filter((d): d is { name: string; href: string } => typeof d.href === "string")
                 .map((d) => (
-                <li key={d.name}>
-                  <a
-                    href={d.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between border border-border px-4 py-3 text-sm uppercase tracking-widest transition-colors hover:border-primary focus-ppp"
-                  >
-                    {d.name}
-                    <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                </li>
-              ))}
+                  <li key={d.name}>
+                    <a
+                      href={d.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between border border-border px-4 py-3 text-sm uppercase tracking-widest transition-colors hover:border-primary focus-ppp"
+                    >
+                      {d.name}
+                      <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  </li>
+                ))}
             </ul>
           </div>
 

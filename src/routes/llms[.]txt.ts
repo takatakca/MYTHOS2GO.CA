@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND_ID } from "@/config/brands";
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { currentBrand } from "@/lib/brand/current";
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/llms.txt")({
     handlers: {
       GET: async () => {
         const brand = currentBrand();
-        const body = brand.id === "ppp" ? hubLlmsTxt() : llmsTxt(brand);
+        const body = brand.id === DEFAULT_BRAND_ID ? hubLlmsTxt() : llmsTxt(brand);
         return new Response(body, {
           headers: {
             "Content-Type": "text/plain; charset=utf-8",

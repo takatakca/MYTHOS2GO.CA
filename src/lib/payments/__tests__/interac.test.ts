@@ -13,7 +13,7 @@ import {
   retryInteracKitchen,
 } from "../interac.server";
 
-const PITA = "pita-wrap-mixte-shish-taouk-shawarma";
+const PITA = "pita-wrap-gyros";
 
 function pitaCombo() {
   const groups = menuItems.find((i) => i.id === PITA)!.modifierGroups!;
@@ -139,7 +139,7 @@ describe("Interac e-Transfer (manual)", () => {
     expect(order.total).toBe(2698 + (order.tax ?? 0) + 300);
     expect(order.interac!.lines).toEqual([
       expect.objectContaining({
-        name: "2 × Pita / Wrap Mixte — Shish Taouk & Shawarma",
+        name: "2 × Pita / Wrap Gyros",
         price: 2698,
       }),
       { name: "Pourboire / Tip", price: 300 },

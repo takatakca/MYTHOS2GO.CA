@@ -37,7 +37,7 @@ import { resetOrderStoreForTests } from "@/lib/orders/order-store.server";
 import { resetIdempotencyForTests } from "@/lib/orders/idempotency";
 import type { ModifierGroup } from "@/data/catalog-types";
 
-const PITA = "pita-wrap-mixte-shish-taouk-shawarma";
+const PITA = "pita-wrap-gyros";
 const pita = () => menuItems.find((i) => i.id === PITA)!;
 const group = (label: RegExp) => pita().modifierGroups!.find((g) => label.test(g.labelFr))!;
 
@@ -386,7 +386,7 @@ describe("cart -> Clover Hosted Checkout", () => {
     expect(priced.ok).toBe(true);
     if (!priced.ok) return;
     expect(priced.lines[0]).toMatchObject({
-      cloverItemId: "MKHYNCFYDQXQY",
+      cloverItemId: "R06FJ1J754K70",
       basePrice: 849,
       unitPrice: 1349,
       quantity: 2,
@@ -410,7 +410,7 @@ describe("cart -> Clover Hosted Checkout", () => {
     const soldOut = {
       ...cloverSnapshot,
       items: cloverSnapshot.items.map((i) =>
-        i.id === "MKHYNCFYDQXQY" ? { ...i, available: false } : i,
+        i.id === "R06FJ1J754K70" ? { ...i, available: false } : i,
       ),
     };
     const out = priceCloverCart(
@@ -446,7 +446,7 @@ describe("cart -> Clover Hosted Checkout", () => {
     expect(body.redirectUrls.success).toBe("https://pppmtl.com/orders/ord_1?paid=1");
     const line = body.shoppingCart.lineItems[0]!;
     expect(line).toMatchObject({
-      name: "Pita / Wrap Mixte — Shish Taouk & Shawarma",
+      name: "Pita / Wrap Gyros",
       price: 1349,
       unitQty: 1,
       taxRates: [
@@ -530,7 +530,7 @@ describe("universal menu from Clover", () => {
     const orders = menu.categories.map((c) => c.sortOrder);
     expect([...orders].sort((a, b) => a - b)).toEqual(orders);
     const p = menu.products.find((x) => x.id === PITA)!;
-    expect(p.externalId).toBe("MKHYNCFYDQXQY");
+    expect(p.externalId).toBe("R06FJ1J754K70");
     expect(p.price).toBe(849);
     expect(p.modifierGroups.find((g) => g.nameFr.startsWith("Trio"))?.choices[0]?.priceDelta).toBe(
       500,

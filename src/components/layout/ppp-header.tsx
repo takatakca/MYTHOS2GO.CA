@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown, MapPin, Menu, Mic, Search, User, X } from "lucide-react";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { useBrand, useOrderingChannels } from "@/context/brand";
-import { KITCHENS } from "@/config/brands";
+import { KITCHENS, DEFAULT_BRAND_ID } from "@/config/brands";
 import { trackExternalOrder, trackSocialLink } from "@/lib/analytics";
 import { pppSocials } from "@/components/home/follow-ppp";
 import { PPPLogo } from "@/components/brand/ppp-logo";
@@ -46,7 +46,7 @@ export function PPPHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const brand = useBrand();
-  const isPPP = brand.id === "ppp";
+  const isPPP = brand.id === DEFAULT_BRAND_ID;
   const { lang } = usePPP();
   const orderingChannels = useOrderingChannels(lang);
   const kitchenLabel = isPPP

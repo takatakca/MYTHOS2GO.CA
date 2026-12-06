@@ -9,6 +9,8 @@ import comboBurger from "@/assets/combo-burger.jpg";
 import menuRotisserie from "@/assets/menu-rotisserie.jpg";
 
 import { pppBusiness } from "@/config/business";
+import { brandDishIds, DEFAULT_BRAND_ID, getBrand } from "@/config/brands";
+import { cloverItemMap } from "@/config/clover-item-map";
 import { externalPresence } from "@/config/external-presence";
 import { generatedCategories, generatedItems } from "@/data/catalog.generated";
 import { mostOrderedItemIds } from "@/data/collections.generated";
@@ -119,7 +121,7 @@ export interface Location {
 
 const NDG = "loc-ndg-somerled";
 
-export const categories: MenuCategory[] = generatedCategories.map((c) => ({ ...c }));
+const allCategories: MenuCategory[] = generatedCategories.map((c) => ({ ...c }));
 
 /**
  * 175 published NDG items across 17 categories, generated from the restaurant's
@@ -132,7 +134,8 @@ const popularSet = new Set(mostOrderedItemIds);
  * Every site item carries its Clover item's real price, options, photo and availability (`withClover`); the
  * names, categories and placement stay the site's own.
  */
-export const menuItems: MenuItem[] = generatedItems.map((generated) => {
+/** The whole shared Clover catalog (sister brands read their dishes from here). */
+export const catalogItems: MenuItem[] = generatedItems.map((generated) => {
   const i = withClover(generated);
   return {
     ...i,
@@ -144,53 +147,23 @@ export const menuItems: MenuItem[] = generatedItems.map((generated) => {
   };
 });
 
-/** Offer cards show the real Clover price and photo of the item they promote. */
-function fromItem(itemId: string, fallbackImage: string) {
-  const item = menuItems.find((i) => i.id === itemId);
-  return { price: item?.price ?? null, image: item?.image ?? fallbackImage };
-}
+/**
+ * What THIS site sells: only the dishes of the home brand (Mythos & Go), picked through the owner's Clover ids
+ * (src/config/brands.ts). The catalog is shared; the storefront is not.
+ */
+const siteIdByClover = new Map(cloverItemMap.map((slot) => [slot.clover, slot.site]));
+const homeSiteIds = new Set(
+  brandDishIds(getBrand(DEFAULT_BRAND_ID))
+    .map((cloverId) => siteIdByClover.get(cloverId))
+    .filter((id): id is string => Boolean(id)),
+);
+export const menuItems: MenuItem[] = catalogItems.filter((i) => homeSiteIds.has(i.id));
+export const categories: MenuCategory[] = allCategories.filter((c) =>
+  menuItems.some((i) => i.categoryId === c.id),
+);
 
-export const offers: Offer[] = [
-  {
-    id: "off-3mcx",
-    titleEn: "3 pc chicken + fries + coleslaw + Pepsi",
-    titleFr: "3 MCX poulet + frites + salade de chou + Pepsi",
-    descriptionEn: "The 3-piece fried chicken combo: fries, sauce, coleslaw and a Pepsi.",
-    descriptionFr: "Le combo poulet frit 3 morceaux : frites, sauce, salade de chou et Pepsi.",
-    ...fromItem("3-mcx-frites-sauce-salade-de-chou-pepsi", foodChicken),
-    compareAtPrice: null,
-    locationIds: [NDG],
-    modes: ["pickup", "delivery"],
-    startsAt: null,
-    endsAt: null,
-  },
-  {
-    id: "off-4mcx",
-    titleEn: "4 pc chicken + fries + coleslaw + Pepsi",
-    titleFr: "4 MCX poulet + frites + salade de chou + Pepsi",
-    descriptionEn: "The 4-piece fried chicken combo: fries, sauce, coleslaw and a Pepsi.",
-    descriptionFr: "Le combo poulet frit 4 morceaux : frites, sauce, salade de chou et Pepsi.",
-    ...fromItem("4-mcx-frites-sauce-salade-de-chou-pepsi", foodChicken),
-    compareAtPrice: null,
-    locationIds: [NDG],
-    modes: ["pickup", "delivery"],
-    startsAt: null,
-    endsAt: null,
-  },
-  {
-    id: "off-poutine",
-    titleEn: "Classic Poutine",
-    titleFr: "Poutine classique",
-    descriptionEn: "Fries, cheese curds and gravy — mini to large.",
-    descriptionFr: "Frites, fromage en grains et sauce — mini à grande.",
-    ...fromItem("poutine-classique", foodPoutine),
-    compareAtPrice: null,
-    locationIds: [NDG],
-    modes: ["pickup", "delivery"],
-    startsAt: null,
-    endsAt: null,
-  },
-];
+/** No Mythos & Go promotion is confirmed in the canonical data: none is shown (never invented). */
+export const offers: Offer[] = [];
 
 export const locations: Location[] = [
   {
@@ -203,13 +176,15 @@ export const locations: Location[] = [
     postalCode: pppBusiness.address.postalCode,
     phone: pppBusiness.phone.display,
     hours: null,
-    services: ["Pickup", "Delivery", "Live music", "Sports", "Wi-Fi"],
+    services: ["Dine-in", "Pickup", "Delivery"],
     channels: [
       { id: "direct", label: "Mythos & Go Direct", kind: "direct" },
-      { id: "ubereats", label: "Uber Eats", kind: "marketplace" },
-      { id: "doordash", label: "DoorDash", kind: "marketplace" },
-      { id: "skip", label: "SkipTheDishes", kind: "marketplace" },
-      { id: "tgtg", label: "Too Good To Go", kind: "surplus" },
+      ...(externalPresence.ordering.uberEats
+        ? [{ id: "ubereats", label: "Uber Eats", kind: "marketplace" as const }]
+        : []),
+      ...(externalPresence.ordering.doorDash
+        ? [{ id: "doordash", label: "DoorDash", kind: "marketplace" as const }]
+        : []),
     ],
     status: "open",
     links: {

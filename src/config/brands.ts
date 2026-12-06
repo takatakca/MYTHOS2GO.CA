@@ -739,7 +739,7 @@ export const BRANDS: Brand[] = [
       "souvlaki près de moi",
       "pita gyros",
       "cuisine grecque ndg",
-      "restaurant grec montréal-nord",
+      "restaurant grec saint-léonard",
       "poutine gyros",
       "pizza gyros",
       "salade grecque",

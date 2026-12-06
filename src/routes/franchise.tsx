@@ -25,7 +25,8 @@ export const Route = createFileRoute("/franchise")({
       { property: "og:title", content: "Franchise With Mythos & Go" },
       {
         property: "og:description",
-        content: "The brand, the food, the customer experience and the digital system behind Mythos & Go.",
+        content:
+          "The brand, the food, the customer experience and the digital system behind Mythos & Go.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

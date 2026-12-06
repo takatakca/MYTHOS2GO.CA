@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND_ID } from "@/config/brands";
 import { createFileRoute } from "@tanstack/react-router";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
@@ -58,7 +59,7 @@ function franchiseHomeHead(brand: Brand) {
 export const Route = createFileRoute("/")({
   head: () => {
     const brand = currentBrand();
-    return brand.id === "ppp" ? pppHomeHead() : franchiseHomeHead(brand);
+    return brand.id === DEFAULT_BRAND_ID ? pppHomeHead() : franchiseHomeHead(brand);
   },
   component: Index,
 });
@@ -89,7 +90,7 @@ function pppHomeHead() {
 
 function Index() {
   const brand = useBrand();
-  if (brand.id !== "ppp") {
+  if (brand.id !== DEFAULT_BRAND_ID) {
     return (
       <FranchiseShell>
         <BrandStorePage brand={brand} origin={currentOrigin()} />

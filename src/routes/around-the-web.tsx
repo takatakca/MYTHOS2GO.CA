@@ -200,7 +200,10 @@ function AroundTheWebPage() {
 
         <Reveal as="section" className="mt-16">
           <h2 className="font-display text-2xl uppercase leading-none">
-            {t("Every Mythos & Go link, in one place", "Tous les liens Mythos & Go, au même endroit")}
+            {t(
+              "Every Mythos & Go link, in one place",
+              "Tous les liens Mythos & Go, au même endroit",
+            )}
           </h2>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {everything.map((r) => (

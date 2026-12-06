@@ -14,7 +14,10 @@ export const Route = createFileRoute("/dev/menu-audit")({
       { name: "robots", content: "noindex" },
       { name: "description", content: "Internal reconciliation of the Mythos & Go NDG catalog." },
       { property: "og:title", content: "Menu source audit (internal)" },
-      { property: "og:description", content: "Internal reconciliation of the Mythos & Go NDG catalog." },
+      {
+        property: "og:description",
+        content: "Internal reconciliation of the Mythos & Go NDG catalog.",
+      },
     ],
   }),
   component: MenuAuditPage,

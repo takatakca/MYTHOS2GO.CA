@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND_ID } from "@/config/brands";
 import { MapPin, Phone } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
@@ -41,7 +42,7 @@ const helpLinks: Array<{ key: TranslationKey; href: string }> = [
 /** Mythos & Go's footer on pppmtl.com; the franchise footer (its own kitchens and links) on a brand domain. */
 export function PPPFooter() {
   const brand = useBrand();
-  return brand.id === "ppp" ? <PPPOwnFooter /> : <BrandFooter />;
+  return brand.id === DEFAULT_BRAND_ID ? <PPPOwnFooter /> : <BrandFooter />;
 }
 
 function PPPOwnFooter() {
@@ -201,7 +202,11 @@ function PPPOwnFooter() {
                   })
                 ) : (
                   <li className="text-sm text-muted-foreground">
-                    {t("Mythos & Go Direct only", "Mythos & Go Direct seulement", "Solo Mythos & Go Direct")}
+                    {t(
+                      "Mythos & Go Direct only",
+                      "Mythos & Go Direct seulement",
+                      "Solo Mythos & Go Direct",
+                    )}
                   </li>
                 )}
               </ul>

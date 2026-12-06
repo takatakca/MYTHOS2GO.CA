@@ -56,7 +56,8 @@ export const presenceDirectory: PresenceRecord[] = [
     locationScope: "brand",
     status: "active",
     blurbEn: "Mythos & Go's main Facebook page — announcements, promos and kitchen updates.",
-    blurbFr: "La page Facebook principale de Mythos & Go — annonces, promos et nouvelles de la cuisine.",
+    blurbFr:
+      "La page Facebook principale de Mythos & Go — annonces, promos et nouvelles de la cuisine.",
     iconKey: "facebook",
   },
   {
@@ -114,7 +115,8 @@ export const presenceDirectory: PresenceRecord[] = [
     locationScope: NDG_LOCATION_ID,
     status: "active",
     blurbEn: "Read and leave a Google review for the NDG location — Mythos & Go's primary listing.",
-    blurbFr: "Lisez et laissez un avis Google pour l'emplacement NDG — la fiche principale de Mythos & Go.",
+    blurbFr:
+      "Lisez et laissez un avis Google pour l'emplacement NDG — la fiche principale de Mythos & Go.",
     iconKey: "google",
   },
   {

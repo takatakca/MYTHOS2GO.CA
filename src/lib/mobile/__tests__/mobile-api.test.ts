@@ -15,7 +15,7 @@ describe("MontrealHub app catalog", () => {
   const catalog = mobileCatalog("https://pppmtl.com", { onlineOrdering: true, interac: false });
 
   it("lists the real menu with absolute photo links", () => {
-    expect(catalog.items.length).toBeGreaterThan(100);
+    expect(catalog.items.length).toBeGreaterThanOrEqual(10);
     for (const item of catalog.items) {
       expect(item.image.startsWith("https://pppmtl.com/")).toBe(true);
       expect(item.name.fr.length).toBeGreaterThan(0);
@@ -23,13 +23,13 @@ describe("MontrealHub app catalog", () => {
     expect(catalog.categories.every((c) => c.count > 0)).toBe(true);
   });
 
-  it("shows every brand, PPP first, with rails pointing to menu items", () => {
-    expect(catalog.brands[0]?.id).toBe("ppp");
+  it("shows every brand, Mythos first, with rails pointing to menu items", () => {
+    expect(catalog.brands[0]?.id).toBe("mythos");
     expect(catalog.brands.length).toBe(17);
     const ids = new Set(catalog.items.map((i) => i.id));
     for (const brand of catalog.brands) {
       for (const rail of brand.rails) for (const id of rail.itemIds) expect(ids.has(id)).toBe(true);
-      if (brand.id !== "ppp") expect(brand.markSvg).toContain("<svg");
+      if (brand.id !== "mythos") expect(brand.markSvg).toContain("<svg");
     }
   });
 

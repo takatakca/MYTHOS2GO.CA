@@ -18,6 +18,7 @@ import {
   type ExtraItem,
   type Kitchen,
   type KitchenId,
+  DEFAULT_BRAND_ID,
 } from "@/config/brands";
 import { cloverItemMap } from "@/config/clover-item-map";
 import { menuRepository } from "@/lib/menu-repository";
@@ -27,7 +28,7 @@ const siteIdByClover = new Map(cloverItemMap.map((s) => [s.clover, s.site]));
 
 export function itemForClover(cloverId: string): MenuItem | null {
   const site = siteIdByClover.get(cloverId);
-  return site ? menuRepository.getItem(site) : null;
+  return site ? menuRepository.getCatalogItem(site) : null;
 }
 
 export function brandItems(brand: Brand): MenuItem[] {
@@ -47,7 +48,11 @@ export function googleMapsUrl(cid: string): string {
 /** Brands cooking in one kitchen (Mythos & Go first, then A–Z). */
 export function brandsInKitchen(kitchen: KitchenId): Brand[] {
   return BRANDS.filter((b) => b.kitchens.some((k) => k.kitchen === kitchen)).sort((a, b) =>
-    a.id === "ppp" ? -1 : b.id === "ppp" ? 1 : a.name.localeCompare(b.name, "fr"),
+    a.id === DEFAULT_BRAND_ID
+      ? -1
+      : b.id === DEFAULT_BRAND_ID
+        ? 1
+        : a.name.localeCompare(b.name, "fr"),
   );
 }
 
@@ -308,13 +313,13 @@ export function llmsTxt(brand: Brand): string {
 
 /** llms.txt on Mythos & Go's domain: Mythos & Go first, then every brand of the group with its own site. */
 export function hubLlmsTxt(): string {
-  const ppp = BRANDS.find((b) => b.id === "ppp")!;
+  const ppp = BRANDS.find((b) => b.id === DEFAULT_BRAND_ID)!;
   const lines = [
     llmsTxt(ppp).trimEnd(),
     "",
     "## Les restaurants de nos cuisines (NDG et Saint-Léonard)",
   ];
-  for (const b of BRANDS.filter((x) => x.id !== "ppp")) {
+  for (const b of BRANDS.filter((x) => x.id !== DEFAULT_BRAND_ID)) {
     const where = b.kitchens.map((k) => KITCHENS[k.kitchen].labelFr).join(" et ");
     lines.push(
       `- ${b.name} (${b.cuisine.fr.join(", ")}) · ${where} : ${brandOrigin(b)}/ · ${brandOrigin(b)}/llms.txt`,

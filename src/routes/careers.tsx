@@ -67,7 +67,10 @@ const roles = [
   {
     icon: Wrench,
     en: { t: "Management", d: "Shift leads and store management across Mythos & Go locations." },
-    fr: { t: "Gestion", d: "Chefs de quart et gestion de commerce dans les emplacements Mythos & Go." },
+    fr: {
+      t: "Gestion",
+      d: "Chefs de quart et gestion de commerce dans les emplacements Mythos & Go.",
+    },
   },
 ];
 

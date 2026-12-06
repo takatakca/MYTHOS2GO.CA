@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND_ID } from "@/config/brands";
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { restaurantLocations } from "@/config/locations";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/gift-cards", changefreq: "monthly", priority: "0.4" },
         ];
         const entries: SitemapEntry[] =
-          currentBrand().id !== "ppp"
+          currentBrand().id !== DEFAULT_BRAND_ID
             ? franchise
             : [
                 { path: "/marques", changefreq: "weekly", priority: "0.8" },

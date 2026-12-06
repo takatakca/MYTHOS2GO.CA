@@ -20,7 +20,8 @@ export const Route = createFileRoute("/support/")({
       { property: "og:title", content: "Mythos & Go Support" },
       {
         property: "og:description",
-        content: "Order help, routed intelligently — Mythos & Go Direct, phone or marketplace orders.",
+        content:
+          "Order help, routed intelligently — Mythos & Go Direct, phone or marketplace orders.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -26,7 +26,7 @@ const pem = () =>
 const bmoKeys = pem(); // BMO's pair: we encrypt requests with its public half
 const ourKeys = pem(); // ours: BMO encrypts answers and pushes with our public half
 
-const PITA = "pita-wrap-mixte-shish-taouk-shawarma";
+const PITA = "pita-wrap-gyros";
 function pitaCombo() {
   const groups = menuItems.find((i) => i.id === PITA)!.modifierGroups!;
   const group = (label: RegExp) => groups.find((g) => label.test(g.labelFr))!;

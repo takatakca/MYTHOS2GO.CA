@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND_ID } from "@/config/brands";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -133,7 +134,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; bran
   headers: () => (currentIsPreview() ? { "X-Robots-Tag": "noindex, nofollow" } : undefined),
   head: () => {
     const brand = currentBrand();
-    if (brand.id !== "ppp") return franchiseHead(brand, currentIsPreview());
+    if (brand.id !== DEFAULT_BRAND_ID) return franchiseHead(brand, currentIsPreview());
     return pppHead();
   },
   shellComponent: RootShell,
@@ -189,7 +190,7 @@ function RootShell({ children }: { children: ReactNode }) {
   // French first on the franchise domains (Québec); Mythos & Go's site keeps English first.
   const { brandId } = Route.useRouteContext();
   return (
-    <html lang={brandId && brandId !== "ppp" ? "fr-CA" : "en"} suppressHydrationWarning>
+    <html lang={brandId && brandId !== DEFAULT_BRAND_ID ? "fr-CA" : "en"} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -206,14 +207,14 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrandProvider brandId={brandId ?? "ppp"}>
+      <BrandProvider brandId={brandId ?? DEFAULT_BRAND_ID}>
         <PPPProvider>
           <CustomerSessionProvider>
             <HtmlLangSync />
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
             {/* Mythos & Go's own sign-up offer: only on Mythos & Go's domain. */}
-            {(brandId ?? "ppp") === "ppp" && <AcquisitionPopup />}
+            {(brandId ?? DEFAULT_BRAND_ID) === DEFAULT_BRAND_ID && <AcquisitionPopup />}
           </CustomerSessionProvider>
         </PPPProvider>
       </BrandProvider>
