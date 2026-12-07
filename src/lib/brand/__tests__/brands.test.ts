@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BRANDS,
   KITCHENS,
+  kitchenForBrand,
   brandDishIds,
   isPreviewHost,
   orderLinkUrl,
@@ -113,6 +114,12 @@ describe("fast food, late hours, dishes not in Clover yet", () => {
     expect(KITCHENS.ndg.hours).toEqual({ opens: "16:00", closes: "03:00" });
     expect(KITCHENS["st-leonard"].hours).toEqual({ opens: "11:00", closes: "23:00" });
     expect(KITCHENS.hochelaga.hours).toBeNull();
+    for (const brand of BRANDS) {
+      expect(kitchenForBrand(brand, "ndg").hours).toEqual(
+        brand.id === "ppp" ? { opens: "16:00", closes: "03:00" } : { opens: "11:00", closes: "23:00" },
+      );
+      expect(kitchenForBrand(brand, "hochelaga").hours).toBeNull();
+    }
     for (const b of BRANDS) {
       const ld = JSON.stringify(brandJsonLd(b));
       const llms = llmsTxt(b);
