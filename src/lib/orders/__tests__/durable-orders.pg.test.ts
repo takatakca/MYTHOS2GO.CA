@@ -24,17 +24,16 @@ import { resetOrderStoreForTests } from "../order-store.server";
 import { withPppTenantTransaction } from "../postgres-transactions.server";
 
 const databaseUrl = process.env["PPP_TEST_DATABASE_URL"];
-const PITA = "pita-wrap-mixte-shish-taouk-shawarma";
+const PITA = "pita-wrap-gyros";
 
 function pitaCombo() {
   const groups = menuItems.find((i) => i.id === PITA)!.modifierGroups!;
-  const group = (label: RegExp) => groups.find((g) => label.test(g.labelFr))!;
-  const pick = (label: RegExp, choice: RegExp) =>
-    group(label).choices.find((c) => choice.test(c.labelFr))!.id;
+  expect(menuItems.find((i) => i.id === PITA)?.cloverItemId).toBe("R06FJ1J754K70");
+  const group = (id: string) => groups.find((g) => g.id === id)!;
   let s = defaultSelections(groups);
-  s = toggleChoice(s, group(/^Choix pita/), pick(/^Choix pita/, /^pita$/i));
-  s = toggleChoice(s, group(/^Sauce incluse/), pick(/^Sauce incluse/, /ail/i));
-  s = toggleChoice(s, group(/^Trio/), pick(/^Trio/, /^petite frite \+ pepsi$/i));
+  s = toggleChoice(s, group("7N9HSSY8CMG0P"), "pita");
+  s = toggleChoice(s, group("EQ6FJA7SN0N7E"), "sauce-a-lail");
+  s = toggleChoice(s, group("3QY9F5VJ8QFNP"), "petite-frite-pepsi");
   return s;
 }
 
