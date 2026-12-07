@@ -116,7 +116,9 @@ describe("fast food, late hours, dishes not in Clover yet", () => {
     expect(KITCHENS.hochelaga.hours).toBeNull();
     for (const brand of BRANDS) {
       expect(kitchenForBrand(brand, "ndg").hours).toEqual(
-        brand.id === "ppp" ? { opens: "16:00", closes: "03:00" } : { opens: "11:00", closes: "23:00" },
+        brand.id === "ppp"
+          ? { opens: "16:00", closes: "03:00" }
+          : { opens: "11:00", closes: "23:00" },
       );
       expect(kitchenForBrand(brand, "hochelaga").hours).toBeNull();
     }
