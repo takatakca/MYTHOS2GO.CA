@@ -651,7 +651,10 @@ export function KitchenView({ kitchen, options }: { kitchen: KitchenId; options:
                         : t(`${dishes} dishes`, `${dishes} plats`)}
                       {" · "}
                       {brandKitchen.hours
-                        ? t(hoursRange(brandKitchen, "en") ?? "", hoursRange(brandKitchen, "fr") ?? "")
+                        ? t(
+                            hoursRange(brandKitchen, "en") ?? "",
+                            hoursRange(brandKitchen, "fr") ?? "",
+                          )
                         : t("Call for hours", "Appelez pour les heures")}
                     </p>
                   </div>
