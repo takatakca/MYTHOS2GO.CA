@@ -14,6 +14,7 @@ import { usePPP } from "@/context/ppp-store";
 import { brandKitchens, railItems, useBrand } from "@/context/brand";
 import {
   KITCHENS,
+  kitchenForBrand,
   defaultKitchen,
   listKitchens,
   brandPhone,
@@ -206,7 +207,7 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
   const [active, setActive] = useState<MenuItem | null>(null);
   const l = lang === "fr" ? "fr" : "en";
   const banner = bannerItem(brand);
-  const kitchens = brand.kitchens.map((k) => KITCHENS[k.kitchen]);
+  const kitchens = brand.kitchens.map((k) => kitchenForBrand(brand, k.kitchen));
   const phone = brandPhone(brand);
   const hasNdg = brand.kitchens.some((k) => k.kitchen === "ndg");
   const rails = brand.menu.map((rail, i) => ({
@@ -546,7 +547,7 @@ export function CartBar() {
 export function KitchenView({ kitchen, options }: { kitchen: KitchenId; options: KitchenId[] }) {
   const { t, lang } = usePPP();
   const brands = brandsInKitchen(kitchen);
-  const k = KITCHENS[kitchen];
+  const k = kitchenForBrand(useBrand(), kitchen);
   const l = lang === "fr" ? "fr" : "en";
 
   return (
@@ -610,6 +611,7 @@ export function KitchenView({ kitchen, options }: { kitchen: KitchenId; options:
 
       <ul className="mx-auto mt-8 grid max-w-6xl gap-4 px-4 pb-24 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
         {brands.map((b, index) => {
+          const brandKitchen = kitchenForBrand(b, kitchen);
           const banner = bannerItem(b);
           const dishes = b.id === DEFAULT_BRAND_ID ? null : brandItems(b).length;
           return (
@@ -648,8 +650,8 @@ export function KitchenView({ kitchen, options }: { kitchen: KitchenId; options:
                         ? t("Full menu", "Menu complet")
                         : t(`${dishes} dishes`, `${dishes} plats`)}
                       {" · "}
-                      {k.hours
-                        ? t(hoursRange(k, "en") ?? "", hoursRange(k, "fr") ?? "")
+                      {brandKitchen.hours
+                        ? t(hoursRange(brandKitchen, "en") ?? "", hoursRange(brandKitchen, "fr") ?? "")
                         : t("Call for hours", "Appelez pour les heures")}
                     </p>
                   </div>
