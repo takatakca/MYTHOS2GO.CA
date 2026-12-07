@@ -3,7 +3,7 @@
  * with every dish and its price, opening hours, and sameAs links to its Google profile and live delivery-app pages.
  */
 import {
-  KITCHENS,
+  kitchenForBrand,
   brandOrigin,
   brandPhone,
   liveLinks,
@@ -63,7 +63,7 @@ export function brandJsonLd(brand: Brand) {
   const order = primaryOrderUrl(origin);
 
   const restaurants = brand.kitchens.map(({ kitchen: id, googleCid }) => {
-    const k = KITCHENS[id];
+    const k = kitchenForBrand(brand, id);
     const links = liveLinks(brand, id).map((l) => orderLinkUrl(l, "fr"));
     return {
       "@type": "Restaurant",
