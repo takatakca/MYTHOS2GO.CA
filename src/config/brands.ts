@@ -1842,6 +1842,14 @@ export const BRANDS: Brand[] = [
   },
 ];
 
+/** Canonical v3: only PPP NDG has late hours. */
+export function kitchenForBrand(brand: Brand, id: KitchenId): Kitchen {
+  const kitchen = KITCHENS[id];
+  return id === "ndg" && brand.id !== "ppp"
+    ? { ...kitchen, hours: { opens: "11:00", closes: "23:00" } }
+    : kitchen;
+}
+
 export const DEFAULT_BRAND_ID: BrandId = "mythos";
 
 const byId = new Map(BRANDS.map((b) => [b.id, b]));
