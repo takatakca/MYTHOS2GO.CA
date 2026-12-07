@@ -217,7 +217,7 @@ export const BRANDS: Brand[] = [
     // Mythos & Go keeps its own home page; these values feed the shared parts (head, logo, schema, links).
     id: "ppp",
     domain: "pppmtl.com",
-    name: "Mythos & Go",
+    name: "PPP Pizzeria",
     icon: "pizza",
     primary: "",
     accent: "",
@@ -242,7 +242,7 @@ export const BRANDS: Brand[] = [
       "fast food pizza ndg",
     ],
     seoDish: { fr: "pizza, poulet et poutine", en: "pizza, chicken and poutine" },
-    hook: { en: ["Craving", "Mythos & Go?"], fr: ["Envie de", "Mythos & Go?"] },
+    hook: { en: ["Craving", "PPP Pizzeria?"], fr: ["Envie de", "PPP Pizzeria?"] },
     description: {
       en: "Chicken, pizza and poutine from our NDG kitchen, pickup or delivery.",
       fr: "Poulet, pizza et poutine de notre cuisine NDG, cueillette ou livraison.",
@@ -259,7 +259,8 @@ export const BRANDS: Brand[] = [
             platform: "ubereats",
             uuid: "627d09f0-8fb4-57f2-8ec1-6a71984ad267",
             slug: "ppp-pizzeria-hochelaga",
-            live: true,
+            live: false,
+            note: "Store/location mismatch; reverify before enabling",
           },
         ],
       },
