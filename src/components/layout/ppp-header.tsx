@@ -25,7 +25,6 @@ const mobileRoutes = [
   { key: "navigation.fullMenu", to: "/menu" },
   { key: "navigation.trackOrder", to: "/track" },
   { key: "navigation.giftCards", to: "/gift-cards" },
-  { key: "navigation.offers", to: "/offers" },
   { key: "navigation.help", to: "/help" },
   { key: "navigation.findUsOnline", to: "/connect" },
 ] as const satisfies ReadonlyArray<{ key: TranslationKey; to: string }>;
@@ -204,7 +203,11 @@ export function PPPHeader() {
             </button>
             <button
               onClick={() => setOpen((v) => !v)}
-              aria-label={t("Open menu", "Ouvrir le menu", "Abrir el menú")}
+              aria-label={
+                open
+                  ? t("Close menu", "Fermer le menu", "Cerrar el menú")
+                  : t("Open menu", "Ouvrir le menu", "Abrir el menú")
+              }
               aria-expanded={open}
               className="inline-flex h-9 w-9 items-center justify-center border border-border focus-ppp lg:hidden"
             >
@@ -231,7 +234,7 @@ export function PPPHeader() {
               onClick={() => setOpen(false)}
               className="block py-3 font-display text-2xl uppercase leading-none focus-ppp"
             >
-              {t("Order online", "Commander en ligne", "Pedir en línea")}
+              {t("Order options", "Options de commande", "Opciones de pedido")}
             </Link>
             {mobileRoutes.map((item) => (
               <Link
@@ -261,26 +264,30 @@ export function PPPHeader() {
               </a>
             ))}
           </div>
-          <p className="mt-5 text-[0.6rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-            {t("Order online", "Commander en ligne", "Pedir en línea")}
-          </p>
-          <ul className="mt-2 grid grid-cols-3 gap-2">
-            {orderingChannels.map((c) => (
-              <li key={c.id}>
-                <a
-                  href={c.orderingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackExternalOrder(c.id)}
-                  aria-label={c.labelEn}
-                  className="flex h-full items-center justify-center border border-border p-2 focus-ppp"
-                >
-                  <img src={c.logo ?? ""} alt={c.name} className="h-6 w-auto" />
-                </a>
-              </li>
-            ))}
-          </ul>
-          {isPPP && (
+          {orderingChannels.length > 0 && (
+            <>
+              <p className="mt-5 text-[0.6rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
+                {t("Order online", "Commander en ligne", "Pedir en línea")}
+              </p>
+              <ul className="mt-2 grid grid-cols-3 gap-2">
+                {orderingChannels.map((c) => (
+                  <li key={c.id}>
+                    <a
+                      href={c.orderingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackExternalOrder(c.id)}
+                      aria-label={c.labelEn}
+                      className="flex h-full items-center justify-center border border-border p-2 focus-ppp"
+                    >
+                      {c.logo ? <img src={c.logo} alt={c.name} className="h-6 w-auto" /> : c.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {isPPP && pppSocials.length > 0 && (
             <p className="mt-5 text-[0.6rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
               {t("Follow", "Suivre", "Síguenos")}
             </p>

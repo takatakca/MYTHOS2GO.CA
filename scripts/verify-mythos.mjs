@@ -100,6 +100,7 @@ const routes = [
   "/locations",
   "/phone-order",
   "/contact",
+  "/connect",
   "/help",
   "/support/order",
   "/account",

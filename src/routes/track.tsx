@@ -177,9 +177,9 @@ function TrackPage() {
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
-                  `Orders placed on ${marketplaceSupport[provider].name} are tracked entirely in that app or on its website — Mythos & Go does not have access to live status for marketplace orders.`,
-                  `Les commandes passées sur ${marketplaceSupport[provider].name} sont suivies entièrement dans cette application ou sur son site — Mythos & Go n'a pas accès à l'état en direct des commandes de plateformes tierces.`,
-                  `Los pedidos de ${marketplaceSupport[provider].name} se siguen en la aplicación o en el sitio web de esa plataforma.`,
+                  `Open ${marketplaceSupport[provider].name}, find your order in your order history and select Help. You can also use the link below.`,
+                  `Dans ${marketplaceSupport[provider].name}, ouvrez votre commande dans l’historique et choisissez Aide. Vous pouvez aussi utiliser le lien ci-dessous.`,
+                  `En ${marketplaceSupport[provider].name}, abra su pedido en el historial y seleccione Ayuda. También puede usar el enlace de abajo.`,
                 )}
               </p>
               <a

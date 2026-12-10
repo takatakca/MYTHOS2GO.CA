@@ -306,7 +306,7 @@ export function SupportRouter() {
               `${marketplace.name} gestiona el seguimiento, la entrega, los reembolsos y las cancelaciones de los pedidos realizados en su plataforma.`,
             )}
           </p>
-          {marketplace.supportUrl ? (
+          {marketplace.supportUrl && (
             <a
               href={marketplace.supportUrl}
               target="_blank"
@@ -321,15 +321,14 @@ export function SupportRouter() {
               )}
               <ExternalLink className="h-4 w-4" />
             </a>
-          ) : (
-            <p className="mt-3 text-xs text-muted-foreground">
-              {t(
-                "Open your order in the app you ordered from and choose Help.",
-                "Ouvrez votre commande dans l'application utilisée et choisissez Aide.",
-                "Abra el pedido en la aplicación donde lo hizo y elija Ayuda.",
-              )}
-            </p>
           )}
+          <p className="mt-3 text-xs text-muted-foreground">
+            {t(
+              "Open your order in the app you ordered from and choose Help.",
+              "Ouvrez votre commande dans l'application utilisée et choisissez Aide.",
+              "Abra el pedido en la aplicación donde lo hizo y elija Ayuda.",
+            )}
+          </p>
         </div>
       )}
 

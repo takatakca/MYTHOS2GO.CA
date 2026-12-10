@@ -148,9 +148,9 @@ function HelpPage() {
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
                   {t(
-                    "For an app order, choose its help centre below. For a direct or phone order, call the kitchen with your order number.",
-                    "Si vous avez utilisé une application, choisissez son centre d’aide. Pour une commande directe ou téléphonique, appelez la cuisine avec votre numéro de commande.",
-                    "Si usó una aplicación, elija su centro de ayuda. Para un pedido directo o telefónico, llame al local con el número de pedido.",
+                    "In the app, open your order and select Help. You can also use the links below. For a direct or phone order, call the kitchen with your order number.",
+                    "Dans l’application, ouvrez votre commande et choisissez Aide. Vous pouvez aussi utiliser les liens ci-dessous. Pour une commande directe ou téléphonique, appelez la cuisine avec votre numéro de commande.",
+                    "En la aplicación, abra el pedido y seleccione Ayuda. También puede usar los enlaces de abajo. Para un pedido directo o telefónico, llame al local con el número de pedido.",
                   )}
                 </p>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">

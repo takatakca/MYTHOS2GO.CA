@@ -28,7 +28,7 @@ export interface OrderingChannelConfig {
 export const marketplaceSupport = {
   uber_eats: { name: "Uber Eats", supportUrl: "https://help.uber.com/ubereats/restaurants" },
   doordash: { name: "DoorDash", supportUrl: "https://help.doordash.com/en-ca/consumers" },
-  skip: { name: "SkipTheDishes", supportUrl: "https://www.skipthedishes.com/faq" },
+  skip: { name: "SkipTheDishes", supportUrl: "https://atlas.skipthedishes.com/faq" },
 } satisfies Record<Exclude<OrderingProvider, "direct">, { name: string; supportUrl: string }>;
 
 /**
