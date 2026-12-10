@@ -17,7 +17,7 @@ const navItems: Array<{ key: TranslationKey; href: string }> = [
   { key: "navigation.deals", href: "/offers" },
   { key: "navigation.rewards", href: "/rewards" },
   { key: "navigation.locations", href: "/locations" },
-  { key: "navigation.franchise", href: "#franchise" },
+  { key: "navigation.franchise", href: "/franchise" },
   { key: "navigation.aroundTheWeb", href: "/around-the-web" },
 ];
 
@@ -34,9 +34,9 @@ const mobileLinks: Array<{ key: TranslationKey; href: string }> = [
   { key: "navigation.deals", href: "/offers" },
   { key: "navigation.rewards", href: "/rewards" },
   { key: "navigation.locations", href: "/locations" },
-  { key: "navigation.careers", href: "#franchise" },
-  { key: "navigation.franchise", href: "#franchise" },
-  { key: "navigation.contact", href: "#locations" },
+  { key: "navigation.careers", href: "/careers" },
+  { key: "navigation.franchise", href: "/franchise" },
+  { key: "navigation.contact", href: "/contact" },
   { key: "navigation.aroundTheWeb", href: "/around-the-web" },
 ];
 
@@ -49,6 +49,7 @@ export function PPPHeader() {
   const isPPP = brand.id === DEFAULT_BRAND_ID;
   const { lang } = usePPP();
   const orderingChannels = useOrderingChannels(lang);
+  const searchLabel = t("Search the menu", "Rechercher au menu", "Buscar en el menú");
   const kitchenLabel = isPPP
     ? "NDG"
     : brand.kitchens.map((k) => KITCHENS[k.kitchen].labelFr).join(" · ");
@@ -115,7 +116,7 @@ export function PPPHeader() {
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2 focus-ppp"
-            aria-label={brand.name}
+            aria-label={`${brand.name} ${kitchenLabel}`.trim()}
           >
             <PPPLogo variant="header" />
             <span className="hidden font-display text-lg uppercase leading-none tracking-wide sm:inline">
@@ -176,11 +177,11 @@ export function PPPHeader() {
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => openSearch()}
-              aria-label={t("Search the menu", "Rechercher au menu", "Buscar en el menú")}
+              aria-label={searchLabel}
               className="inline-flex h-9 items-center gap-2 border border-border px-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-ppp lg:h-10 lg:px-3"
             >
               <Search className="h-4 w-4" />
-              <span className="hidden lg:inline">{t("Search food", "Chercher", "Buscar")}</span>
+              <span className="hidden lg:inline">{searchLabel}</span>
               <Mic className="hidden h-4 w-4 text-primary lg:inline" />
             </button>
             {backendEnabled && (

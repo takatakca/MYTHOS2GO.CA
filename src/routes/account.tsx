@@ -42,7 +42,10 @@ function AccountPage() {
       <PPPHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         {status === "loading" && (
-          <div className="grid gap-2">
+          <div className="grid gap-2" aria-busy="true">
+            <h1 className="sr-only">
+              {t("My Mythos & Go account", "Mon compte Mythos & Go", "Mi cuenta Mythos & Go")}
+            </h1>
             <div className="h-56 animate-pulse bg-card sm:h-72" />
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (

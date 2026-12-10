@@ -6,6 +6,7 @@ import { localizedName } from "@/lib/search";
 import { MenuItemImage } from "@/components/menu/menu-item-image";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
+import { backendEnabled } from "@/lib/customer/repositories";
 import { pppBusiness } from "@/config/business";
 
 /**
@@ -40,25 +41,27 @@ export function AuthShell({
       <PPPHeader />
       <main className="mx-auto grid max-w-[110rem] gap-0 px-0 pt-14 lg:grid-cols-[1fr_1fr] lg:pt-24">
         {/* Desktop brand panel */}
-        <aside className="relative hidden overflow-hidden bg-primary p-10 lg:block">
-          <p className="font-display text-[0.65rem] uppercase tracking-[0.35em] text-primary-foreground/80">
+        <aside className="relative hidden overflow-hidden bg-card p-10 lg:block">
+          <p className="font-display text-[0.65rem] uppercase tracking-[0.35em] text-muted-foreground">
             Mythos & Go {pppBusiness.shortLocationName}
           </p>
-          <h2 className="mt-2 font-display text-6xl uppercase leading-[0.85] text-primary-foreground">
+          <h2 className="mt-2 font-display text-6xl uppercase leading-[0.85] text-foreground">
             {t("Your Mythos & Go.", "Votre Mythos & Go.")}
             <br />
             {t("Ready when you are.", "Prêt quand vous l'êtes.")}
           </h2>
-          <ul className="mt-6 grid gap-1.5 text-sm text-primary-foreground/90">
-            {benefits.map((b) => (
-              <li key={b}>· {b}</li>
-            ))}
-          </ul>
+          {backendEnabled && (
+            <ul className="mt-6 grid gap-1.5 text-sm text-foreground">
+              {benefits.map((b) => (
+                <li key={b}>· {b}</li>
+              ))}
+            </ul>
+          )}
           <div className="mt-8 flex gap-3">
             {showcase.map((item, i) => (
               <div
                 key={item.id}
-                className="zoom-reveal overflow-hidden rounded-full border-4 border-primary-foreground/20"
+                className="zoom-reveal overflow-hidden rounded-full border-4 border-border"
                 style={{ animationDelay: `${i * 90}ms` }}
               >
                 <MenuItemImage
