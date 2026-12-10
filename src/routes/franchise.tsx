@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, MapPin } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
@@ -11,6 +10,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
 import { openLocations, comingSoonLocations, pastLocations } from "@/config/locations";
 import { photo_storefront as storefront } from "@/config/brand-photos";
+import { pppBusiness } from "@/config/business";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/franchise")({
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/franchise")({
       {
         name: "description",
         content:
-          "Explore franchising with Mythos & Go — a proven multi-location kitchen system, loyal customer base and digital-first ordering ecosystem.",
+          "Learn about the Mythos & Go kitchens in Montréal and find contact information for franchise enquiries.",
       },
       { property: "og:title", content: "Franchise With Mythos & Go" },
       {
@@ -102,12 +102,6 @@ const pillars = [
 
 function FranchisePage() {
   const { t, lang } = usePPP();
-  const [submitted, setSubmitted] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [city, setCity] = useState("");
-  const [message, setMessage] = useState("");
-
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
       <PPPHeader />
@@ -180,28 +174,27 @@ function FranchisePage() {
                   rows: pastLocations,
                   dot: "bg-muted-foreground/50",
                 },
-              ].map((group) => (
-                <Reveal key={group.label} className="border border-border bg-background p-4">
-                  <p className="flex items-center gap-1.5 font-display text-xs uppercase tracking-[0.3em] text-muted-foreground">
-                    <span className={`h-2.5 w-2.5 rounded-full ${group.dot}`} aria-hidden />
-                    {group.label}
-                  </p>
-                  <ul className="mt-3 grid gap-2">
-                    {group.rows.map((loc) => (
-                      <li key={loc.id} className="flex items-start gap-1.5 text-sm">
-                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                        <span>
-                          {loc.neighborhood}
-                          <span className="block text-xs text-muted-foreground">{loc.city}</span>
-                        </span>
-                      </li>
-                    ))}
-                    {group.rows.length === 0 && (
-                      <li className="text-sm text-muted-foreground">—</li>
-                    )}
-                  </ul>
-                </Reveal>
-              ))}
+              ]
+                .filter((group) => group.rows.length > 0)
+                .map((group) => (
+                  <Reveal key={group.label} className="border border-border bg-background p-4">
+                    <p className="flex items-center gap-1.5 font-display text-xs uppercase tracking-[0.3em] text-muted-foreground">
+                      <span className={`h-2.5 w-2.5 rounded-full ${group.dot}`} aria-hidden />
+                      {group.label}
+                    </p>
+                    <ul className="mt-3 grid gap-2">
+                      {group.rows.map((loc) => (
+                        <li key={loc.id} className="flex items-start gap-1.5 text-sm">
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                          <span>
+                            {loc.neighborhood}
+                            <span className="block text-xs text-muted-foreground">{loc.city}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Reveal>
+                ))}
             </div>
           </div>
         </section>
@@ -209,63 +202,27 @@ function FranchisePage() {
         {/* Inquire */}
         <section className="mx-auto max-w-[40rem] px-3 py-12 sm:px-6 lg:py-16">
           <Reveal>
-            <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              {t("Inquire", "Renseignements")}
-            </p>
-            <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-5xl">
-              {t("Tell us about your market", "Parlez-nous de votre marché")}
+            <h2 className="font-display text-4xl uppercase leading-none sm:text-5xl">
+              {t(
+                "Franchise enquiries",
+                "Renseignements sur la franchise",
+                "Consultas sobre franquicias",
+              )}
             </h2>
-          </Reveal>
-          {submitted ? (
-            <Reveal delay={80} className="mt-6 border border-border bg-card p-6">
-              <p className="font-display text-2xl uppercase">
-                {t("Thanks — we'll be in touch.", "Merci — nous vous contacterons.")}
-              </p>
-            </Reveal>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSubmitted(true);
-              }}
-              className="mt-6 grid gap-3"
+            <p className="mt-4 max-w-xl text-sm text-muted-foreground">
+              {t(
+                "Call the restaurant and ask for the person who handles franchise enquiries.",
+                "Appelez le restaurant et demandez la personne responsable des demandes de franchise.",
+                "Llama al restaurante y pide hablar con la persona encargada de las franquicias.",
+              )}
+            </p>
+            <a
+              href={pppBusiness.phone.href}
+              className="press-tap mt-5 inline-block bg-primary px-5 py-3 font-display text-xl text-primary-foreground focus-ppp"
             >
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t("Full name", "Nom complet")}
-                className="border border-border bg-background px-3 py-3 text-sm focus-ppp"
-              />
-              <input
-                required
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t("Email", "Courriel")}
-                className="border border-border bg-background px-3 py-3 text-sm focus-ppp"
-              />
-              <input
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder={t("City / region of interest", "Ville / région d'intérêt")}
-                className="border border-border bg-background px-3 py-3 text-sm focus-ppp"
-              />
-              <textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder={t("Tell us about yourself", "Parlez-nous de vous")}
-                rows={4}
-                className="border border-border bg-background px-3 py-3 text-sm focus-ppp"
-              />
-              <button
-                type="submit"
-                className="press-tap mt-1 bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
-              >
-                {t("Submit inquiry", "Envoyer la demande")}
-              </button>
-            </form>
-          )}
+              {pppBusiness.phone.display}
+            </a>
+          </Reveal>
         </section>
       </main>
       <PPPFooter />

@@ -143,11 +143,10 @@ function AboutPage() {
                     .filter((s) => s.n > 0)
                     .map((s) => (
                       <div key={s.l} className="min-w-[5.5rem]">
-                        <dt className="sr-only">{s.l}</dt>
-                        <dd className="font-display text-3xl leading-none sm:text-4xl">{s.n}</dd>
-                        <p className="mt-1 text-[0.6rem] uppercase tracking-[0.25em] text-muted-foreground">
+                        <dt className="mt-1 text-[0.6rem] uppercase tracking-[0.25em] text-muted-foreground">
                           {s.l}
-                        </p>
+                        </dt>
+                        <dd className="font-display text-3xl leading-none sm:text-4xl">{s.n}</dd>
                       </div>
                     ))}
                 </dl>
@@ -159,8 +158,9 @@ function AboutPage() {
                 <img
                   src={storefront}
                   alt={t(
-                    "A Mythos & Go storefront lit up at night in Montréal",
-                    "Une devanture Mythos & Go éclairée le soir à Montréal",
+                    "A gyros plate from Mythos & Go",
+                    "Une assiette gyros de Mythos & Go",
+                    "Un plato de gyros de Mythos & Go",
                   )}
                   loading="eager"
                   className="h-full w-full object-cover"
@@ -249,11 +249,16 @@ function AboutPage() {
 
             {/* overlapping editorial food composition */}
             <Reveal delay={120} className="relative min-w-0">
-              <div className="no-scrollbar -mx-3 flex max-w-[100vw] gap-3 overflow-x-auto px-3 lg:mx-0 lg:block lg:w-full lg:px-0">
+              <div
+                role="region"
+                aria-label={t("Dish photos", "Photos des plats", "Fotos de los platos")}
+                tabIndex={0}
+                className="focus-ppp no-scrollbar -mx-3 flex max-w-[100vw] gap-3 overflow-x-auto px-3 lg:mx-0 lg:block lg:w-full lg:px-0"
+              >
                 <figure className="food-pop relative w-[70vw] shrink-0 overflow-hidden border border-border sm:w-80 lg:w-[78%]">
                   <img
                     src={foodPizza}
-                    alt=""
+                    alt={t("Gyros pizza", "Pizza gyros", "Pizza de gyros")}
                     loading="lazy"
                     className="h-52 w-full object-cover sm:h-64 lg:h-80"
                   />
@@ -261,7 +266,11 @@ function AboutPage() {
                 <figure className="food-pop relative w-[45vw] shrink-0 overflow-hidden border border-border bg-background sm:w-52 lg:absolute lg:-bottom-8 lg:right-0 lg:w-[42%]">
                   <img
                     src={foodChicken}
-                    alt=""
+                    alt={t(
+                      "Chicken souvlaki plate",
+                      "Souvlaki de poulet",
+                      "Plato de souvlaki de pollo",
+                    )}
                     loading="lazy"
                     className="h-40 w-full object-cover lg:h-48"
                   />
@@ -269,18 +278,27 @@ function AboutPage() {
                 <figure className="food-pop relative w-[38vw] shrink-0 overflow-hidden border border-border bg-background sm:w-44 lg:absolute lg:-left-6 lg:bottom-4 lg:w-[30%]">
                   <img
                     src={foodPoutine}
-                    alt=""
+                    alt={t("Gyros poutine", "Poutine gyros", "Poutine de gyros")}
                     loading="lazy"
                     className="h-32 w-full object-cover lg:h-40"
                   />
                 </figure>
                 <figure className="food-pop w-[38vw] shrink-0 overflow-hidden border border-border sm:w-44 lg:hidden">
-                  <img src={foodPita} alt="" loading="lazy" className="h-32 w-full object-cover" />
+                  <img
+                    src={foodPita}
+                    alt={t(
+                      "Pork souvlaki pita",
+                      "Pita souvlaki de porc",
+                      "Pita de souvlaki de cerdo",
+                    )}
+                    loading="lazy"
+                    className="h-32 w-full object-cover"
+                  />
                 </figure>
                 <figure className="food-pop w-[38vw] shrink-0 overflow-hidden border border-border sm:w-44 lg:hidden">
                   <img
                     src={foodDessert}
-                    alt=""
+                    alt={t("Gyros sub", "Sous-marin gyros", "Bocadillo de gyros")}
                     loading="lazy"
                     className="h-32 w-full object-cover"
                   />

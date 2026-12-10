@@ -1,5 +1,4 @@
-import { photo_storefront as storefrontNight } from "@/config/brand-photos";
-import { PlatformMark } from "@/components/presence/platform-mark";
+import { photo_storefront as gyrosPlate } from "@/config/brand-photos";
 import { usePointerDepth } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
 import { presenceCounts } from "@/config/presence-directory";
@@ -14,31 +13,30 @@ export function AroundHero() {
   const { containerRef, layer } = usePointerDepth(8);
 
   const stats = [
-    { value: counts.total, label: t("Live profiles", "Profils actifs") },
-    { value: counts.ordering, label: t("Ordering channels", "Canaux de commande") },
-    { value: counts.social, label: t("Social channels", "Réseaux sociaux") },
-    { value: counts.reviews, label: t("Reviews & listings", "Avis et fiches") },
+    { value: counts.total, label: t("Live profiles", "Profils actifs", "Perfiles activos") },
+    { value: counts.ordering, label: t("Ordering channels", "Canaux de commande", "Canales de pedidos") },
+    { value: counts.social, label: t("Social channels", "Réseaux sociaux", "Redes sociales") },
+    { value: counts.reviews, label: t("Reviews & listings", "Avis et fiches", "Reseñas y fichas") },
   ];
-
-  const chips = ["google", "instagram", "facebook", "uber-eats", "doordash", "tripadvisor"];
 
   return (
     <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
       <div className="min-w-0">
         <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-          {t("Mythos & Go around the web", "Mythos & Go partout sur le web")}
+          {t("Mythos & Go around the web", "Mythos & Go partout sur le web", "Mythos & Go en internet")}
         </p>
         <h1 className="mt-2 font-display text-5xl uppercase leading-[0.85] sm:text-7xl">
-          {t("Real places.", "Vrais endroits.")}
-          <br />
-          {t("Real reviews.", "Vrais avis.")}
-          <br />
-          <span className="text-flame">{t("Real Mythos & Go.", "Vrai Mythos & Go.")}</span>
+          {t(
+            "Find Mythos & Go online",
+            "Retrouvez Mythos & Go en ligne",
+            "Encuentra Mythos & Go en línea",
+          )}
         </h1>
         <p className="mt-4 max-w-lg text-sm text-muted-foreground">
           {t(
-            "People find Mythos & Go in more than one place. Here are the profiles, reviews and ordering pages that are actually ours — plus where the very first Mythos & Go kitchen lives on in the record.",
-            "On trouve Mythos & Go à plus d'un endroit. Voici nos vrais profils, avis et pages de commande — et l'endroit où la toute première cuisine Mythos & Go demeure inscrite en ligne.",
+            "Find directions and public listings for the Mythos & Go kitchens in Montréal.",
+            "Retrouvez les itinéraires et les fiches publiques des cuisines Mythos & Go à Montréal.",
+            "Encuentra indicaciones y fichas públicas de las cocinas de Mythos & Go en Montreal.",
           )}
         </p>
 
@@ -48,11 +46,10 @@ export function AroundHero() {
               key={s.label}
               className="border-l border-border pl-3 first:border-l-0 first:pl-0 sm:pl-4"
             >
-              <dt className="sr-only">{s.label}</dt>
-              <dd className="font-display text-4xl leading-none">{s.value}</dd>
-              <p className="mt-1 text-[0.55rem] font-bold uppercase tracking-[0.25em] text-muted-foreground">
+              <dt className="mt-1 text-[0.55rem] font-bold uppercase tracking-[0.25em] text-muted-foreground">
                 {s.label}
-              </p>
+              </dt>
+              <dd className="font-display text-4xl leading-none">{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -61,10 +58,11 @@ export function AroundHero() {
       <div ref={containerRef} className="relative min-w-0">
         <div className="relative overflow-hidden border border-border" style={layer(0.4)}>
           <img
-            src={storefrontNight}
+            src={gyrosPlate}
             alt={t(
-              "The Mythos & Go storefront in Notre-Dame-de-Grâce at night",
-              "La devanture de Mythos & Go à Notre-Dame-de-Grâce, le soir",
+              "A gyros plate from Mythos & Go",
+              "Une assiette gyros de Mythos & Go",
+              "Un plato de gyros de Mythos & Go",
             )}
             loading="eager"
             decoding="async"
@@ -73,25 +71,6 @@ export function AroundHero() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background via-background/10 to-transparent" />
         </div>
 
-        <ul className="absolute inset-0 hidden sm:block" aria-hidden style={layer(1)}>
-          {chips.map((id, i) => (
-            <li
-              key={id}
-              className="chip-in absolute"
-              style={{
-                ["--chip-delay" as string]: `${140 + i * 90}ms`,
-                top: `${[8, 24, 62, 44, 78, 12][i]}%`,
-                left: `${[6, 78, 4, 86, 58, 44][i]}%`,
-              }}
-            >
-              <PlatformMark
-                platformId={id}
-                size="sm"
-                className="shadow-[0_6px_20px_rgba(0,0,0,0.35)]"
-              />
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );
