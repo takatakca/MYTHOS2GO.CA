@@ -136,7 +136,7 @@ export function OrderSheet() {
               <span className="block font-display text-2xl uppercase leading-none text-primary-foreground">
                 {t("Order direct with Mythos & Go", "Commander direct avec Mythos & Go")}
               </span>
-              <span className="mt-1 block text-xs uppercase tracking-widest text-primary-foreground/80">
+              <span className="mt-1 block text-xs uppercase tracking-widest text-primary-foreground">
                 {t("Best price · earn points", "Meilleur prix · gagnez des points")}
               </span>
             </span>

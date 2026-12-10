@@ -46,20 +46,20 @@ export function SignedOutHero({ accountsAvailable }: { accountsAvailable: boolea
     <>
       <section className="relative overflow-hidden border border-border bg-primary p-6 sm:p-10">
         <div className="stagger">
-          <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-primary-foreground/80">
+          <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-primary-foreground">
             Mythos & Go {pppBusiness.shortLocationName}
           </p>
           <h1 className="mt-2 font-display text-5xl uppercase leading-[0.85] text-primary-foreground sm:text-7xl">
             {t("My Mythos & Go", "Mon Mythos & Go")}
           </h1>
-          <p className="mt-3 font-display text-2xl uppercase leading-[0.95] text-primary-foreground/90 sm:text-3xl">
+          <p className="mt-3 font-display text-2xl uppercase leading-[0.95] text-primary-foreground sm:text-3xl">
             {t("Your orders.", "Vos commandes.")}
             <br />
             {t("Your favourites.", "Vos favoris.")}
             <br />
             {t("Your Mythos & Go experience.", "Votre expérience Mythos & Go.")}
           </p>
-          <p className="mt-3 max-w-xl text-sm text-primary-foreground/90">
+          <p className="mt-3 max-w-xl text-sm text-primary-foreground">
             {t(
               "Order faster, find your favourites again, and keep your Mythos & Go details in one place — or order as a guest any time.",
               "Commandez plus vite, retrouvez vos favoris et gardez vos infos Mythos & Go au même endroit — ou commandez sans compte quand vous voulez.",
@@ -85,10 +85,10 @@ export function SignedOutHero({ accountsAvailable }: { accountsAvailable: boolea
                 </Link>
               </>
             ) : (
-              <p className="border border-primary-foreground/40 px-4 py-3 text-sm text-primary-foreground/90">
+              <p className="border border-primary-foreground/40 px-4 py-3 text-sm text-primary-foreground">
                 {t(
-                  "Mythos & Go accounts open soon. Ordering, pickup and delivery all work right now without one.",
-                  "Les comptes Mythos & Go arrivent bientôt. La commande, la cueillette et la livraison fonctionnent déjà sans compte.",
+                  "Browse the menu and continue as a guest.",
+                  "Consultez le menu et continuez en tant qu’invité.",
                 )}
               </p>
             )}
