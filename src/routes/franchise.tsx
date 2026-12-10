@@ -41,18 +41,21 @@ const pillars = [
   {
     en: {
       t: "The brand",
-      d: "A distinct, red-forward identity people already recognize and crave.",
+      d: "A Greek street food identity built around gyros, souvlaki and pitas.",
     },
-    fr: { t: "La marque", d: "Une identité rouge et distincte que les gens reconnaissent déjà." },
+    fr: {
+      t: "La marque",
+      d: "Une identité street food grec bâtie autour des gyros, du souvlaki et des pitas.",
+    },
   },
   {
     en: {
       t: "The food",
-      d: "Rotisserie chicken, pizza and poutine with a consistent, proven recipe system.",
+      d: "Gyros, souvlaki, pitas and poutine on one Greek menu.",
     },
     fr: {
       t: "La nourriture",
-      d: "Poulet rôti, pizza et poutine avec un système de recettes éprouvé.",
+      d: "Gyros, souvlaki, pitas et poutine sur un seul menu grec.",
     },
   },
   {

@@ -160,6 +160,7 @@ export function brandSeo(brand: Brand): { title: string; description: string } {
   const ndg = place === "NDG";
   const lateAt = lateAtNdg(brand);
   const sl = KITCHENS["st-leonard"].hours;
+  const ndgHours = ndg ? kitchenForBrand(brand, "ndg").hours : null;
   // Only approved hours appear in titles: NDG hours are null until the owner confirms them.
   const late = lateAt
     ? "ouvert tard"
@@ -177,7 +178,9 @@ export function brandSeo(brand: Brand): { title: string; description: string } {
   const lead = lateAt
     ? `${cap(brand.titleHead)} ouvert tard à NDG, jusqu’à ${formatTime(lateAt, "fr")}`
     : ndg
-      ? `${cap(brand.titleHead)} à NDG (Montréal)`
+      ? ndgHours
+        ? `${cap(brand.titleHead)} à NDG (Montréal), ouvert jusqu’à ${formatTime(ndgHours.closes, "fr")}`
+        : `${cap(brand.titleHead)} à NDG (Montréal)`
       : sl
         ? `${cap(brand.titleHead)} ouvert tous les jours jusqu’à ${formatTime(sl.closes, "fr")}, à Saint-Léonard (Montréal)`
         : `${cap(brand.titleHead)} à Saint-Léonard (Montréal)`;

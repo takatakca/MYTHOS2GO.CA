@@ -3,7 +3,7 @@ import type { Brand, BrandIcon } from "@/config/brands";
 /**
  * Text-logo mark of a franchise brand (no artwork exists yet for these brands): a rounded square in the brand
  * colour with a simple food glyph. One SVG string, used for the header/footer logo and as the favicon.
- * Mythos & Go keeps its own artwork (public/brand/ppp-pizzeria-logo.png).
+ * Mythos & Go uses this text mark until its official artwork is supplied (see docs/BLOCAGES.md).
  */
 const GLYPHS: Record<BrandIcon, (accent: string, primary: string) => string> = {
   egg: (a) =>

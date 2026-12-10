@@ -70,7 +70,7 @@ function pppHomeHead() {
       {
         name: "description",
         content:
-          "Order pickup or delivery from Mythos & Go in Notre-Dame-de-Grâce, 6280 Av. Somerled. Pizza, rotisserie chicken, poutine, shawarma and combo deals.",
+          "Order pickup or delivery from Mythos & Go in Notre-Dame-de-Grâce, 6280 Av. Somerled. Gyros, souvlaki, pitas, plates, poutine and Greek salad.",
       },
       { property: "og:title", content: "Mythos & Go NDG | Poulet · Pizza · Poutine" },
       {

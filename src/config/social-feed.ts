@@ -8,7 +8,6 @@
  * component. There is no network call here.
  */
 
-
 /** Where a post's content actually came from. */
 export type SocialSource = "curated" | "instagram" | "facebook" | "tiktok";
 

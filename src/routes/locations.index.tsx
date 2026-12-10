@@ -17,7 +17,7 @@ export const Route = createFileRoute("/locations/")({
       {
         name: "description",
         content:
-          "Every Mythos & Go location: open restaurants in Notre-Dame-de-Grâce and Sainte-Catherine E, stores coming soon, and our original Montréal-Nord kitchen.",
+          "Every Mythos & Go location: our two kitchens, in Notre-Dame-de-Grâce (6280 Av. Somerled) and Saint-Léonard (5839 Rue Jean-Talon E).",
       },
       { property: "og:title", content: "Mythos & Go Locations" },
       {

@@ -48,16 +48,6 @@ const CHANNEL_ID = { ubereats: "uber_eats", doordash: "doordash", skip: "skip" }
 
 /** Square brand mark (the logo) of any brand, not only the site's own. */
 export function BrandMark({ brand, className = "" }: { brand: Brand; className?: string }) {
-  if (brand.id === DEFAULT_BRAND_ID) {
-    return (
-      <img
-        src="/brand/ppp-pizzeria-logo.png"
-        alt="Mythos & Go"
-        className={`bg-black object-contain p-1 ${className}`}
-        loading="lazy"
-      />
-    );
-  }
   return (
     <span
       className={`block overflow-hidden [&>svg]:h-full [&>svg]:w-full ${className}`}

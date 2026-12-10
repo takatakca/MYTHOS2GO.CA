@@ -152,7 +152,7 @@ function pppHead() {
       {
         name: "description",
         content:
-          "Order Mythos & Go (Notre-Dame-de-Grâce) for pickup or delivery. Rotisserie chicken, pizza, poutine, shawarma combos, Mythos & Go Rewards and gift cards.",
+          "Order Mythos & Go (Notre-Dame-de-Grâce) for pickup or delivery. Gyros, souvlaki, pitas, plates, poutine and Greek salad.",
       },
       { name: "author", content: "Mythos & Go" },
       { property: "og:title", content: "Mythos & Go NDG | Poulet, Pizza & Poutine" },

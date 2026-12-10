@@ -8,12 +8,11 @@ import { highlightParts, localizedDescription, localizedName, searchMenu } from 
 import { track } from "@/lib/analytics";
 
 const CRAVINGS: Array<{ en: string; fr: string }> = [
+  { en: "gyros", fr: "gyros" },
+  { en: "souvlaki", fr: "souvlaki" },
   { en: "poutine", fr: "poutine" },
-  { en: "chicken", fr: "poulet" },
-  { en: "pizza", fr: "pizza" },
-  { en: "burger", fr: "burger" },
-  { en: "shawarma", fr: "shawarma" },
-  { en: "combo under $16", fr: "combo à moins de 16 $" },
+  { en: "pita", fr: "pita" },
+  { en: "Greek salad", fr: "salade grecque" },
 ];
 
 function Highlighted({ label, terms }: { label: string; terms: string[] }) {
@@ -262,8 +261,8 @@ export function SearchOverlay() {
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
                 {t(
-                  "Try a food word like poutine, taouk or pizza.",
-                  "Essayez un mot comme poutine, taouk ou pizza.",
+                  "Try a food word like gyros, souvlaki or poutine.",
+                  "Essayez un mot comme gyros, souvlaki ou poutine.",
                 )}
               </p>
             </div>

@@ -19,7 +19,7 @@ export const Route = createFileRoute("/offers")({
       {
         name: "description",
         content:
-          "Every current Mythos & Go NDG discount in one place — reduced fried chicken combos, pizza promos and more, for pickup or delivery from 6280 Av. Somerled.",
+          "Every current Mythos & Go NDG discount in one place — current deals on our Greek menu, for pickup or delivery from 6280 Av. Somerled.",
       },
       { property: "og:title", content: "Offers & Deals | Mythos & Go NDG" },
       {

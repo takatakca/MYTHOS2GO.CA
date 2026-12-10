@@ -39,8 +39,8 @@ export const Route = createFileRoute("/careers")({
 const roles = [
   {
     icon: ChefHat,
-    en: { t: "Kitchen", d: "Line cooks and prep, rotisserie, pizza and fry stations." },
-    fr: { t: "Cuisine", d: "Cuisiniers et préparation, rôtisserie, pizza et friture." },
+    en: { t: "Kitchen", d: "Line cooks and prep, grill, gyros, pita and fry stations." },
+    fr: { t: "Cuisine", d: "Cuisiniers et préparation, gril, gyros, pita et friture." },
   },
   {
     icon: Users,
@@ -149,8 +149,8 @@ function CareersPage() {
               </h2>
               <p className="mt-3 text-sm text-muted-foreground sm:text-base">
                 {t(
-                  "Mythos & Go crews cook rotisserie, pizza and poutine to order, every shift, at every location. As we open new kitchens, the same team culture goes with them.",
-                  "Les équipes Mythos & Go cuisinent rôtisserie, pizza et poutine sur commande, à chaque quart, à chaque emplacement. En ouvrant de nouvelles cuisines, cette culture d'équipe les accompagne.",
+                  "Mythos & Go crews cook gyros, souvlaki, pitas and poutine to order, every shift, at both kitchens.",
+                  "Les équipes Mythos & Go cuisinent gyros, souvlaki, pitas et poutine sur commande, à chaque quart, dans les deux cuisines.",
                 )}
               </p>
             </Reveal>

@@ -74,8 +74,8 @@ export function Hero() {
               style={{ animationDelay: "280ms" }}
             >
               {t(
-                `Chicken · pizza · poutine, from our NDG kitchen — ${itemCount} items, pickup or delivery.`,
-                `Poulet · pizza · poutine, de notre cuisine NDG — ${itemCount} articles, cueillette ou livraison.`,
+                `Gyros · souvlaki · pita · poutine, from our NDG kitchen — ${itemCount} items, pickup or delivery.`,
+                `Gyros · souvlaki · pita · poutine, de notre cuisine NDG — ${itemCount} articles, cueillette ou livraison.`,
               )}
             </p>
 
@@ -153,8 +153,8 @@ export function Hero() {
                 <Search className="h-4.5 w-4.5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
                   {t(
-                    "Search or say “poutine”, “taouk”…",
-                    "Cherchez ou dites « poutine », « taouk »…",
+                    "Search or say “gyros”, “poutine”…",
+                    "Cherchez ou dites « gyros », « poutine »…",
                   )}
                 </span>
                 <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground">
