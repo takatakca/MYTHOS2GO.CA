@@ -5,13 +5,12 @@ import { Reveal } from "@/components/motion/reveal";
 import {
   comingSoonLocations,
   openLocations,
-  pastLocations,
   restaurantLocations,
   type RestaurantLocation,
 } from "@/config/locations";
 
 const statusLabel: Record<RestaurantLocation["lifecycleStatus"], { en: string; fr: string }> = {
-  open: { en: "Open", fr: "Ouvert" },
+  open: { en: "Daily", fr: "Tous les jours" },
   coming_soon: { en: "Coming soon", fr: "Bientôt ouvert" },
   closed: { en: "Closed", fr: "Fermé" },
   temporarily_closed: { en: "Temporarily closed", fr: "Fermé temporairement" },
@@ -23,7 +22,7 @@ const statusLabel: Record<RestaurantLocation["lifecycleStatus"], { en: string; f
  * the location config — never hardcoded.
  */
 export function LocationStrip() {
-  const { t, lang } = usePPP();
+  const { t } = usePPP();
 
   return (
     <section id="locations-strip" className="border-y border-border bg-secondary/40">
@@ -33,7 +32,7 @@ export function LocationStrip() {
             {t("Mythos & Go in Montréal", "Mythos & Go à Montréal", "Mythos & Go en Montreal")}
           </p>
           <h2 className="mt-1 font-display text-4xl uppercase leading-[0.85] sm:text-6xl">
-            {openLocations.length} {t("locations open", "emplacements ouverts", "locales abiertos")}
+            {openLocations.length} {t("kitchens", "cuisines", "cocinas")}
             {comingSoonLocations.length > 0 && (
               <span className="block text-flame">
                 {comingSoonLocations.length} {t("more on the way", "de plus en préparation")}
@@ -42,7 +41,7 @@ export function LocationStrip() {
           </h2>
         </Reveal>
 
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
           {restaurantLocations.map((loc, i) => (
             <Reveal key={loc.id} delay={i * 60} as="li">
               <LocationCard loc={loc} />
@@ -56,14 +55,18 @@ export function LocationStrip() {
             className="cta-motion inline-flex items-center gap-2 bg-primary px-6 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
             style={{ boxShadow: "var(--shadow-glow)" }}
           >
-            {t("All locations", "Tous les emplacements")}
+            {t("All locations", "Tous les emplacements", "Todos los locales")}
             <ArrowUpRight className="h-4 w-4" />
           </Link>
           <a
             href="#franchise"
             className="inline-flex items-center gap-2 border border-border px-6 py-3.5 font-display text-lg uppercase leading-none focus-ppp hover:border-primary"
           >
-            {t("Bring Mythos & Go to your city", "Amenez Mythos & Go dans votre ville")}
+            {t(
+              "Bring Mythos & Go to your city",
+              "Amenez Mythos & Go dans votre ville",
+              "Trae Mythos & Go a",
+            )}
           </a>
         </Reveal>
       </div>
@@ -72,7 +75,7 @@ export function LocationStrip() {
 }
 
 function LocationCard({ loc }: { loc: RestaurantLocation }) {
-  const { t, lang } = usePPP();
+  const { t, lang, setSelectedLocationId } = usePPP();
   const isOpen = loc.lifecycleStatus === "open";
   const isComingSoon = loc.lifecycleStatus === "coming_soon";
   const label = statusLabel[loc.lifecycleStatus];
@@ -98,7 +101,7 @@ function LocationCard({ loc }: { loc: RestaurantLocation }) {
                 : "border-border text-muted-foreground"
           }`}
         >
-          {lang === "fr" ? label.fr : lang === "es" && isOpen ? "Abierto" : label.en}
+          {lang === "fr" ? label.fr : lang === "es" && isOpen ? "A diario" : label.en}
         </span>
       </div>
 
@@ -108,6 +111,7 @@ function LocationCard({ loc }: { loc: RestaurantLocation }) {
             <Link
               to="/locations/$slug"
               params={{ slug: loc.slug }}
+              onClick={() => setSelectedLocationId(loc.id)}
               className="flex-1 bg-primary px-3 py-2 text-center text-xs font-bold uppercase tracking-widest text-primary-foreground focus-ppp"
             >
               {t("Details", "Détails", "Detalles")}
@@ -129,7 +133,7 @@ function LocationCard({ loc }: { loc: RestaurantLocation }) {
             params={{ slug: loc.slug }}
             className="flex-1 border border-border px-3 py-2 text-center text-xs font-bold uppercase tracking-widest focus-ppp hover:border-primary"
           >
-            {t("Get updates", "Recevoir les nouvelles")}
+            {t("Get updates", "Recevoir les nouvelles", "Ver novedades")}
           </Link>
         ) : (
           <Link
@@ -137,7 +141,7 @@ function LocationCard({ loc }: { loc: RestaurantLocation }) {
             params={{ slug: loc.slug }}
             className="flex-1 border border-border px-3 py-2 text-center text-xs font-bold uppercase tracking-widest text-muted-foreground focus-ppp hover:border-primary"
           >
-            {t("View story", "Voir l'histoire")}
+            {t("View story", "Voir l'histoire", "Ver historia")}
           </Link>
         )}
       </div>

@@ -3,7 +3,7 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 import { photo_storefront as storefront } from "@/config/brand-photos";
 import { usePPP } from "@/context/ppp-store";
 import { Reveal } from "@/components/motion/reveal";
-import { restaurantLocations } from "@/config/locations";
+import { locationHours, restaurantLocations } from "@/config/locations";
 import { buildStoryTimeline, type StoryStatus } from "./story-timeline";
 
 const timeline = buildStoryTimeline(restaurantLocations);
@@ -19,7 +19,7 @@ const dotClass: Record<StoryStatus, string> = {
  * Homepage brand band: the two real kitchens and their live status. No fabricated history.
  */
 export function StoryBand() {
-  const { t } = usePPP();
+  const { t, lang } = usePPP();
 
   return (
     <section className="relative isolate overflow-hidden border-y border-border">
@@ -33,24 +33,27 @@ export function StoryBand() {
       <div className="relative mx-auto max-w-[80rem] px-3 py-12 sm:px-6 lg:py-16">
         <Reveal className="max-w-2xl">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {t("The Mythos & Go story", "L'histoire de Mythos & Go")}
+            {t("The Mythos & Go story", "L'histoire de Mythos & Go", "La historia de Mythos & Go")}
           </p>
           <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-            {t("Two kitchens,", "Deux cuisines,")}
+            {t("Two kitchens,", "Deux cuisines,", "Dos cocinas,")}
             <br />
-            <span className="text-flame">{t("one Greek menu", "un seul menu grec")}</span>
+            <span className="text-flame">
+              {t("Greek street food", "la cuisine de rue grecque", "comida callejera griega")}
+            </span>
           </h2>
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">
             {t(
               "Mythos & Go serves Greek street food — gyros, souvlaki, skewers and Greek salad — from counters in Notre-Dame-de-Grâce and Saint-Léonard.",
               "Mythos & Go sert de la cuisine de rue grecque — gyros, souvlaki, brochettes et salade grecque — depuis ses comptoirs de Notre-Dame-de-Grâce et de Saint-Léonard.",
+              "Mythos & Go sirve gyros, souvlaki, brochetas y ensalada griega en Notre-Dame-de-Grâce y Saint-Léonard.",
             )}
           </p>
           <Link
             to="/about"
             className="cta-motion mt-4 inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase tracking-widest transition-colors hover:border-primary focus-ppp"
           >
-            {t("Read our story", "Lire notre histoire")}
+            {t("Read our story", "Lire notre histoire", "Conoce nuestra historia")}
             <ArrowUpRight className="cta-arrow h-4 w-4" />
           </Link>
         </Reveal>
@@ -69,7 +72,12 @@ export function StoryBand() {
                     {t(s.place.en, s.place.fr)}
                   </span>
                   <span className="text-[0.65rem] uppercase tracking-widest text-muted-foreground">
-                    {t(s.note.en, s.note.fr)}
+                    {s.status === "present"
+                      ? locationHours(
+                          restaurantLocations.find((l) => l.id === s.id)!,
+                          lang,
+                        )
+                      : t(s.note.en, s.note.fr, s.note.es)}
                   </span>
                 </div>
                 {i < timeline.length - 1 && (

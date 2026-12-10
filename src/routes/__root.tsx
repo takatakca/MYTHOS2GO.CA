@@ -152,7 +152,7 @@ function pppHead() {
       {
         name: "description",
         content:
-          "Order Mythos & Go (Notre-Dame-de-Grâce) for pickup or delivery. Gyros, souvlaki, pitas, plates, poutine and Greek salad.",
+          "Explore the Mythos & Go menu and contact our Montréal kitchens. Gyros, souvlaki, pitas, plates, poutine and Greek salad.",
       },
       { name: "author", content: "Mythos & Go" },
       { property: "og:title", content: "Mythos & Go NDG | Gyros et souvlaki" },

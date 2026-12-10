@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import {
   canOrder,
+  locationHours,
   comingSoonLocations,
   openLocations,
   pastLocations,
@@ -63,13 +64,13 @@ export function LocationSheet() {
           selectedId={selected.id}
         />
         <LocationGroup
-          label={t("Coming soon", "Bientôt ouvert")}
+          label={t("Coming soon", "Bientôt ouvert", "Próximamente")}
           badgeClass="border-accent text-accent"
           locations={comingSoonLocations}
           selectedId={selected.id}
         />
         <LocationGroup
-          label={t("Past locations", "Anciens emplacements")}
+          label={t("Past locations", "Anciens emplacements", "Antiguos locales")}
           badgeClass="border-border text-muted-foreground"
           locations={pastLocations}
           selectedId={selected.id}
@@ -118,7 +119,7 @@ function LocationRow({
   badgeClass: string;
   selected: boolean;
 }) {
-  const { t, setSelectedLocationId, closeLocationSheet } = usePPP();
+  const { t, lang, setSelectedLocationId, closeLocationSheet } = usePPP();
   const orderable = canOrder(loc);
   const isClosed = loc.lifecycleStatus === "closed" || loc.lifecycleStatus === "temporarily_closed";
   const isComingSoon = loc.lifecycleStatus === "coming_soon";
@@ -143,15 +144,16 @@ function LocationRow({
             className={`border px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-widest ${badgeClass}`}
           >
             {isClosed
-              ? t("Closed", "Fermé")
+              ? t("Closed", "Fermé", "Cerrado")
               : isComingSoon
-                ? t("Coming soon", "Bientôt")
-                : t("Open", "Ouvert", "Abierto")}
+                ? t("Coming soon", "Bientôt", "Próximamente")
+                : t("Daily", "Tous les jours", "A diario")}
           </span>
         </div>
         <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
           <MapPin className="h-4 w-4 text-primary" /> {loc.address}, {loc.city} ({loc.province})
         </p>
+        {!isClosed && !isComingSoon && <p className="mt-2 text-sm">{locationHours(loc, lang)}</p>}
         {loc.phone && (
           <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
             <Phone className="h-4 w-4 text-primary" /> {loc.phone.display}
@@ -194,19 +196,19 @@ function LocationRow({
             className="flex flex-1 items-center justify-center gap-1.5 border border-border px-3 py-2 text-center text-xs font-bold uppercase tracking-widest focus-ppp hover:border-primary"
           >
             <Bell className="h-3.5 w-3.5 text-accent" />
-            {t("Get updates", "Recevoir les nouvelles")}
+            {t("Get updates", "Recevoir les nouvelles", "Ver novedades")}
           </Link>
         ) : (
           <>
             <span className="flex-1 border border-dashed border-border px-3 py-2 text-center text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">
-              {t("This location is closed", "Cet emplacement est fermé")}
+              {t("This location is closed", "Cet emplacement est fermé", "Este local está cerrado")}
             </span>
             <Link
               to="/locations"
               onClick={closeLocationSheet}
               className="flex flex-1 items-center justify-center gap-1.5 border border-border px-3 py-2 text-center text-xs font-bold uppercase tracking-widest focus-ppp hover:border-primary"
             >
-              {t("Find another", "Trouver un autre")}
+              {t("Find another", "Trouver un autre", "Buscar otro")}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </>

@@ -114,13 +114,21 @@ function AboutPage() {
           <div className="mx-auto grid max-w-[80rem] items-center gap-8 px-3 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
             <div>
               <Reveal>
-                <Eyebrow>{t("Mythos & Go — our story", "Mythos & Go — notre histoire")}</Eyebrow>
+                <Eyebrow>
+                  {t(
+                    "Mythos & Go — our story",
+                    "Mythos & Go — notre histoire",
+                    "Mythos & Go y su historia",
+                  )}
+                </Eyebrow>
               </Reveal>
               <Reveal delay={90}>
                 <h1 className="clip-rise mt-3 font-display text-[2.6rem] uppercase leading-[0.86] sm:text-7xl lg:text-8xl">
-                  {t("Greek street food.", "Street food grec.")}
+                  {t("Greek street food.", "Cuisine de rue grecque.", "Comida callejera griega.")}
                   <br />
-                  <span className="text-flame">{t("Made in Montréal.", "Fait à Montréal.")}</span>
+                  <span className="text-flame">
+                    {t("Made in Montréal.", "Préparée à Montréal.", "Hecha en Montreal.")}
+                  </span>
                 </h1>
               </Reveal>
               <Reveal delay={180}>
@@ -128,6 +136,7 @@ function AboutPage() {
                   {t(
                     "Gyros, souvlaki, pitas, plates and poutine, cooked to order in two Montréal kitchens: NDG and Saint-Léonard.",
                     "Gyros, souvlaki, pitas, assiettes et poutine, cuisinés sur commande dans deux cuisines montréalaises : NDG et Saint-Léonard.",
+                    "Preparamos gyros, souvlaki, pitas, platos y poutine al momento en NDG y Saint-Léonard.",
                   )}
                 </p>
               </Reveal>
@@ -136,9 +145,12 @@ function AboutPage() {
               <Reveal delay={280}>
                 <dl className="mt-6 flex flex-wrap items-stretch gap-x-6 gap-y-3 border-t border-border pt-4">
                   {[
-                    { n: openCount, l: t("Open now", "Ouverts") },
-                    { n: soonCount, l: t("Coming soon", "Bientôt") },
-                    { n: pastCount, l: t("In our history", "Dans notre histoire") },
+                    { n: openCount, l: t("Kitchens", "Cuisines", "Cocinas") },
+                    { n: soonCount, l: t("Coming soon", "Bientôt", "Próximamente") },
+                    {
+                      n: pastCount,
+                      l: t("In our history", "Dans notre histoire", "Nuestra historia"),
+                    },
                   ]
                     .filter((s) => s.n > 0)
                     .map((s) => (
@@ -179,13 +191,20 @@ function AboutPage() {
         <section className="border-y border-border bg-card/40">
           <div className="mx-auto max-w-[80rem] px-3 py-12 sm:px-6 lg:py-16">
             <Reveal>
-              <Eyebrow>{t("Mythos & Go today", "Mythos & Go aujourd'hui")}</Eyebrow>
+              <Eyebrow>
+                {t("Mythos & Go today", "Mythos & Go aujourd'hui", "Mythos & Go hoy")}
+              </Eyebrow>
               <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
                 {openCount === 2
-                  ? t("Two kitchens. One Mythos & Go.", "Deux cuisines. Un seul Mythos & Go.")
+                  ? t(
+                      "Two kitchens. One Mythos & Go.",
+                      "Deux cuisines. Un seul Mythos & Go.",
+                      "Dos cocinas. Un solo Mythos & Go.",
+                    )
                   : t(
                       "Mythos & Go is growing across Montréal.",
                       "Mythos & Go grandit à travers Montréal.",
+                      "Mythos & Go crece en Montreal.",
                     )}
               </h2>
             </Reveal>
@@ -201,14 +220,15 @@ function AboutPage() {
         <section className="mx-auto max-w-[80rem] px-3 py-12 sm:px-6 lg:py-16">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12">
             <Reveal>
-              <Eyebrow>{t("The food", "La bouffe")}</Eyebrow>
+              <Eyebrow>{t("The food", "La bouffe", "La comida")}</Eyebrow>
               <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-                {t("This is Mythos & Go.", "Ça, c'est Mythos & Go.")}
+                {t("This is Mythos & Go.", "Ça, c'est Mythos & Go.", "Así es Mythos & Go.")}
               </h2>
               <p className="mt-3 max-w-md text-sm text-muted-foreground sm:text-base">
                 {t(
-                  "Gyros, souvlaki, pitas and wraps, plates, poutine, subs, gyros pizza and Greek salad — one Greek menu, cooked to order.",
-                  "Gyros, souvlaki, pitas et wraps, assiettes, poutine, sous-marins, pizza gyros et salade grecque — un seul menu grec, cuisiné sur commande.",
+                  "Gyros, souvlaki, pitas and wraps, plates, poutine, subs, gyros pizza and Greek salad — cooked to order.",
+                  "Gyros, souvlaki, pitas et wraps, assiettes, poutine, sous-marins, pizza gyros et salade grecque — préparés sur commande.",
+                  "Preparamos al momento gyros, souvlaki, pitas, wraps, platos, poutine, bocadillos, pizza de gyros y ensalada griega.",
                 )}
               </p>
               <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
@@ -216,11 +236,11 @@ function AboutPage() {
                   t("Gyros", "Gyros"),
                   t("Souvlaki", "Souvlaki"),
                   t("Pita / Wrap", "Pita / Wrap"),
-                  t("Plates", "Assiettes"),
+                  t("Plates", "Assiettes", "Platos"),
                   t("Poutine", "Poutine"),
-                  t("Subs", "Sous-marins"),
-                  t("Gyros pizza", "Pizza gyros"),
-                  t("Greek salad", "Salade grecque"),
+                  t("Subs", "Sous-marins", "Bocadillos"),
+                  t("Gyros pizza", "Pizza gyros", "Pizza de gyros"),
+                  t("Greek salad", "Salade grecque", "Ensalada griega"),
                 ].map((c) => (
                   <li
                     key={c}
@@ -235,14 +255,14 @@ function AboutPage() {
                   to="/menu"
                   className="cta-motion inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-base uppercase leading-none text-primary-foreground focus-ppp"
                 >
-                  {t("Explore the menu", "Explorer le menu")}
+                  {t("Explore the menu", "Explorer le menu", "Explorar el menú")}
                   <ArrowUpRight className="cta-arrow h-4 w-4" />
                 </Link>
                 <Link
                   to="/order"
                   className="cta-motion inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-base uppercase leading-none transition-colors hover:border-primary focus-ppp"
                 >
-                  {t("Start order", "Commander")}
+                  {t("Start order", "Commander", "Preparar pedido")}
                 </Link>
               </div>
             </Reveal>
@@ -312,18 +332,18 @@ function AboutPage() {
         <section className="border-y border-border bg-card/40">
           <div className="mx-auto max-w-[80rem] px-3 py-12 sm:px-6 lg:py-16">
             <Reveal className="max-w-2xl">
-              <Eyebrow>{t("Where to find us", "Où nous trouver")}</Eyebrow>
+              <Eyebrow>{t("Where to find us", "Où nous trouver", "Dónde encontrarnos")}</Eyebrow>
               <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-                {t("Two kitchens, one Greek menu", "Deux cuisines, un seul menu grec")}
+                {t("Our two kitchens", "Nos deux cuisines", "Nuestras dos cocinas")}
               </h2>
             </Reveal>
 
             <div className="mt-8 grid gap-8 lg:grid-cols-1 lg:gap-6">
               <TimelineGroup
-                label={t("Now", "Maintenant")}
+                label={t("Now", "Maintenant", "Hoy")}
                 tone="now"
                 items={openLocations}
-                note={t("Open location", "Emplacement ouvert")}
+                note={t("Daily service", "Service quotidien", "Servicio diario")}
               />
             </div>
 
@@ -332,7 +352,7 @@ function AboutPage() {
                 to="/locations"
                 className="cta-motion mt-8 inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase tracking-widest transition-colors hover:border-primary focus-ppp"
               >
-                {t("See all locations", "Voir tous les emplacements")}
+                {t("See all locations", "Voir tous les emplacements", "Ver todos los locales")}
                 <ArrowUpRight className="cta-arrow h-4 w-4" />
               </Link>
             </Reveal>
@@ -342,11 +362,12 @@ function AboutPage() {
         {/* community — compact */}
         <section className="mx-auto max-w-[80rem] px-3 py-10 sm:px-6 lg:py-14">
           <Reveal className="max-w-2xl">
-            <Eyebrow>{t("Our neighbourhood", "Notre quartier")}</Eyebrow>
+            <Eyebrow>{t("Our neighbourhood", "Notre quartier", "Nuestro barrio")}</Eyebrow>
             <p className="mt-3 font-display text-2xl uppercase leading-[1.05] sm:text-3xl">
               {t(
                 "Mythos & Go cooks for the neighbourhoods around its two kitchens, in NDG and Saint-Léonard.",
                 "Mythos & Go cuisine pour les quartiers autour de ses deux cuisines, à NDG et à Saint-Léonard.",
+                "Mythos & Go cocina para los barrios de NDG y Saint-Léonard y sus alrededores.",
               )}
             </p>
           </Reveal>
@@ -358,17 +379,29 @@ function AboutPage() {
             <Reveal className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <Eyebrow>
-                  {t("Find Mythos & Go around the web", "Trouvez Mythos & Go sur le web")}
+                  {t(
+                    "Find Mythos & Go around the web",
+                    "Trouvez Mythos & Go sur le web",
+                    "Encuentra Mythos & Go en línea",
+                  )}
                 </Eyebrow>
                 <h2 className="mt-2 font-display text-3xl uppercase leading-[0.9] sm:text-4xl">
-                  {t("Where Mythos & Go already lives", "Où Mythos & Go est déjà présent")}
+                  {t(
+                    "Where Mythos & Go already lives",
+                    "Où Mythos & Go est déjà présent",
+                    "Dónde estamos",
+                  )}
                 </h2>
               </div>
               <Link
                 to="/around-the-web"
                 className="cta-motion inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-xs uppercase tracking-widest transition-colors hover:border-primary focus-ppp"
               >
-                {t("See Mythos & Go around the web", "Voir Mythos & Go sur le web")}
+                {t(
+                  "See Mythos & Go around the web",
+                  "Voir Mythos & Go sur le web",
+                  "Ver enlaces de Mythos & Go",
+                )}
                 <ArrowUpRight className="cta-arrow h-3.5 w-3.5" />
               </Link>
             </Reveal>
@@ -404,19 +437,24 @@ function AboutPage() {
         {/* 07 — FRANCHISE + CAREERS campaign panels */}
         <section className="mx-auto grid max-w-[80rem] gap-3 px-3 py-10 sm:grid-cols-2 sm:px-6 lg:py-14">
           <CampaignPanel
-            eyebrow={t("Franchise", "Franchise")}
-            title={t("Bring Mythos & Go to your city", "Amenez Mythos & Go dans votre ville")}
-            cta={t("Explore franchising", "Explorer la franchise")}
+            eyebrow={t("Franchise", "Franchise", "Franquicia")}
+            title={t(
+              "Bring Mythos & Go to your city",
+              "Amenez Mythos & Go dans votre ville",
+              "Trae Mythos & Go a",
+            )}
+            cta={t("Explore franchising", "Explorer la franchise", "Información sobre franquicias")}
             to="/franchise"
             image={storefront}
           />
           <CampaignPanel
-            eyebrow={t("Careers", "Carrières")}
+            eyebrow={t("Careers", "Carrières", "Empleo")}
             title={t(
               "Build the next Mythos & Go with us",
               "Bâtissez le prochain Mythos & Go avec nous",
+              "Forma parte de Mythos & Go",
             )}
-            cta={t("See open roles", "Voir les postes")}
+            cta={t("Ask about jobs", "Se renseigner sur les emplois", "Consultar vacantes")}
             to="/careers"
             image={crew}
             delay={90}
@@ -427,20 +465,24 @@ function AboutPage() {
         <section className="border-t border-border bg-card/40">
           <div className="mx-auto flex max-w-[80rem] flex-wrap items-center justify-between gap-4 px-3 py-8 sm:px-6">
             <h2 className="font-display text-3xl uppercase leading-none sm:text-4xl">
-              {t("Craving Mythos & Go?", "Une envie de Mythos & Go ?")}
+              {t(
+                "Craving Mythos & Go?",
+                "Une envie de Mythos & Go ?",
+                "¿Se te antoja Mythos & Go?",
+              )}
             </h2>
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/menu"
                 className="cta-motion inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-base uppercase leading-none text-primary-foreground focus-ppp"
               >
-                {t("View menu", "Voir le menu")}
+                {t("View menu", "Voir le menu", "Ver menú")}
               </Link>
               <Link
                 to="/locations"
                 className="cta-motion inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-base uppercase leading-none transition-colors hover:border-primary focus-ppp"
               >
-                {t("Find a location", "Trouver un emplacement")}
+                {t("Find a location", "Trouver un emplacement", "Buscar un local")}
               </Link>
             </div>
           </div>
@@ -458,7 +500,7 @@ function AboutPage() {
 /* ----------------------------- sub-components ---------------------------- */
 
 function OpenLocationRow({ loc, index }: { loc: RestaurantLocation; index: number }) {
-  const { t } = usePPP();
+  const { t, setSelectedLocationId } = usePPP();
   const image = index % 2 === 0 ? foodPizza : foodChicken;
   return (
     <Reveal
@@ -468,7 +510,7 @@ function OpenLocationRow({ loc, index }: { loc: RestaurantLocation; index: numbe
       <div className="relative h-36 overflow-hidden sm:h-[13rem]">
         <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" />
         <span className="absolute left-0 top-0 bg-primary px-2 py-1 font-display text-[0.55rem] uppercase tracking-[0.3em] text-primary-foreground">
-          {t("Open location", "Emplacement ouvert")}
+          {t("Daily service", "Service quotidien", "Servicio diario")}
         </span>
       </div>
       <div className="flex flex-col justify-center gap-4 p-5 sm:p-6">
@@ -482,7 +524,7 @@ function OpenLocationRow({ loc, index }: { loc: RestaurantLocation; index: numbe
           </p>
           {loc.menuScope === "verified" && (
             <p className="mt-2 inline-block border border-border px-2 py-1 font-display text-[0.55rem] uppercase tracking-[0.3em] text-muted-foreground">
-              {t("Full menu available", "Menu complet disponible")}
+              {t("Full menu available", "Menu complet disponible", "Menú completo disponible")}
             </p>
           )}
         </div>
@@ -490,9 +532,10 @@ function OpenLocationRow({ loc, index }: { loc: RestaurantLocation; index: numbe
           <Link
             to="/locations/$slug"
             params={{ slug: loc.slug }}
+            onClick={() => setSelectedLocationId(loc.id)}
             className="cta-motion inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-xs uppercase tracking-widest transition-colors hover:border-primary focus-ppp"
           >
-            {t("View location", "Voir l'emplacement")}
+            {t("View location", "Voir l'emplacement", "Ver local")}
             <ArrowUpRight className="cta-arrow h-3.5 w-3.5" />
           </Link>
           {loc.google.directionsUrl && (
@@ -503,15 +546,16 @@ function OpenLocationRow({ loc, index }: { loc: RestaurantLocation; index: numbe
               className="inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-xs uppercase tracking-widest transition-colors hover:border-primary focus-ppp"
             >
               <Navigation className="h-3.5 w-3.5" />
-              {t("Directions", "Itinéraire")}
+              {t("Directions", "Itinéraire", "Cómo llegar")}
             </a>
           )}
           {canOrder(loc) && loc.menuScope === "verified" && (
             <Link
               to="/order"
+              onClick={() => setSelectedLocationId(loc.id)}
               className="cta-motion inline-flex items-center gap-2 bg-primary px-4 py-2.5 font-display text-xs uppercase tracking-widest text-primary-foreground focus-ppp"
             >
-              {t("Order", "Commander")}
+              {t("Order", "Commander", "Pedir")}
             </Link>
           )}
         </div>

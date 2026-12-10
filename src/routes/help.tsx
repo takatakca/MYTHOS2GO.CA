@@ -16,10 +16,11 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
-import { usePPP } from "@/context/ppp-store";
+import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { pppBusiness } from "@/config/business";
-import { orderingChannels } from "@/config/external-presence";
-import { factsForTopic, type KnowledgeTopic } from "@/knowledge";
+import { marketplaceSupport } from "@/config/external-presence";
+import { backendEnabled } from "@/lib/customer/repositories";
+import { restaurantLocations, locationHours } from "@/config/locations";
 import { trackExternalOrder, trackSupportRouted } from "@/lib/analytics";
 import { canonicalUrl } from "@/config/site";
 
@@ -49,7 +50,8 @@ export const Route = createFileRoute("/help")({
 type Branch = "order" | "account" | "restaurant" | "delivery";
 
 function HelpPage() {
-  const { t, tr } = usePPP();
+  const { t, tr, lang } = usePPP();
+  const location = useSelectedRestaurantLocation();
   const [branch, setBranch] = useState<Branch | null>(null);
 
   const topics: Array<{ id: Branch; icon: typeof ShoppingBag; title: string; body: string }> = [
@@ -69,7 +71,11 @@ function HelpPage() {
       id: "account",
       icon: UserCog,
       title: tr("help.accountHelp"),
-      body: tr("help.accountHelpBody"),
+      body: t(
+        "Access and order history.",
+        "Accès et historique des commandes.",
+        "Acceso e historial de pedidos.",
+      ),
     },
     {
       id: "restaurant",
@@ -85,7 +91,7 @@ function HelpPage() {
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <section className="border border-border bg-primary p-6 sm:p-10">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-primary-foreground">
-            Mythos & Go {pppBusiness.shortLocationName}
+            {location.displayName}
           </p>
           <h1 className="mt-2 font-display text-5xl uppercase leading-[0.85] text-primary-foreground sm:text-7xl">
             {tr("help.title")}
@@ -141,22 +147,30 @@ function HelpPage() {
                   {tr("help.whereOrdered")}
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-                  {tr("help.thirdPartyNote")}
+                  {t(
+                    "For an app order, choose its help centre below. For a direct or phone order, call the kitchen with your order number.",
+                    "Si vous avez utilisé une application, choisissez son centre d’aide. Pour une commande directe ou téléphonique, appelez la cuisine avec votre numéro de commande.",
+                    "Si usó una aplicación, elija su centro de ayuda. Para un pedido directo o telefónico, llame al local con el número de pedido.",
+                  )}
                 </p>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                  {orderingChannels.map((c) => (
-                    <a
-                      key={c.id}
-                      href={branch === "delivery" ? c.supportUrl : c.trackingUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => trackExternalOrder(c.id)}
-                      className="lift-btn flex items-center justify-between gap-3 border border-border p-4 focus-ppp"
-                    >
-                      <span className="font-display text-xl uppercase leading-none">{c.name}</span>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-primary" />
-                    </a>
-                  ))}
+                  {(Object.keys(marketplaceSupport) as (keyof typeof marketplaceSupport)[]).map(
+                    (id) => (
+                      <a
+                        key={id}
+                        href={marketplaceSupport[id].supportUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackExternalOrder(id, location.id, "/help")}
+                        className="lift-btn flex items-center justify-between gap-3 border border-border p-4 focus-ppp"
+                      >
+                        <span className="font-display text-xl uppercase leading-none">
+                          {marketplaceSupport[id].name}
+                        </span>
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-primary" />
+                      </a>
+                    ),
+                  )}
                   <a
                     href={pppBusiness.phone.href}
                     onClick={() => trackSupportRouted("phone_order")}
@@ -176,21 +190,41 @@ function HelpPage() {
                 <h2 className="mt-4 font-display text-4xl uppercase leading-none">
                   {tr("help.accountHelp")}
                 </h2>
-                <KnowledgeList topic="account" />
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Link
-                    to="/account"
-                    className="press-tap bg-primary px-6 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
-                  >
-                    {t("Open My Mythos & Go", "Ouvrir Mon Mythos & Go", "Abrir Mi Mythos & Go")}
-                  </Link>
-                  <Link
-                    to="/account/forgot-password"
-                    className="press-tap border border-border px-6 py-3.5 font-display text-xl uppercase leading-none focus-ppp"
-                  >
-                    {t("Reset password", "Réinitialiser le mot de passe", "Restablecer contraseña")}
-                  </Link>
-                </div>
+                <p className="mt-3 text-sm">
+                  {t(
+                    "For orders placed in an app, open your order history in that app.",
+                    "Pour les commandes passées dans une application, consultez votre historique dans cette application.",
+                    "Para pedidos realizados en una aplicación, consulte el historial de esa aplicación.",
+                  )}
+                </p>
+                {backendEnabled ? (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Link
+                      to="/account"
+                      className="press-tap bg-primary px-6 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+                    >
+                      {t("Open My Mythos & Go", "Ouvrir Mon Mythos & Go", "Abrir Mi Mythos & Go")}
+                    </Link>
+                    <Link
+                      to="/account/forgot-password"
+                      className="press-tap border border-border px-6 py-3.5 font-display text-xl uppercase leading-none focus-ppp"
+                    >
+                      {t(
+                        "Reset password",
+                        "Réinitialiser le mot de passe",
+                        "Restablecer contraseña",
+                      )}
+                    </Link>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-sm">
+                    {t(
+                      "Account registration is closed. You can view the menu and call the restaurant without signing in.",
+                      "L’inscription est fermée. Vous pouvez consulter le menu et appeler le restaurant sans compte.",
+                      "El registro no está disponible. Puede consultar el menú y llamar al restaurante sin una cuenta.",
+                    )}
+                  </p>
+                )}
               </>
             )}
 
@@ -199,8 +233,24 @@ function HelpPage() {
                 <h2 className="mt-4 font-display text-4xl uppercase leading-none">
                   {tr("help.restaurantQuestions")}
                 </h2>
-                <KnowledgeList topic="menu" />
-                <KnowledgeList topic="locations" />
+                <p className="mt-3 text-sm">
+                  {t(
+                    "The menu on this site is for NDG. Call for the Saint-Léonard menu or to ask about ingredients and allergens before ordering.",
+                    "Le menu de ce site est celui de NDG. Appelez pour connaître le menu de Saint-Léonard ou vérifier les ingrédients et allergènes avant de commander.",
+                    "El menú de este sitio corresponde a NDG. Llame para consultar el menú de Saint-Léonard o preguntar por ingredientes y alérgenos antes de pedir.",
+                  )}
+                </p>
+                <ul className="mt-3 grid gap-2">
+                  {restaurantLocations.map((l) => (
+                    <li className="border border-border p-4 text-sm" key={l.id}>
+                      <strong>{l.neighborhood}</strong>
+                      <p>
+                        {l.address}, {l.city}
+                      </p>
+                      <p>{locationHours(l, lang)}</p>
+                    </li>
+                  ))}
+                </ul>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link
                     to="/menu"
@@ -220,7 +270,7 @@ function HelpPage() {
             )}
 
             <p className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
-              {tr("help.stillStuck")}{" "}
+              {t("Other questions?", "D’autres questions?", "¿Tiene otras preguntas?")}{" "}
               <a href={pppBusiness.phone.href} className="text-accent underline focus-ppp">
                 {pppBusiness.phone.display}
               </a>
@@ -257,20 +307,5 @@ function HelpPage() {
       <LocationSheet />
       <OrderSheet />
     </div>
-  );
-}
-
-/** Renders truthful knowledge-base statements in the customer's language. */
-function KnowledgeList({ topic }: { topic: KnowledgeTopic }) {
-  const { lang } = usePPP();
-  const facts = factsForTopic(topic);
-  return (
-    <ul className="mt-3 grid gap-2">
-      {facts.map((f) => (
-        <li key={f.id} className="border border-border p-4 text-sm text-muted-foreground">
-          {lang === "fr" ? f.fr : lang === "es" ? f.es : f.en}
-        </li>
-      ))}
-    </ul>
   );
 }

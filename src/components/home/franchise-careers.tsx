@@ -24,24 +24,25 @@ export function FranchiseCareers() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/40" />
         <Reveal className="relative mx-auto flex max-w-[110rem] flex-col items-start gap-4 px-3 py-12 sm:px-6 lg:py-16">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {t("Franchise", "Franchise")}
+            {t("Franchise", "Franchise", "Franquicia")}
           </p>
           <h2 className="font-display text-4xl uppercase leading-[0.86] sm:text-6xl lg:text-7xl">
-            {t("Bring Mythos & Go to", "Amenez Mythos & Go dans")}
+            {t("Bring Mythos & Go to", "Amenez Mythos & Go dans", "Trae Mythos & Go a")}
             <br />
-            <span className="text-flame">{t("your city", "votre ville")}</span>
+            <span className="text-flame">{t("your city", "votre ville", "tu ciudad")}</span>
           </h2>
           <p className="max-w-md text-sm text-muted-foreground">
             {t(
-              "A proven kitchen system, a brand people already crave, and a digital ordering ecosystem built to scale — multi-location today, growing tomorrow.",
-              "Un système de cuisine éprouvé, une marque déjà désirée et un écosystème de commande numérique bâti pour croître — multi-emplacements aujourd'hui, en expansion demain.",
+              "Call our team to discuss a franchise project in your area.",
+              "Appelez notre équipe pour discuter d’un projet de franchise dans votre quartier.",
+              "Llama a nuestro equipo para hablar de una franquicia en tu zona.",
             )}
           </p>
           <Link
             to="/franchise"
             className="cta-motion press-tap mt-1 inline-flex items-center gap-2 bg-primary px-6 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
           >
-            {t("Explore franchising", "Explorer la franchise")}
+            {t("Explore franchising", "Explorer la franchise", "Información sobre franquicias")}
             <ArrowUpRight className="cta-arrow h-4 w-4" />
           </Link>
         </Reveal>
@@ -59,15 +60,20 @@ export function FranchiseCareers() {
           <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-5 lg:p-8">
             <div>
               <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-                {t("Careers", "Carrières")}
+                {t("Careers", "Carrières", "Empleo")}
               </p>
               <h2 className="mt-1 font-display text-4xl uppercase leading-none sm:text-6xl">
-                {t("Work with Mythos & Go", "Travaillez chez Mythos & Go")}
+                {t(
+                  "Work with Mythos & Go",
+                  "Travaillez chez Mythos & Go",
+                  "Trabaja con Mythos & Go",
+                )}
               </h2>
               <p className="mt-2 max-w-sm text-sm text-muted-foreground">
                 {t(
-                  "Kitchen, counter and delivery roles across our Montréal locations.",
-                  "Postes en cuisine, au comptoir et en livraison dans nos emplacements montréalais.",
+                  "Ask our Montréal kitchens about work at the counter, in the kitchen or on delivery.",
+                  "Renseignez-vous sur le travail en cuisine, au comptoir ou à la livraison à Montréal.",
+                  "Pregunta por el trabajo en cocina, mostrador o reparto en Montreal.",
                 )}
               </p>
             </div>
@@ -75,7 +81,7 @@ export function FranchiseCareers() {
               to="/careers"
               className="cta-motion press-tap inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
             >
-              {t("See open roles", "Voir les postes")}
+              {t("Ask about jobs", "Se renseigner sur les emplois", "Consultar vacantes")}
               <ArrowUpRight className="cta-arrow h-4 w-4" />
             </Link>
           </div>

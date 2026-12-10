@@ -76,7 +76,9 @@ export function CategoryExplorer() {
             {localizedName(current, lang)}
           </h3>
           <span className="hidden text-[0.6rem] font-bold uppercase tracking-[0.25em] text-muted-foreground sm:inline">
-            {t(`${items.length} products`, `${items.length} produits`)}
+            {items.length === 1
+              ? t("1 dish", "1 plat", "1 plato")
+              : t(`${items.length} dishes`, `${items.length} plats`, `${items.length} platos`)}
           </span>
         </div>
         <ul className="mt-2 grid grid-cols-2 gap-2 pb-2 pt-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">

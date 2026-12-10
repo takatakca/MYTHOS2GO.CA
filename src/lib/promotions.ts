@@ -12,6 +12,7 @@ export interface DiscountedItem {
  * published catalog carries a compare-at price. Nothing is invented here.
  */
 export function getDiscountedItems(locationId: string | null, limit?: number): DiscountedItem[] {
+  if (!locationId) return [];
   const rows = menuRepository
     .getItems(locationId)
     .filter((i) => i.price !== null && i.compareAtPrice != null && i.compareAtPrice > i.price)

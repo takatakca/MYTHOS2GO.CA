@@ -1,3 +1,4 @@
+import { photo_storefront } from "@/config/brand-photos";
 import { Link } from "@tanstack/react-router";
 import { Bike, MapPin, Mic, Search, ShoppingBag, Star } from "lucide-react";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
@@ -7,7 +8,6 @@ import { localizedName } from "@/lib/search";
 import { MenuItemImage } from "@/components/menu/menu-item-image";
 import { orderSearch } from "@/lib/order-links";
 import { track } from "@/lib/analytics";
-import { pppBusiness } from "@/config/business";
 import { usePointerDepth } from "@/components/motion/reveal";
 
 const cravings = [
@@ -23,10 +23,11 @@ export function Hero() {
     usePPP();
   const location = useSelectedRestaurantLocation();
   const { containerRef, layer } = usePointerDepth(14);
-  const popular = menuRepository.getPopularItems(locationId, 3);
-  const showcase = [...new Set([...popular, ...menuRepository.getItems(locationId)])].slice(0, 3);
+  const popular = locationId ? menuRepository.getPopularItems(locationId, 3) : [];
+  const dishes = locationId ? menuRepository.getItems(locationId) : [];
+  const showcase = [...new Set([...popular, ...dishes])].slice(0, 3);
   const topDeal = getDiscountedItems(locationId, 1)[0];
-  const itemCount = menuRepository.getItems(locationId).length;
+  const itemCount = dishes.length;
   const [starA, starB, starC] = showcase;
 
   return (
@@ -57,10 +58,10 @@ export function Hero() {
               <span>
                 {location.neighborhood} · {location.address}
               </span>
-              {pppBusiness.googleProfile.rating != null && (
+              {location.google.rating != null && (
                 <span className="inline-flex items-center gap-1 text-muted-foreground">
                   <Star className="h-3 w-3 fill-current text-accent" />
-                  {pppBusiness.googleProfile.rating.toFixed(1)}
+                  {location.google.rating.toFixed(1)}
                 </span>
               )}
             </p>
@@ -76,11 +77,17 @@ export function Hero() {
               className="line-rise mt-1.5 max-w-xl text-xs text-muted-foreground sm:text-sm"
               style={{ animationDelay: "280ms" }}
             >
-              {t(
-                `Explore the NDG menu — ${itemCount} dishes, including gyros, souvlaki and Greek salad.`,
-                `Découvrez les ${itemCount} plats du menu de NDG, dont les gyros, le souvlaki et la salade grecque.`,
-                `Descubre los ${itemCount} platos del menú de NDG, como gyros, souvlaki y ensalada griega.`,
-              )}
+              {locationId
+                ? t(
+                    `Explore the NDG menu — ${itemCount} dishes, including gyros, souvlaki and Greek salad.`,
+                    `Découvrez les ${itemCount} plats du menu de NDG, dont les gyros, le souvlaki et la salade grecque.`,
+                    `Descubre los ${itemCount} platos del menú de NDG, como gyros, souvlaki y ensalada griega.`,
+                  )
+                : t(
+                    "Call the Saint-Léonard kitchen for the menu and prices, or check Uber Eats.",
+                    "Appelez la cuisine de Saint-Léonard pour connaître le menu et les prix ou consultez Uber Eats.",
+                    "Llama a la cocina de Saint-Léonard para consultar el menú y los precios o visita Uber Eats.",
+                  )}
             </p>
 
             {/* Mobile campaign strip — real product, real price, no wasted height */}
@@ -153,38 +160,41 @@ export function Hero() {
                 </button>
               </div>
 
-              <button
-                onClick={() => openSearch()}
-                className="press-tap mt-2 flex w-full items-center gap-3 border border-border bg-card px-3 py-3 text-left transition-colors hover:border-primary focus-ppp"
-              >
-                <Search className="h-4.5 w-4.5 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-                  {t(
-                    "Search or say “gyros”, “poutine”…",
-                    "Cherchez ou dites « gyros », « poutine »…",
-                    "Busca o di «gyros», «poutine»…",
-                  )}
-                </span>
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground">
-                  <Mic className="h-4 w-4" />
-                </span>
-              </button>
-
-              <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto">
-                {cravings.map((c) => (
+              {locationId && (
+                <>
                   <button
-                    key={c.en}
-                    onClick={() => {
-                      track("quick_craving_selected", { craving: c.en });
-                      openSearch(c[lang]);
-                    }}
-                    className="shrink-0 border border-border px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp"
+                    onClick={() => openSearch()}
+                    className="press-tap mt-2 flex w-full items-center gap-3 border border-border bg-card px-3 py-3 text-left transition-colors hover:border-primary focus-ppp"
                   >
-                    {c[lang]}
+                    <Search className="h-4.5 w-4.5 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                      {t(
+                        "Search or say “gyros”, “poutine”…",
+                        "Cherchez ou dites « gyros », « poutine »…",
+                        "Busca o di «gyros», «poutine»…",
+                      )}
+                    </span>
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground">
+                      <Mic className="h-4 w-4" />
+                    </span>
                   </button>
-                ))}
-              </div>
 
+                  <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto">
+                    {cravings.map((c) => (
+                      <button
+                        key={c.en}
+                        onClick={() => {
+                          track("quick_craving_selected", { craving: c.en });
+                          openSearch(c[lang]);
+                        }}
+                        className="shrink-0 border border-border px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp"
+                      >
+                        {c[lang]}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               <button
                 onClick={openOrderSheet}
                 type="button"
@@ -199,6 +209,13 @@ export function Hero() {
 
           {/* Layered advertising composition — desktop only, real products */}
           <div className="relative hidden h-[30rem] lg:block">
+            {!locationId && (
+              <img
+                alt=""
+                src={photo_storefront}
+                className="absolute inset-0 h-full w-full rounded-full object-cover"
+              />
+            )}
             {starA && (
               <Link
                 to="/order"

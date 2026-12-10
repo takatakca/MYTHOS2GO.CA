@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink, Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ExternalLink, Facebook, Instagram, MapPin, Phone } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
-import { usePPP } from "@/context/ppp-store";
-import { locationSocial, restaurantLocations } from "@/config/locations";
+import { pppBusiness } from "@/config/business";
+import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { locationHours, locationSocial, restaurantLocations } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/contact")({
@@ -36,25 +37,23 @@ export const Route = createFileRoute("/contact")({
 type Topic = "location" | "general";
 type GeneralTopic = "brand" | "franchise" | "careers" | "press";
 
-/** Owner-supplied legacy support inbox — kept as a labeled fallback only. */
-const LEGACY_OWNER_EMAIL = "on2go.ca@gmail.com";
-
 function ContactPage() {
-  const { t } = usePPP();
+  const { t, lang } = usePPP();
+  const selected = useSelectedRestaurantLocation();
   const [topic, setTopic] = useState<Topic>("location");
-  const [locSlug, setLocSlug] = useState(restaurantLocations[0]!.slug);
+  const [choice, setChoice] = useState<{ from: string; slug: string } | null>(null);
+  const locSlug = choice?.from === selected.id ? choice.slug : selected.slug;
   const [generalTopic, setGeneralTopic] = useState<GeneralTopic>("brand");
 
   const location = restaurantLocations.find((l) => l.slug === locSlug) ?? restaurantLocations[0]!;
   const social = locationSocial(location);
 
-  const generalLabels: Record<GeneralTopic, { en: string; fr: string }> = {
-    brand: { en: "General question", fr: "Question générale" },
-    franchise: { en: "Franchise", fr: "Franchise" },
-    careers: { en: "Careers", fr: "Carrières" },
-    press: { en: "Press", fr: "Presse" },
+  const generalLabels: Record<GeneralTopic, string> = {
+    brand: t("General question", "Question générale", "Consulta general"),
+    franchise: t("Franchise", "Franchise", "Franquicia"),
+    careers: t("Careers", "Carrières", "Empleo"),
+    press: t("Press", "Presse", "Prensa"),
   };
-
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
       <PPPHeader />
@@ -62,24 +61,26 @@ function ContactPage() {
         <section className="border-b border-border bg-card/40">
           <div className="mx-auto max-w-[110rem] px-3 py-6 sm:px-6 sm:py-12">
             <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              {t("Contact Mythos & Go", "Contactez Mythos & Go")}
+              {t("Contact Mythos & Go", "Contactez Mythos & Go", "Contacto de Mythos & Go")}
             </p>
             <h1 className="mt-1 font-display text-4xl uppercase leading-none sm:text-7xl">
-              {t("Talk to us", "Parlez-nous")}
+              {t("Talk to us", "Parlez-nous", "Hable con nosotros")}
             </h1>
             <p className="mt-3 max-w-xl text-sm text-muted-foreground">
               {t(
-                "Choose a location for phone, directions and social — or reach the Mythos & Go team directly for franchise, careers or a general question.",
-                "Choisissez un emplacement pour le téléphone, l'itinéraire et les réseaux sociaux — ou joignez directement l'équipe Mythos & Go pour la franchise, les carrières ou une question générale.",
+                "Choose a kitchen for hours and directions, or call us about jobs, franchises and other questions.",
+                "Choisissez une cuisine pour voir son horaire et son itinéraire. Pour une question sur les emplois, les franchises ou un autre sujet, appelez-nous.",
+                "Elija un local para ver el horario y las indicaciones. Llámenos para consultas sobre empleo, franquicias u otros temas.",
               )}
             </p>
           </div>
         </section>
 
         <div className="mx-auto max-w-[110rem] px-3 py-6 sm:px-6 lg:py-12">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
+              aria-pressed={topic === "location"}
               onClick={() => setTopic("location")}
               className={`press-tap border px-4 py-2.5 font-display text-sm uppercase leading-none focus-ppp ${
                 topic === "location"
@@ -87,10 +88,11 @@ function ContactPage() {
                   : "border-border text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t("Location", "Emplacement")}
+              {t("Location", "Emplacement", "Local")}
             </button>
             <button
               type="button"
+              aria-pressed={topic === "general"}
               onClick={() => setTopic("general")}
               className={`press-tap border px-4 py-2.5 font-display text-sm uppercase leading-none focus-ppp ${
                 topic === "general"
@@ -98,7 +100,7 @@ function ContactPage() {
                   : "border-border text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t("General / corporate", "Général / corporatif")}
+              {t("General enquiries", "Autres demandes", "Otras consultas")}
             </button>
           </div>
 
@@ -109,7 +111,8 @@ function ContactPage() {
                   <button
                     key={l.slug}
                     type="button"
-                    onClick={() => setLocSlug(l.slug)}
+                    aria-pressed={locSlug === l.slug}
+                    onClick={() => setChoice({ from: selected.id, slug: l.slug })}
                     className={`press-tap border px-3 py-2.5 text-left font-display text-sm uppercase leading-tight focus-ppp ${
                       locSlug === l.slug
                         ? "border-primary bg-primary text-primary-foreground"
@@ -120,8 +123,8 @@ function ContactPage() {
                     {l.lifecycleStatus !== "open" && (
                       <span className="ml-1.5 text-[0.6rem] font-normal normal-case opacity-70">
                         {l.lifecycleStatus === "coming_soon"
-                          ? t("(coming soon)", "(bientôt)")
-                          : t("(closed)", "(fermé)")}
+                          ? t("(coming soon)", "(bientôt)", "(próximamente)")
+                          : t("(closed)", "(fermé)", "(cerrado)")}
                       </span>
                     )}
                   </button>
@@ -138,6 +141,9 @@ function ContactPage() {
                   {location.postalCode ? ` ${location.postalCode}` : ""}
                 </p>
 
+                {location.lifecycleStatus === "open" && (
+                  <p className="mt-2 text-sm">{locationHours(location, lang)}</p>
+                )}
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {location.phone ? (
                     <a
@@ -149,7 +155,11 @@ function ContactPage() {
                     </a>
                   ) : (
                     <p className="flex items-center gap-2 border border-border px-3 py-3 text-xs text-muted-foreground">
-                      {t("Phone not published yet", "Téléphone non publié")}
+                      {t(
+                        "Phone not published yet",
+                        "Téléphone non publié",
+                        "Teléfono no publicado",
+                      )}
                     </p>
                   )}
                   {location.google.directionsUrl ? (
@@ -160,12 +170,16 @@ function ContactPage() {
                       className="flex items-center gap-2 border border-border px-3 py-3 text-sm font-bold uppercase tracking-wide transition-colors hover:border-primary focus-ppp"
                     >
                       <MapPin className="h-4 w-4 text-primary" />
-                      {t("Directions", "Itinéraire")}
+                      {t("Directions", "Itinéraire", "Cómo llegar")}
                       <ExternalLink className="ml-auto h-3.5 w-3.5 text-muted-foreground" />
                     </a>
                   ) : (
                     <p className="flex items-center gap-2 border border-border px-3 py-3 text-xs text-muted-foreground">
-                      {t("Directions not available yet", "Itinéraire non disponible")}
+                      {t(
+                        "Directions not available yet",
+                        "Itinéraire non disponible",
+                        "Indicaciones no disponibles",
+                      )}
                     </p>
                   )}
                 </div>
@@ -198,9 +212,13 @@ function ContactPage() {
                 {location.support.marketplaceNote && (
                   <p className="mt-4 border border-border bg-background p-3 text-xs text-muted-foreground">
                     {t(
-                      "Ordered through Uber Eats, DoorDash or Skip? Use that app's support for refunds and delivery issues — visit /support for the right link.",
-                      "Commandé via Uber Eats, DoorDash ou Skip? Utilisez le support de cette application pour les remboursements et les problèmes de livraison — visitez /support pour le bon lien.",
-                    )}
+                      "If you ordered through a delivery app, contact its support team about refunds and delivery issues.",
+                      "Si vous avez commandé dans une application, adressez-vous à son service d’aide pour toute question de livraison ou de remboursement.",
+                      "Si hizo su pedido en una aplicación, consulte con su servicio de ayuda para resolver problemas de entrega o reembolsos.",
+                    )}{" "}
+                    <Link to="/support" className="underline text-accent focus-ppp">
+                      {t("Order help", "Aide à la commande", "Ayuda con el pedido")}
+                    </Link>
                   </p>
                 )}
 
@@ -209,6 +227,7 @@ function ContactPage() {
                     {t(
                       "This location is closed. Please contact an open Mythos & Go location instead.",
                       "Cet emplacement est fermé. Veuillez contacter un emplacement Mythos & Go ouvert.",
+                      "Este local está cerrado. Póngase en contacto con otro local de Mythos & Go.",
                     )}
                   </p>
                 )}
@@ -217,6 +236,7 @@ function ContactPage() {
                     {t(
                       "This location hasn't opened yet — no phone or hours to share yet.",
                       "Cet emplacement n'a pas encore ouvert — aucun téléphone ni horaire à partager pour l'instant.",
+                      "Este local todavía no ha abierto.",
                     )}
                   </p>
                 )}
@@ -229,6 +249,7 @@ function ContactPage() {
                   <button
                     key={k}
                     type="button"
+                    aria-pressed={generalTopic === k}
                     onClick={() => setGeneralTopic(k)}
                     className={`press-tap border px-3 py-2.5 text-left font-display text-sm uppercase leading-tight focus-ppp ${
                       generalTopic === k
@@ -236,51 +257,59 @@ function ContactPage() {
                         : "border-border text-foreground hover:border-primary"
                     }`}
                   >
-                    {t(generalLabels[k].en, generalLabels[k].fr)}
+                    {generalLabels[k]}
                   </button>
                 ))}
               </div>
 
               <div className="border border-border bg-card p-4 sm:p-6">
                 <h2 className="font-display text-2xl uppercase leading-none">
-                  {t(generalLabels[generalTopic].en, generalLabels[generalTopic].fr)}
+                  {generalLabels[generalTopic]}
                 </h2>
                 <p className="mt-2 max-w-md text-sm text-muted-foreground">
                   {generalTopic === "franchise" &&
                     t(
-                      "Interested in owning a Mythos & Go kitchen? Send your request and the Mythos & Go team will follow up.",
-                      "Intéressé à posséder une cuisine Mythos & Go? Envoyez votre demande et l'équipe Mythos & Go fera un suivi.",
+                      "Call us to discuss a franchise. Tell us which area you have in mind.",
+                      "Pour discuter d’une franchise, appelez-nous et indiquez le quartier qui vous intéresse.",
+                      "Llámenos para hablar de una franquicia e indique la zona que le interesa.",
                     )}
                   {generalTopic === "careers" &&
                     t(
                       "Looking for kitchen, counter or delivery work? Tell us which location and role interests you.",
                       "À la recherche d'un poste en cuisine, au comptoir ou en livraison? Dites-nous quel emplacement et quel poste vous intéresse.",
+                      "¿Busca trabajo en la cocina, en el mostrador o en el reparto? Indique el puesto y el local que le interesan.",
                     )}
                   {generalTopic === "press" &&
                     t(
-                      "Media and press enquiries can be sent to the address below.",
-                      "Les demandes des médias peuvent être envoyées à l'adresse ci-dessous.",
+                      "For media enquiries, call us and mention your publication and deadline.",
+                      "Pour une demande des médias, appelez-nous et précisez votre média et votre échéance.",
+                      "Para consultas de prensa, llámenos e indique su medio y el plazo de respuesta.",
                     )}
                   {generalTopic === "brand" &&
                     t(
-                      "Anything else about Mythos & Go as a brand — send it here.",
-                      "Toute autre question sur la marque Mythos & Go — envoyez-la ici.",
+                      "Call us with your questions about Mythos & Go.",
+                      "Appelez-nous pour toute question sur Mythos & Go.",
+                      "Llámenos si tiene preguntas sobre Mythos & Go.",
                     )}
                 </p>
 
                 <a
-                  href={`mailto:${LEGACY_OWNER_EMAIL}`}
+                  href={pppBusiness.phone.href}
                   className="press-tap mt-4 inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
                 >
-                  <Mail className="h-4 w-4" />
-                  {LEGACY_OWNER_EMAIL}
+                  <Phone className="h-4 w-4" />
+                  {pppBusiness.phone.display}
                 </a>
-                <p className="mt-2 text-[0.65rem] uppercase tracking-widest text-muted-foreground">
-                  {t(
-                    "Temporary inbox on file for Mythos & Go — a dedicated Mythos & Go email will replace it once confirmed.",
-                    "Boîte courriel temporaire au dossier pour Mythos & Go — un courriel dédié Mythos & Go la remplacera une fois confirmé.",
-                  )}
-                </p>
+                {generalTopic === "careers" && (
+                  <Link to="/careers" className="block mt-4 underline focus-ppp">
+                    {t("Job enquiries", "Demandes d’emploi", "Consultas de empleo")}
+                  </Link>
+                )}
+                {generalTopic === "franchise" && (
+                  <Link to="/franchise" className="block mt-4 underline focus-ppp">
+                    {t("Franchise enquiries", "Demandes de franchise", "Consultas de franquicia")}
+                  </Link>
+                )}
               </div>
             </div>
           )}

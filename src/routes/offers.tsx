@@ -18,8 +18,7 @@ export const Route = createFileRoute("/offers")({
       { title: "Offers & Deals | Mythos & Go NDG Montréal" },
       {
         name: "description",
-        content:
-          "Every current Mythos & Go NDG discount in one place — current deals on our Greek menu, for pickup or delivery from 6280 Av. Somerled.",
+        content: "Check the Mythos & Go menu for any current offers in Notre-Dame-de-Grâce.",
       },
       { property: "og:title", content: "Offers & Deals | Mythos & Go NDG" },
       {
@@ -47,7 +46,7 @@ function OffersPage() {
           {t("Offers", "Offres", "Ofertas")}
           {deals.length > 0 && (
             <span className="block text-flame">
-              {deals.length} {t("items", "articles")}
+              {deals.length} {t("items", "articles", "artículos")}
             </span>
           )}
         </h1>
@@ -56,6 +55,7 @@ function OffersPage() {
             {t(
               "Every price below is a real reduction published on our Notre-Dame-de-Grâce menu.",
               "Chaque prix ci-dessous est une réduction réelle publiée sur notre menu de Notre-Dame-de-Grâce.",
+              "Los precios que se muestran incluyen los descuentos del menú de Notre-Dame-de-Grâce.",
             )}
           </p>
         )}
@@ -79,7 +79,7 @@ function OffersPage() {
                   <MenuImage src={item.image} alt={localizedName(item, lang)} variant="list" />
                   <span className="min-w-0 flex-1 py-3 pr-3">
                     <span className="inline-block bg-primary px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-widest text-primary-foreground">
-                      −{percent}% · {t("save", "économisez")} ${save.toFixed(2)}
+                      −{percent}% · {t("save", "économisez", "ahorra")} ${save.toFixed(2)}
                     </span>
                     <span className="mt-1 block font-display text-lg uppercase leading-tight">
                       {localizedName(item, lang)}

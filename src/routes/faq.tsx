@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { MessageCircleQuestion } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
@@ -42,21 +42,29 @@ function FaqPage() {
           <div className="mx-auto max-w-[110rem] px-3 py-6 sm:px-6 sm:py-12">
             <p className="flex items-center gap-1.5 font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
               <MessageCircleQuestion className="h-3.5 w-3.5" />
-              {t("Frequently asked questions", "Questions fréquentes")}
+              {t("Frequently asked questions", "Questions fréquentes", "Preguntas frecuentes")}
             </p>
             <h1 className="mt-1 font-display text-4xl uppercase leading-none sm:text-7xl">
-              {t("FAQ", "FAQ")}
+              {t("FAQ", "FAQ", "Preguntas frecuentes")}
             </h1>
             <p className="mt-3 max-w-xl text-sm text-muted-foreground">
               {t(
-                "Search or filter by category. Still stuck? Visit Support for order help.",
-                "Recherchez ou filtrez par catégorie. Toujours coincé? Visitez Support pour l'aide aux commandes.",
+                "Search by topic or choose a category.",
+                "Recherchez un sujet ou choisissez une catégorie.",
+                "Busque un tema o elija una categoría.",
               )}
             </p>
           </div>
         </section>
         <div className="mx-auto max-w-3xl px-3 py-6 sm:px-6 lg:py-12">
           <FaqList />
+          <Link className="mt-5 inline-block underline focus-ppp" to="/support">
+            {t(
+              "Get help with an order",
+              "Obtenir de l’aide pour une commande",
+              "Recibir ayuda con un pedido",
+            )}
+          </Link>
         </div>
       </main>
       <PPPFooter />

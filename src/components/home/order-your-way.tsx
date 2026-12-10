@@ -10,13 +10,14 @@ import { Reveal } from "@/components/motion/reveal";
  * marketplaces are clearly available but secondary.
  */
 export function OrderYourWay() {
-  const { t, openOrderSheet } = usePPP();
+  const { t, openOrderSheet, locationId } = usePPP();
+  if (!locationId) return null;
 
   return (
     <section id="order-your-way" className="mx-auto max-w-[110rem] px-3 py-10 sm:px-6 lg:py-14">
       <Reveal>
         <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-          {t("Online ordering", "Commande en ligne", "Pedidos en línea")}
+          {t("Notre-Dame-de-Grâce", "Notre-Dame-de-Grâce", "Notre-Dame-de-Grâce")}
         </p>
         <h2 className="mt-1 font-display text-5xl uppercase leading-[0.85] sm:text-7xl">
           {t("Order Mythos & Go", "Commandez Mythos & Go", "Pide Mythos & Go")}{" "}
@@ -35,17 +36,13 @@ export function OrderYourWay() {
               )}
             </p>
             <h3 className="mt-1 font-display text-4xl uppercase leading-none sm:text-5xl">
-              {t(
-                "Order direct with Mythos & Go",
-                "Commander direct avec Mythos & Go",
-                "Pide directamente a Mythos & Go",
-              )}
+              {t("Pickup on Somerled", "Cueillette sur Somerled", "Recogida en Somerled")}
             </h3>
             <p className="mt-2 max-w-lg text-sm text-muted-foreground">
               {t(
-                "Choose your dishes for pickup on Somerled in NDG. For delivery, call the kitchen to check your address and fee.",
-                "Choisissez vos plats pour la cueillette sur Somerled à NDG. Pour la livraison, appelez la cuisine pour vérifier votre adresse et les frais.",
-                "Elige tus platos para recoger en Somerled, NDG. Para entregas, llama a la cocina para confirmar tu zona y la tarifa.",
+                "Build your basket and check the pickup options. For delivery, call the kitchen to check your address and fee.",
+                "Préparez votre panier et consultez les options de cueillette. Pour la livraison, appelez la cuisine pour vérifier votre adresse et les frais.",
+                "Prepara tu carrito y consulta las opciones de recogida. Para entregas, llama a la cocina para confirmar tu zona y la tarifa.",
               )}
             </p>
           </div>

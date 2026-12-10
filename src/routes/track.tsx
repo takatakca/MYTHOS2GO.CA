@@ -1,26 +1,17 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Bike,
-  ChefHat,
-  CheckCircle2,
-  ExternalLink,
-  PackageCheck,
-  Phone,
-  ShoppingBag,
-} from "lucide-react";
+import { ExternalLink, Phone } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
-import { OrderTimeline } from "@/components/order/order-timeline";
+import { OrderLookup } from "@/components/support/order-lookup";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { trackExternalOrder, trackProviderSelected } from "@/lib/analytics";
 import { marketplaceSupport } from "@/config/external-presence";
 import { canonicalUrl } from "@/config/site";
-import { listMyOrders, type OrderView } from "@/lib/orders/orders.functions";
 
 export const Route = createFileRoute("/track")({
   head: () => ({
@@ -46,63 +37,14 @@ export const Route = createFileRoute("/track")({
 
 type Provider = "ppp_direct" | "phone" | "uber_eats" | "doordash" | "skip" | null;
 
-const statusLadder = [
-  { key: "received", en: "Received", fr: "Reçue", icon: PackageCheck },
-  { key: "preparing", en: "Preparing", fr: "En préparation", icon: ChefHat },
-  { key: "ready", en: "Ready", fr: "Prête", icon: ShoppingBag },
-  { key: "out_for_delivery", en: "Out for delivery", fr: "En livraison", icon: Bike },
-  { key: "delivered", en: "Delivered", fr: "Livrée", icon: CheckCircle2 },
-] as const;
-
 function TrackPage() {
-  const { t, lang } = usePPP();
+  const { t } = usePPP();
   const location = useSelectedRestaurantLocation();
   const [provider, setProvider] = useState<Provider>(null);
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [lookupTried, setLookupTried] = useState(false);
-  const [lookupError, setLookupError] = useState<string | null>(null);
-  const [foundOrder, setFoundOrder] = useState<OrderView | null>(null);
-
   function choose(p: Exclude<Provider, null>) {
     setProvider(p);
-    setFoundOrder(null);
-    setLookupError(null);
-    setLookupTried(false);
     trackProviderSelected(p);
-    if (p === "uber_eats" || p === "doordash" || p === "skip") {
-      trackExternalOrder(p, location.id, "/track");
-    }
   }
-
-  async function handleLookup(e: React.FormEvent) {
-    e.preventDefault();
-    setLookupTried(true);
-    setFoundOrder(null);
-    const digits = phone.replace(/\D/g, "");
-    if (digits.length < 10 || code.trim().length < 4) {
-      setLookupError(
-        t(
-          "Enter the phone number used for the order and the full order code.",
-          "Entrez le numéro utilisé pour la commande et le code de commande complet.",
-        ),
-      );
-      return;
-    }
-    setLookupError(null);
-    try {
-      const result = await listMyOrders({ data: { customerId: null, phone: digits } });
-      const match = result.orders.find(
-        (o) =>
-          o.orderNumber?.toLowerCase() === code.trim().toLowerCase() ||
-          o.id.toLowerCase().endsWith(code.trim().toLowerCase()),
-      );
-      if (match) setFoundOrder(match);
-    } catch {
-      /* leave not found */
-    }
-  }
-
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
       <PPPHeader />
@@ -110,15 +52,16 @@ function TrackPage() {
         <section className="border-b border-border bg-card/40">
           <div className="mx-auto max-w-[70rem] px-3 py-6 sm:px-6 sm:py-12">
             <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              {t("Order status", "État de la commande")}
+              {t("Order status", "État de la commande", "Estado del pedido")}
             </p>
             <h1 className="mt-1 font-display text-4xl uppercase leading-none sm:text-7xl">
-              {t("Track your order", "Suivre votre commande")}
+              {t("Track your order", "Suivre votre commande", "Seguir su pedido")}
             </h1>
             <p className="mt-3 max-w-xl text-sm text-muted-foreground">
               {t(
                 "Tell us how you ordered and we'll point you to the right place to check its status.",
                 "Dites-nous comment vous avez commandé et nous vous dirigerons au bon endroit pour vérifier son état.",
+                "Indique cómo hizo el pedido para saber dónde consultar su estado.",
               )}
             </p>
           </div>
@@ -126,7 +69,7 @@ function TrackPage() {
 
         <div className="mx-auto max-w-[70rem] px-3 py-6 sm:px-6 lg:py-12">
           <p className="mb-3 text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-            {t("How did you order?", "Comment avez-vous commandé?")}
+            {t("How did you order?", "Comment avez-vous commandé?", "¿Cómo hizo el pedido?")}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {(
@@ -141,6 +84,7 @@ function TrackPage() {
               <button
                 key={p.key}
                 type="button"
+                aria-pressed={provider === p.key}
                 onClick={() => choose(p.key)}
                 className={`press-tap border px-3 py-3 text-center font-display text-sm uppercase leading-none focus-ppp ${
                   provider === p.key
@@ -148,7 +92,7 @@ function TrackPage() {
                     : "border-border text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {t(p.en, p.fr)}
+                {t(p.en, p.fr, p.key === "phone" ? "Teléfono" : p.en)}
               </button>
             ))}
           </div>
@@ -156,88 +100,19 @@ function TrackPage() {
           {provider === "ppp_direct" && (
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
-                {t("Live Mythos & Go Direct tracking", "Suivi Mythos & Go Direct en direct")}
-              </h2>
-              <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
-                  "Enter the phone number and order code from your receipt to see the current status.",
-                  "Entrez le numéro de téléphone et le code de commande de votre reçu pour voir l'état actuel.",
+                  "Mythos & Go Direct receipt",
+                  "Reçu Mythos & Go Direct",
+                  "Recibo de Mythos & Go Direct",
                 )}
-              </p>
-              <form onSubmit={handleLookup} className="mt-5 grid max-w-md gap-3">
-                <input
-                  aria-label={t(
-                    "Phone number used for the order",
-                    "Numéro utilisé pour la commande",
-                    "Teléfono del pedido",
-                  )}
-                  autoComplete="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  type="tel"
-                  placeholder={t(
-                    "Phone number used for the order",
-                    "Numéro utilisé pour la commande",
-                  )}
-                  className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
-                />
-                <input
-                  aria-label={t("Order code", "Code de commande", "Código del pedido")}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder={t("Order code", "Code de commande")}
-                  className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
-                />
-                {lookupError && (
-                  <p role="alert" className="text-xs text-destructive">
-                    {lookupError}
-                  </p>
-                )}
-                {lookupTried && !lookupError && !foundOrder && (
-                  <p className="border border-border bg-card/50 p-3 text-xs text-muted-foreground">
-                    {t(
-                      "We couldn't find a Mythos & Go Direct order with those details. Phone and marketplace orders are tracked in the app you used.",
-                      "Nous n'avons pas trouvé de commande Mythos & Go Direct avec ces détails. Les commandes téléphoniques et par plateforme se suivent dans l'application utilisée.",
-                    )}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  className="press-tap h-10 bg-primary font-display text-sm uppercase leading-none text-primary-foreground focus-ppp"
-                >
-                  {t("Check status", "Vérifier l'état")}
-                </button>
-              </form>
-
-              {foundOrder && (
-                <div className="mt-6 border border-border bg-card p-5">
-                  <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-                    {t("Order", "Commande")} #{foundOrder.orderNumber ?? foundOrder.id}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {new Date(foundOrder.createdAt).toLocaleString(
-                      lang === "fr" ? "fr-CA" : lang === "es" ? "es" : "en-CA",
-                    )}
-                  </p>
-                  <div className="mt-4">
-                    <OrderTimeline status={foundOrder.status} />
-                  </div>
-                  <Link
-                    to="/orders/$orderId"
-                    params={{ orderId: foundOrder.id }}
-                    className="mt-4 inline-block border border-border px-4 py-2 font-display text-sm uppercase leading-none focus-ppp hover:border-primary"
-                  >
-                    {t("View receipt", "Voir le reçu")}
-                  </Link>
-                </div>
-              )}
-
+              </h2>
+              <OrderLookup />
               <div className="mt-6 flex flex-wrap gap-2">
                 <Link
-                  to="/order"
+                  to="/menu"
                   className="press-tap inline-flex items-center border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
                 >
-                  {t("Place a Mythos & Go Direct order", "Passer une commande Mythos & Go Direct")}
+                  {t("Browse the menu", "Voir le menu", "Ver el menú")}
                 </Link>
                 {location.phone && (
                   <a
@@ -255,12 +130,17 @@ function TrackPage() {
           {provider === "phone" && (
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
-                {t("Check a phone order", "Consulter une commande téléphonique")}
+                {t(
+                  "Check a phone order",
+                  "Consulter une commande téléphonique",
+                  "Consultar un pedido telefónico",
+                )}
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
                   "Call the kitchen where you placed your order. Have your order number ready.",
                   "Appelez la cuisine où vous avez passé votre commande et ayez votre numéro de commande sous la main.",
+                  "Llame al local donde hizo el pedido y tenga a mano el número de pedido.",
                 )}
               </p>
 
@@ -270,7 +150,11 @@ function TrackPage() {
                   className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
                 >
                   <Phone className="h-4 w-4 text-primary" />
-                  {t("Phone ordering info", "Infos pour commander par téléphone")}
+                  {t(
+                    "Phone ordering info",
+                    "Infos pour commander par téléphone",
+                    "Cómo pedir por teléfono",
+                  )}
                 </Link>
                 {location.phone && (
                   <a
@@ -288,13 +172,14 @@ function TrackPage() {
           {(provider === "uber_eats" || provider === "doordash" || provider === "skip") && (
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
-                {t("Tracked on ", "Suivie sur ")}
+                {t("Tracked on ", "Suivie sur ", "Seguimiento en ")}
                 {marketplaceSupport[provider].name}
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
                   `Orders placed on ${marketplaceSupport[provider].name} are tracked entirely in that app or on its website — Mythos & Go does not have access to live status for marketplace orders.`,
                   `Les commandes passées sur ${marketplaceSupport[provider].name} sont suivies entièrement dans cette application ou sur son site — Mythos & Go n'a pas accès à l'état en direct des commandes de plateformes tierces.`,
+                  `Los pedidos de ${marketplaceSupport[provider].name} se siguen en la aplicación o en el sitio web de esa plataforma.`,
                 )}
               </p>
               <a
@@ -307,6 +192,7 @@ function TrackPage() {
                 {t(
                   `Get help from ${marketplaceSupport[provider].name}`,
                   `Aide de ${marketplaceSupport[provider].name}`,
+                  `Ayuda de ${marketplaceSupport[provider].name}`,
                 )}
                 <ExternalLink className="h-4 w-4" />
               </a>
@@ -316,8 +202,14 @@ function TrackPage() {
           {!provider && (
             <p className="mt-8 max-w-xl text-sm text-muted-foreground">
               {t(
-                "Pick an option above to continue, or leave it here if you'd rather call the location directly.",
-                "Choisissez une option ci-dessus pour continuer, ou arrêtez-vous ici si vous préférez appeler l'établissement directement.",
+                "Choose an option above or call the kitchen.",
+                "Choisissez une option ci-dessus ou appelez la cuisine.",
+                "Elija una opción o llame al local.",
+              )}{" "}
+              {location.phone && (
+                <a className="underline focus-ppp" href={`tel:${location.phone.e164}`}>
+                  {location.phone.display}
+                </a>
               )}
             </p>
           )}

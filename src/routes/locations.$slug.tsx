@@ -14,7 +14,7 @@ import {
   locationSocial,
   restaurantLocations,
 } from "@/config/locations";
-import { orderingChannels } from "@/config/external-presence";
+import { marketplaceSupport } from "@/config/external-presence";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/locations/$slug")({
@@ -80,13 +80,13 @@ function LocationDetailPage() {
   const orderable = canOrder(loc);
   const isClosed = loc.lifecycleStatus === "closed" || loc.lifecycleStatus === "temporarily_closed";
   const isComingSoon = loc.lifecycleStatus === "coming_soon";
-  const marketplaces = [
-    { id: "uber_eats", url: loc.ordering.uberEats },
-    { id: "doordash", url: loc.ordering.doorDash },
-    { id: "skip", url: loc.ordering.skip },
-  ]
-    .map((m) => ({ ...m, meta: orderingChannels.find((c) => c.id === m.id) }))
-    .filter((m) => m.url);
+  const marketplaces = (
+    [
+      { id: "uber_eats", url: loc.ordering.uberEats },
+      { id: "doordash", url: loc.ordering.doorDash },
+      { id: "skip", url: loc.ordering.skip },
+    ] as const
+  ).filter((m) => m.url);
 
   return (
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
@@ -96,7 +96,7 @@ function LocationDetailPage() {
           to="/locations"
           className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
         >
-          ← {t("All locations", "Tous les emplacements")}
+          ← {t("All locations", "Tous les emplacements", "Todos los locales")}
         </Link>
 
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
@@ -118,10 +118,10 @@ function LocationDetailPage() {
             }`}
           >
             {isClosed
-              ? t("Closed", "Fermé")
+              ? t("Closed", "Fermé", "Cerrado")
               : isComingSoon
-                ? t("Coming soon", "Bientôt ouvert")
-                : t("Open", "Ouvert")}
+                ? t("Coming soon", "Bientôt ouvert", "Próximamente")
+                : t("Daily", "Tous les jours", "Todos los días")}
           </span>
         </div>
 
@@ -134,19 +134,24 @@ function LocationDetailPage() {
         {isClosed && (
           <div className="mt-6 border border-dashed border-border p-5">
             <p className="font-display text-xl uppercase leading-none">
-              {t("Part of our story", "Un chapitre de notre histoire")}
+              {t("Part of our story", "Un chapitre de notre histoire", "Parte de nuestra historia")}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               {t(
                 "This location is no longer operating. Its address and phone number are historical and cannot be used to place an order.",
                 "Cet emplacement n'est plus en activité. Son adresse et son numéro sont historiques et ne peuvent pas servir à commander.",
+                "Este local está cerrado. No se aceptan pedidos en esta dirección ni por este número.",
               )}
             </p>
             <Link
               to="/locations"
               className="mt-4 inline-block bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
             >
-              {t("Find another Mythos & Go location", "Trouver un autre emplacement Mythos & Go")}
+              {t(
+                "Find another Mythos & Go location",
+                "Trouver un autre emplacement Mythos & Go",
+                "Buscar otro local de Mythos & Go",
+              )}
             </Link>
           </div>
         )}
@@ -173,7 +178,7 @@ function LocationDetailPage() {
               ) : (
                 <p className="mt-2 flex items-center gap-2 text-base text-muted-foreground">
                   <Phone className="h-4 w-4 shrink-0 text-primary" />
-                  {t("Phone not confirmed", "Téléphone non confirmé")}
+                  {t("Phone not confirmed", "Téléphone non confirmé", "Teléfono sin confirmar")}
                 </p>
               )}
             </address>
@@ -181,7 +186,7 @@ function LocationDetailPage() {
             <p className="mt-4 text-sm text-muted-foreground">{locationHours(loc, lang)}</p>
 
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
-              {orderable ? (
+              {orderable || marketplaces.length > 0 ? (
                 <button
                   onClick={() => {
                     setSelectedLocationId(loc.id);
@@ -189,14 +194,14 @@ function LocationDetailPage() {
                   }}
                   className="bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
                 >
-                  {t("Order", "Commander")}
+                  {t("Order options", "Options de commande", "Opciones de pedido")}
                 </button>
               ) : isComingSoon ? (
                 <button
                   disabled
                   className="border border-dashed border-border px-5 py-3.5 text-center font-display text-lg uppercase leading-none text-muted-foreground"
                 >
-                  {t("Ordering coming soon", "Commande bientôt disponible")}
+                  {t("Ordering coming soon", "Commande bientôt disponible", "Pedidos próximamente")}
                 </button>
               ) : null}
               {(loc.google.directionsUrl ?? undefined) && (
@@ -206,7 +211,7 @@ function LocationDetailPage() {
                   rel="noreferrer"
                   className="flex items-center justify-center gap-2 border border-border px-5 py-3.5 font-display text-lg uppercase leading-none focus-ppp hover:border-primary"
                 >
-                  {t("Directions", "Itinéraire")}
+                  {t("Directions", "Itinéraire", "Cómo llegar")}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
@@ -214,7 +219,11 @@ function LocationDetailPage() {
 
             {!isClosed && marketplaces.length === 0 && (
               <p className="mt-4 text-xs uppercase tracking-widest text-muted-foreground">
-                {t("Mythos & Go Direct only", "Mythos & Go Direct seulement")}
+                {t(
+                  "Call for pickup or to check delivery availability.",
+                  "Appelez pour la cueillette ou pour vérifier la disponibilité de la livraison.",
+                  "Llama para recoger tu pedido o consultar si hay entrega.",
+                )}
               </p>
             )}
 
@@ -228,7 +237,7 @@ function LocationDetailPage() {
                       rel="noreferrer"
                       className="border border-border px-3 py-2 text-xs font-bold uppercase tracking-widest focus-ppp hover:border-primary"
                     >
-                      {m.meta?.name ?? m.id}
+                      {marketplaceSupport[m.id].name}
                     </a>
                   </li>
                 ))}
@@ -292,7 +301,11 @@ function LocationDetailPage() {
           <div className="border border-border">
             {loc.google.embedUrl ? (
               <iframe
-                title={t(`Map to ${loc.neighborhood}`, `Carte vers ${loc.neighborhood}`)}
+                title={t(
+                  `Map to ${loc.neighborhood}`,
+                  `Carte vers ${loc.neighborhood}`,
+                  `Mapa de ${loc.neighborhood}`,
+                )}
                 src={loc.google.embedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -303,6 +316,7 @@ function LocationDetailPage() {
                 {t(
                   "Map not available for this location yet.",
                   "Carte non disponible pour cet emplacement.",
+                  "No hay mapa para este local.",
                 )}
               </div>
             )}

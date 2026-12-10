@@ -3,9 +3,10 @@ import type { LocationLifecycle, RestaurantLocation } from "@/config/locations";
 export type StoryStatus = "past" | "present" | "next" | "paused";
 
 export interface StoryMilestone {
+  id: string;
   status: StoryStatus;
   place: { en: string; fr: string };
-  note: { en: string; fr: string };
+  note: { en: string; fr: string; es: string };
 }
 
 const storyPlaces = [
@@ -17,13 +18,13 @@ const lifecycleCopy: Record<
   LocationLifecycle,
   { status: StoryStatus; note: StoryMilestone["note"] }
 > = {
-  open: { status: "present", note: { en: "Open now", fr: "Ouvert" } },
+  open: { status: "present", note: { en: "Open now", fr: "Ouvert", es: "Abierto" } },
   temporarily_closed: {
     status: "paused",
-    note: { en: "Temporarily closed", fr: "Fermé temporairement" },
+    note: { en: "Temporarily closed", fr: "Fermé temporairement", es: "Cerrado temporalmente" },
   },
-  closed: { status: "past", note: { en: "Closed", fr: "Fermé" } },
-  coming_soon: { status: "next", note: { en: "Coming soon", fr: "Bientôt" } },
+  closed: { status: "past", note: { en: "Closed", fr: "Fermé", es: "Cerrado" } },
+  coming_soon: { status: "next", note: { en: "Coming soon", fr: "Bientôt", es: "Próximamente" } },
 };
 
 /**
@@ -40,6 +41,6 @@ export function buildStoryTimeline(
     const current = lifecycleCopy[location.lifecycleStatus];
     const note = current.note;
 
-    return { status: current.status, place, note };
+    return { id, status: current.status, place, note };
   });
 }

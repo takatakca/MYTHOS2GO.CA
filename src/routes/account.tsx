@@ -15,15 +15,18 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "My Mythos & Go Account | Mythos & Go NDG" },
+      { title: "My account | Mythos & Go" },
       { name: "robots", content: "noindex" },
       {
         name: "description",
         content:
-          "Your Mythos & Go NDG account: recent orders, rewards points, favourites and gift cards.",
+          "Check restaurant hours, view kitchen options and contact Mythos & Go without signing in.",
       },
       { property: "og:title", content: "My Mythos & Go Account" },
-      { property: "og:description", content: "Recent orders, rewards, favourites and gift cards." },
+      {
+        property: "og:description",
+        content: "Hours, menus and contact information for Mythos & Go.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl("/account") },
       { name: "twitter:card", content: "summary" },
@@ -41,7 +44,7 @@ function AccountPage() {
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
       <PPPHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
-        {status === "loading" && (
+        {accountsAvailable && status === "loading" && (
           <div className="grid gap-2" aria-busy="true">
             <h1 className="sr-only">
               {t("My Mythos & Go account", "Mon compte Mythos & Go", "Mi cuenta Mythos & Go")}
@@ -55,14 +58,16 @@ function AccountPage() {
           </div>
         )}
 
-        {status === "signed_out" && <SignedOutHero accountsAvailable={accountsAvailable} />}
+        {(!accountsAvailable || status === "signed_out") && (
+          <SignedOutHero accountsAvailable={accountsAvailable} />
+        )}
 
         {status === "onboarding" && <PreferredNameStep />}
 
         {status === "member" && customer && <MemberDashboard customer={customer} />}
 
         {/* Marketplace history is owned by the marketplace — say so once, in every state. */}
-        {status !== "loading" && status !== "onboarding" && (
+        {(!accountsAvailable || (status !== "loading" && status !== "onboarding")) && (
           <section className="mt-2 border border-border bg-card p-5">
             <h2 className="font-display text-3xl uppercase leading-none">
               {t("Order history", "Historique des commandes", "Historial de pedidos")}

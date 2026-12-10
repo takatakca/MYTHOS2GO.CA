@@ -10,11 +10,11 @@ import { MostOrdered } from "@/components/home/most-ordered";
 import { OffersGrid } from "@/components/home/offers-grid";
 import { CategoryExplorer } from "@/components/home/category-explorer";
 import { CartPanel } from "@/components/order/cart-panel";
-import { Rewards } from "@/components/home/rewards";
+
 import { DealBanner } from "@/components/marketing/deal-banner";
 import { StickyOrderCTA } from "@/components/layout/sticky-order-cta";
 import { AccountModule } from "@/components/home/account-module";
-import { GiftCardBlock } from "@/components/home/gift-card-block";
+
 import { OrderYourWay } from "@/components/home/order-your-way";
 import { FreshFromPPP } from "@/components/home/fresh-from-ppp";
 import { WhatPeopleSay } from "@/components/home/what-people-say";
@@ -111,9 +111,9 @@ function PPPIndex() {
         <DealBanner />
         <CategoryExplorer />
         <OrderYourWay />
-        <Rewards />
+
         <AccountModule />
-        <GiftCardBlock />
+
         <LocationsSection />
         <LocationStrip />
         <StoryBand />

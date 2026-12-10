@@ -54,15 +54,24 @@ function GiftCards() {
           <div className="mx-auto max-w-[110rem] px-3 py-6 sm:px-6 sm:py-12">
             <p className="flex items-center gap-1.5 font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
               <Gift className="h-3.5 w-3.5" />
-              {t("Mythos & Go gift cards", "Cartes-cadeaux Mythos & Go")}
+              {t(
+                "Mythos & Go gift cards",
+                "Cartes-cadeaux Mythos & Go",
+                "Tarjetas de regalo de Mythos & Go",
+              )}
             </p>
             <h1 className="mt-1 font-display text-4xl uppercase leading-none sm:text-7xl">
-              {t("Give the whole kitchen", "Offrez toute la cuisine")}
+              {t(
+                "Give the whole kitchen",
+                "Offrez toute la cuisine",
+                "Regala los sabores de Mythos & Go",
+              )}
             </h1>
             <p className="mt-3 max-w-xl text-sm text-muted-foreground">
               {t(
-                "Discover Mythos & Go gift cards. Online purchase and delivery are not active yet; ask our team about current options.",
-                "Découvrez les cartes-cadeaux Mythos & Go. L’achat et l’envoi en ligne ne sont pas encore actifs; renseignez-vous auprès de notre équipe.",
+                "Discover Mythos & Go gift cards. Online purchase and delivery are not active yet. Ask our team about current options.",
+                "Découvrez les cartes-cadeaux Mythos & Go. L’achat et l’envoi en ligne ne sont pas encore actifs. Renseignez-vous auprès de notre équipe.",
+                "Consulta las tarjetas de regalo de Mythos & Go. No se pueden comprar ni enviar en línea. Pregunta por las opciones en el restaurante.",
               )}
             </p>
           </div>
@@ -85,17 +94,17 @@ function GiftCards() {
                 </div>
                 <div>
                   <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-                    {t("Gift card value", "Valeur de la carte")}
+                    {t("Gift card value", "Valeur de la carte", "Valor de la tarjeta")}
                   </p>
                   <p className="font-display text-5xl leading-none text-flame sm:text-7xl">
                     ${value.toFixed(2)}
                   </p>
                   <p className="mt-2 break-words text-xs uppercase tracking-widest text-muted-foreground">
-                    {to ? t(`For ${to}`, `Pour ${to}`) : pppBusiness.address.line1}
+                    {to ? t(`For ${to}`, `Pour ${to}`, `Para ${to}`) : pppBusiness.address.line1}
                   </p>
                   {from && (
                     <p className="mt-1 break-words text-xs text-muted-foreground">
-                      {t(`From ${from}`, `De ${from}`)}
+                      {t(`From ${from}`, `De ${from}`, `De ${from}`)}
                     </p>
                   )}
                 </div>
@@ -112,26 +121,37 @@ function GiftCards() {
               {[
                 {
                   Icon: Mail,
-                  title: t("Digital delivery pending", "Envoi numérique à venir"),
+                  title: t("Preview only", "Aperçu seulement", "Solo vista previa"),
                   body: t(
                     "No card is sent from this preview.",
                     "Aucune carte n'est envoyée depuis cet aperçu.",
+                    "Esta vista previa no envía ninguna tarjeta.",
                   ),
                 },
                 {
                   Icon: Store,
-                  title: t("Ask the restaurant", "Informez-vous au restaurant"),
+                  title: t(
+                    "Ask the restaurant",
+                    "Informez-vous au restaurant",
+                    "Pregunta en el restaurante",
+                  ),
                   body: t(
                     "Confirm purchase and redemption with our team.",
                     "Confirmez l'achat et l'utilisation avec notre équipe.",
+                    "Consulta cómo comprarla y usarla.",
                   ),
                 },
                 {
                   Icon: Check,
-                  title: t("Check card terms", "Vérifiez les conditions"),
+                  title: t(
+                    "Check card terms",
+                    "Vérifiez les conditions",
+                    "Consulta las condiciones",
+                  ),
                   body: t(
                     "Ask about validity and remaining balance.",
                     "Renseignez-vous sur la validité et le solde.",
+                    "Pregunta por la validez y el saldo.",
                   ),
                 },
               ].map((f) => (
@@ -147,7 +167,7 @@ function GiftCards() {
           {/* Non-transactional gift-card preview. No card is issued or charged here. */}
           <div className="min-w-0 border border-border bg-card p-4 sm:p-6">
             <h2 className="font-display text-2xl uppercase leading-none">
-              {t("Preview a gift card", "Aperçu d’une carte-cadeau")}
+              {t("Preview a gift card", "Aperçu d’une carte-cadeau", "Vista previa de la tarjeta")}
             </h2>
 
             <p
@@ -157,10 +177,11 @@ function GiftCards() {
               {t(
                 "Preview only. No payment is collected and no gift card is sent. Please contact Mythos & Go to confirm available gift cards.",
                 "Aperçu seulement. Aucun paiement n’est perçu et aucune carte n’est envoyée. Communiquez avec Mythos & Go pour confirmer les cartes disponibles.",
+                "Solo es una vista previa. No se cobra ni se envía ninguna tarjeta. Llama a Mythos & Go para confirmar la disponibilidad.",
               )}
             </p>
             <p className="mt-4 text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-              {t("Amount", "Montant")}
+              {t("Amount", "Montant", "Importe")}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {AMOUNTS.map((a) => (
@@ -185,8 +206,8 @@ function GiftCards() {
                 value={custom}
                 onChange={(e) => setCustom(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))}
                 inputMode="numeric"
-                placeholder={t("Other", "Autre")}
-                aria-label={t("Custom amount", "Montant personnalisé")}
+                placeholder={t("Other", "Autre", "Otro")}
+                aria-label={t("Custom amount", "Montant personnalisé", "Importe personalizado")}
                 className="w-24 border border-border bg-background px-3 py-2 text-sm focus-ppp"
               />
             </div>
@@ -194,7 +215,7 @@ function GiftCards() {
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <label className="block">
                 <span className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-                  {t("Recipient name", "Nom du destinataire")}
+                  {t("Recipient name", "Nom du destinataire", "Nombre del destinatario")}
                 </span>
                 <input
                   value={to}
@@ -205,7 +226,7 @@ function GiftCards() {
               </label>
               <label className="block">
                 <span className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-                  {t("From", "De")}
+                  {t("From", "De", "De")}
                 </span>
                 <input
                   value={from}
@@ -218,7 +239,7 @@ function GiftCards() {
 
             <label className="mt-3 block">
               <span className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-                {t("Message", "Message")}
+                {t("Message", "Message", "Mensaje")}
               </span>
               <textarea
                 value={note}
@@ -234,12 +255,17 @@ function GiftCards() {
               className="mt-5 flex w-full items-center justify-center bg-primary px-4 py-3.5 text-center font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
               style={{ boxShadow: "var(--shadow-glow)" }}
             >
-              {t("Call Mythos & Go for availability", "Appeler Mythos & Go pour la disponibilité")}
+              {t(
+                "Call Mythos & Go for availability",
+                "Appeler Mythos & Go pour la disponibilité",
+                "Llamar a Mythos & Go",
+              )}
             </a>
             <p className="mt-3 text-center text-sm text-muted-foreground">
               {t(
                 "No online purchase is submitted. Call the restaurant to confirm the options and terms.",
                 "Aucun achat en ligne n'est envoyé. Appelez le restaurant pour confirmer les options et les conditions.",
+                "No se realiza ninguna compra en línea. Llama al restaurante para consultar las opciones y condiciones.",
               )}{" "}
               <a href={pppBusiness.phone.href} className="text-accent underline focus-ppp">
                 {pppBusiness.phone.display}

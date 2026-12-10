@@ -1,13 +1,17 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { usePPP } from "@/context/ppp-store";
+import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedName } from "@/lib/search";
 import { MenuItemImage } from "@/components/menu/menu-item-image";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
-import { backendEnabled } from "@/lib/customer/repositories";
-import { pppBusiness } from "@/config/business";
+
+import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
+import { SearchOverlay } from "@/components/search/search-overlay";
+import { LocationSheet } from "@/components/layout/location-sheet";
+import { OrderSheet } from "@/components/layout/order-sheet";
+import { SignedOutHero } from "./signed-out-hero";
 
 /**
  * Split auth experience: food/lifestyle panel on desktop, compact focused
@@ -25,16 +29,8 @@ export function AuthShell({
   children: ReactNode;
 }) {
   const { lang, locationId, t } = usePPP();
-  const showcase = menuRepository.getPopularItems(locationId, 3);
-
-  const benefits = [
-    t("Order faster", "Commandez plus vite"),
-    t("Save your favourites", "Enregistrez vos favoris"),
-    t("Reorder past meals", "Recommandez vos repas"),
-    t("Keep your rewards", "Conservez vos points"),
-    t("Save delivery addresses", "Enregistrez vos adresses"),
-    t("Get member offers", "Recevez les offres membres"),
-  ];
+  const kitchen = useSelectedRestaurantLocation();
+  const showcase = locationId ? menuRepository.getPopularItems(locationId, 3) : [];
 
   return (
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
@@ -43,20 +39,11 @@ export function AuthShell({
         {/* Desktop brand panel */}
         <aside className="relative hidden overflow-hidden bg-card p-10 lg:block">
           <p className="font-display text-[0.65rem] uppercase tracking-[0.35em] text-muted-foreground">
-            Mythos & Go {pppBusiness.shortLocationName}
+            {kitchen.displayName}
           </p>
           <h2 className="mt-2 font-display text-6xl uppercase leading-[0.85] text-foreground">
-            {t("Your Mythos & Go.", "Votre Mythos & Go.")}
-            <br />
-            {t("Ready when you are.", "Prêt quand vous l'êtes.")}
+            {t("Your Mythos & Go", "Votre Mythos & Go", "Tu Mythos & Go")}
           </h2>
-          {backendEnabled && (
-            <ul className="mt-6 grid gap-1.5 text-sm text-foreground">
-              {benefits.map((b) => (
-                <li key={b}>· {b}</li>
-              ))}
-            </ul>
-          )}
           <div className="mt-8 flex gap-3">
             {showcase.map((item, i) => (
               <div
@@ -86,12 +73,32 @@ export function AuthShell({
           <div className="mt-5 max-w-md">{children}</div>
           <p className="mt-6 text-[0.65rem] uppercase tracking-widest text-muted-foreground">
             <Link to="/" className="focus-ppp underline">
-              {t("Back to Mythos & Go", "Retour à Mythos & Go")}
+              {t("Back to Mythos & Go", "Retour à Mythos & Go", "Volver a Mythos & Go")}
             </Link>
           </p>
         </section>
       </main>
       <PPPFooter />
+      <SearchOverlay />
+      <LocationSheet />
+      <OrderSheet />
+    </div>
+  );
+}
+
+// Direct links to every disabled account action share the same guest navigation.
+export function GuestAccountPage() {
+  return (
+    <div className="min-h-dvh bg-background pb-20 lg:pb-0">
+      <PPPHeader />
+      <main className="mx-auto max-w-[70rem] px-3 pt-24 sm:px-6 lg:pt-28">
+        <SignedOutHero accountsAvailable={false} />
+      </main>
+      <PPPFooter />
+      <MobileOrderBar />
+      <SearchOverlay />
+      <LocationSheet />
+      <OrderSheet />
     </div>
   );
 }

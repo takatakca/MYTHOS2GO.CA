@@ -51,7 +51,9 @@ export function PPPHeader() {
   const orderingChannels = useOrderingChannels(lang);
   const searchLabel = t("Search the menu", "Rechercher au menu", "Buscar en el menú");
   const kitchenLabel = isPPP
-    ? "NDG"
+    ? location.kitchen === "ndg"
+      ? "NDG"
+      : location.neighborhood
     : brand.kitchens.map((k) => KITCHENS[k.kitchen].labelFr).join(" · ");
 
   useEffect(() => {
