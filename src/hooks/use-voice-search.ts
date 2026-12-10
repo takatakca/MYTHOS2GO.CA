@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Lang } from "@/data/menu";
+import { htmlLangFor, type Lang } from "@/i18n/types";
 
 type VoiceStatus = "idle" | "listening" | "processing" | "denied" | "unsupported" | "error";
 
@@ -26,7 +26,7 @@ interface SpeechRecognitionLike {
 function getRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as Record<string, unknown>;
-  return (w["SpeechRecognition"] ?? w["webkitSpeechRecognition"]) as
+  return (w["SpeechRecognition"] ?? w["webkitSpeechRecognition"] ?? null) as
     (new () => SpeechRecognitionLike) | null;
 }
 
@@ -56,7 +56,7 @@ export function useVoiceSearch(lang: Lang, onTranscript: (text: string) => void)
     }
     try {
       const recognition = new Ctor();
-      recognition.lang = lang === "fr" ? "fr-CA" : "en-CA";
+      recognition.lang = htmlLangFor(lang);
       recognition.continuous = false;
       recognition.interimResults = true;
       recognition.onresult = (event: SpeechRecognitionEventLike) => {
@@ -78,7 +78,7 @@ export function useVoiceSearch(lang: Lang, onTranscript: (text: string) => void)
         );
       };
       recognition.onend = () => {
-        setStatus((s) => (s === "listening" ? "idle" : s));
+        setStatus((s) => (s === "listening" || s === "processing" ? "idle" : s));
       };
       recognitionRef.current = recognition;
       setTranscript("");

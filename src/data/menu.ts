@@ -8,6 +8,7 @@ import comboPita from "@/assets/combo-pita.jpg";
 import comboBurger from "@/assets/combo-burger.jpg";
 import menuRotisserie from "@/assets/menu-rotisserie.jpg";
 
+import { mythosCategory, mythosDish } from "@/data/mythos-menu";
 import { pppBusiness } from "@/config/business";
 import { brandDishIds, DEFAULT_BRAND_ID, getBrand } from "@/config/brands";
 import { cloverItemMap } from "@/config/clover-item-map";
@@ -157,10 +158,13 @@ const homeSiteIds = new Set(
     .map((cloverId) => siteIdByClover.get(cloverId))
     .filter((id): id is string => Boolean(id)),
 );
-export const menuItems: MenuItem[] = catalogItems.filter((i) => homeSiteIds.has(i.id));
-export const categories: MenuCategory[] = allCategories.filter((c) =>
-  menuItems.some((i) => i.categoryId === c.id),
-);
+export const menuItems: MenuItem[] = catalogItems
+  .filter((i) => homeSiteIds.has(i.id))
+  .map(mythosDish);
+export const categories: MenuCategory[] = allCategories.flatMap((c) => {
+  const first = menuItems.find((item) => item.categoryId === c.id);
+  return first ? [mythosCategory(c, first)] : [];
+});
 
 /** No Mythos & Go promotion is confirmed in the canonical data: none is shown (never invented). */
 export const offers: Offer[] = [];

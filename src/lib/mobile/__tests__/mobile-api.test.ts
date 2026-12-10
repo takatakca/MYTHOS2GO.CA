@@ -23,6 +23,23 @@ describe("MontrealHub app catalog", () => {
     expect(catalog.categories.every((c) => c.count > 0)).toBe(true);
   });
 
+  it("uses Mythos hours and only its two active kitchens", () => {
+    expect(catalog.kitchens.map(k => k.id)).toEqual(["ndg", "st-leonard"]);
+    expect(catalog.kitchens.map(k => k.hours)).toEqual([
+      { opens: "11:00", closes: "23:00" },
+      { opens: "11:00", closes: "23:00" },
+    ]);
+  });
+
+  it("does not expose another brand's delivery fee or service area", () => {
+    expect(catalog.locations.map(l => [l.kitchen, l.delivery])).toEqual([["ndg", false]]);
+    expect(catalog.checkout).toMatchObject({
+      deliveryFeeCents: null,
+      deliveryLocationSlugs: [],
+      deliveryAreas: [],
+    });
+  });
+
   it("shows every brand, Mythos first, with rails pointing to menu items", () => {
     expect(catalog.brands[0]?.id).toBe("mythos");
     expect(catalog.brands.length).toBe(17);

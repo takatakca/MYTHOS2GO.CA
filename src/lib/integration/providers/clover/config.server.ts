@@ -2,16 +2,16 @@
  * Clover connection settings. SERVER ONLY: values are read inside functions and never sent to the browser.
  *
  *   CLOVER_MERCHANT_ID        the restaurant's Clover merchant id
+ *   MYTHOS_NDG_CLOVER_MERCHANT_ID   independently verified NDG merchant id for production
  *   CLOVER_ECOMM_PRIVATE_KEY  private key of an Ecommerce API token of type "Hosted Checkout" (payments)
  *   CLOVER_WEBHOOK_SECRET     Hosted Checkout webhook signing secret
- *   CLOVER_API_TOKEN          REST token (live menu, then title + print of paid orders); optional but advised
+ *   CLOVER_API_TOKEN          REST token required for production checkout
  *   CLOVER_ENV                "sandbox" for Clover's test environment, else production
  */
 import { mappingForLocation } from "@/config/integration-locations";
+import { NDG_LOCATION_ID } from "@/config/locations";
 import { durableOrderStoreConfigured } from "@/lib/orders/database.server";
 import { SITE_URL } from "@/config/site";
-import { DEFAULT_BRAND_ID } from "@/config/brands";
-import { currentBrandId, currentIsPreview, currentOrigin } from "@/lib/brand/current";
 import { optionalCredential } from "@/lib/integration/core/credentials.server";
 import { QUEBEC_TAX_RATES, type CloverTaxRate } from "./checkout";
 
@@ -35,8 +35,12 @@ export function cloverCheckoutBaseUrl(): string {
     : "https://api.clover.com";
 }
 
+/** Apply the same live merchant check to checkout, REST calls and signed webhooks. */
 export function cloverMerchantId(): string | undefined {
-  return optionalCredential("CLOVER_MERCHANT_ID");
+  const id = optionalCredential("CLOVER_MERCHANT_ID");
+  if (!id || /\s/.test(id)) return undefined;
+  if (cloverEnvironment() === "sandbox") return id;
+  return id === optionalCredential("MYTHOS_NDG_CLOVER_MERCHANT_ID") ? id : undefined;
 }
 
 export function cloverRestToken(): string | undefined {
@@ -56,14 +60,14 @@ export function cloverServesLocation(locationId: string): boolean {
   return mappingForLocation(locationId)?.orderingProvider === "clover";
 }
 
-/** Online payment through Clover can start: the store uses Clover and the Hosted Checkout key exists. */
+/** The live merchant binding applies only to the NDG kitchen. */
 export function cloverCheckoutConfigured(locationId: string): boolean {
   // Real cards need the PostgreSQL order store (DATABASE_URL): the in-memory one loses
   // payment reconciliation on restart. Live checkout also requires the REST connection
   // used to verify current inventory and title/print the paid Clover order.
   if (
     cloverEnvironment() === "production" &&
-    (!durableOrderStoreConfigured() || !cloverRestToken())
+    (locationId !== NDG_LOCATION_ID || !durableOrderStoreConfigured() || !cloverRestToken())
   ) {
     return false;
   }
@@ -115,7 +119,8 @@ export function cloverReadiness(locationId: string) {
   return {
     servesLocation: cloverServesLocation(locationId),
     environment: cloverEnvironment(),
-    merchantIdSet: Boolean(cloverMerchantId()),
+    merchantIdSet: Boolean(optionalCredential("CLOVER_MERCHANT_ID")),
+    ndgMerchantMatched: cloverEnvironment() === "production" ? Boolean(cloverMerchantId()) : null,
     checkoutKeySet: Boolean(cloverCheckoutKey()),
     webhookSecretSet: Boolean(cloverWebhookSecret()),
     restTokenSet: Boolean(cloverRestToken()),

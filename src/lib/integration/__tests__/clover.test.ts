@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import * as delivery from "@/config/delivery";
 import { cloverItemMap } from "@/config/clover-item-map";
 import { generatedItems } from "@/data/catalog.generated";
 import { menuItems } from "@/data/menu";
@@ -40,6 +41,18 @@ import type { ModifierGroup } from "@/data/catalog-types";
 const PITA = "pita-wrap-gyros";
 const pita = () => menuItems.find((i) => i.id === PITA)!;
 const group = (label: RegExp) => pita().modifierGroups!.find((g) => label.test(g.labelFr))!;
+
+/** Only the two courier contract tests simulate an approved delivery policy. */
+function simulateDeliveryPolicy() {
+  const fee = vi.spyOn(delivery, "DELIVERY_FEE_CENTS", "get").mockReturnValue(500);
+  const slugs = delivery.DELIVERY_LOCATION_SLUGS.splice(0, Infinity, "ndg");
+  const areas = delivery.DELIVERY_FSAS.splice(0, Infinity, "H4A");
+  onTestFinished(() => {
+    fee.mockRestore();
+    delivery.DELIVERY_LOCATION_SLUGS.splice(0, Infinity, ...slugs);
+    delivery.DELIVERY_FSAS.splice(0, Infinity, ...areas);
+  });
+}
 
 const choice = (g: ModifierGroup, label: RegExp) =>
   g.choices.find((c) => label.test(c.labelFr))!.id;
@@ -676,6 +689,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
   });
 
   it("sends a delivery with its fee and the tip to Clover, and tickets it LIVRAISON", async () => {
+    simulateDeliveryPolicy();
     const { createOrder, submitOrder } = await import("@/lib/orders/order-service");
     const address = "5800 Av. Monkland, App. 3, Montréal, QC H4A 1G1 — Sonnez 302";
     const created = createOrder({
@@ -740,6 +754,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
   });
 
   it("refuses delivery outside the served area before creating an order, and a forged webhook", async () => {
+    simulateDeliveryPolicy();
     const { createOrder } = await import("@/lib/orders/order-service");
     const created = createOrder({
       locationId: "loc-ndg-somerled",
@@ -808,6 +823,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
 
   it("does not reconcile or print real Clover payments without a durable store", async () => {
     vi.stubEnv("CLOVER_ENV", "production");
+    vi.stubEnv("MYTHOS_NDG_CLOVER_MERCHANT_ID", "MTEST");
     vi.stubEnv("CLOVER_API_TOKEN", "rest_test");
     const { handleCloverHostedCheckoutWebhook } =
       await import("@/lib/integration/providers/clover/webhook");

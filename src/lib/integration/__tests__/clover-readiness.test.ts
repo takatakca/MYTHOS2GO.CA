@@ -1,19 +1,106 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cloverCheckoutConfigured, cloverReadiness } from "../providers/clover/config.server";
+import { credentialPresence } from "../core/credentials.server";
+import {
+  cloverCheckoutConfigured,
+  cloverMerchantId,
+  cloverReadiness,
+} from "../providers/clover/config.server";
+import {
+  createHostedCheckout,
+  fetchDefaultTaxRates,
+  fetchLiveInventory,
+  resetCloverCachesForTests,
+} from "../providers/clover/api.server";
 import { priceCloverCart } from "../providers/clover/checkout";
 import { cloverOrderAdapter } from "../providers/clover/orders";
 import { cloverSlotFor, cloverSnapshot } from "@/data/clover/overlay";
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  resetCloverCachesForTests();
+});
 
 describe("Clover payment safety gate", () => {
   const locationId = "loc-ndg-somerled";
 
   function credentials() {
     vi.stubEnv("CLOVER_MERCHANT_ID", "merchant-for-test");
+    vi.stubEnv("MYTHOS_NDG_CLOVER_MERCHANT_ID", "merchant-for-test");
     vi.stubEnv("CLOVER_ECOMM_PRIVATE_KEY", "checkout-for-test");
     vi.stubEnv("CLOVER_WEBHOOK_SECRET", "webhook-for-test");
   }
+
+  function liveCredentials() {
+    credentials();
+    vi.stubEnv("CLOVER_ENV", "production");
+    vi.stubEnv("DATABASE_URL", "postgres://test:test@db.invalid/test");
+    vi.stubEnv("CLOVER_API_TOKEN", "rest-for-test");
+  }
+
+  it.each([undefined, "", "another-kitchen", "MERCHANT-FOR-TEST", "merchant-for-test "])(
+    "blocks live Clover before any request when the NDG binding is %j",
+    async (expected) => {
+      liveCredentials();
+      vi.stubEnv("MYTHOS_NDG_CLOVER_MERCHANT_ID", expected);
+      const network = vi.fn();
+      vi.stubGlobal("fetch", network);
+      expect(cloverMerchantId()).toBeUndefined();
+      expect(cloverCheckoutConfigured(locationId)).toBe(false);
+      expect(cloverReadiness(locationId)).toMatchObject({
+        merchantIdSet: true,
+        ndgMerchantMatched: false,
+        checkoutReady: false,
+      });
+      expect(
+        await createHostedCheckout({
+          customer: {},
+          shoppingCart: { lineItems: [] },
+          redirectUrls: { success: "", failure: "", cancel: "" },
+        }),
+      ).toMatchObject({ ok: false, reason: "not_configured" });
+      expect(network).not.toHaveBeenCalled();
+      expect(JSON.stringify([credentialPresence(), cloverReadiness(locationId)])).not.toMatch(
+        /merchant-for-test|another-kitchen|rest-for-test|checkout-for-test|webhook-for-test/i,
+      );
+    },
+  );
+
+  it("requires an exact, nonblank merchant match for NDG alone", () => {
+    liveCredentials();
+    expect(cloverCheckoutConfigured(locationId)).toBe(true);
+    expect(cloverReadiness(locationId).ndgMerchantMatched).toBe(true);
+    expect(cloverCheckoutConfigured("loc-saint-leonard")).toBe(false);
+    expect(cloverCheckoutConfigured("PPP-NDG")).toBe(false);
+    for (const invalid of [undefined, "", "   ", "merchant-for-test "]) {
+      vi.stubEnv("CLOVER_MERCHANT_ID", invalid);
+      vi.stubEnv("MYTHOS_NDG_CLOVER_MERCHANT_ID", invalid);
+      expect(cloverCheckoutConfigured(locationId)).toBe(false);
+    }
+  });
+
+  it("does not reuse cached inventory or tax rates across merchant or environment changes", async () => {
+    liveCredentials();
+    const network = vi.fn(async (url: string) => {
+      const elements = url.includes("/tax_rates")
+        ? [{ isDefault: true, rate: 500000, name: "GST" }]
+        : [];
+      return Response.json({ elements });
+    });
+    vi.stubGlobal("fetch", network);
+    const read = () => Promise.all([fetchLiveInventory(), fetchDefaultTaxRates()]);
+    expect(await read()).toEqual([expect.any(Object), expect.any(Array)]);
+    expect(network).toHaveBeenCalledTimes(4);
+    vi.stubEnv("CLOVER_MERCHANT_ID", "another-kitchen");
+    expect(await read()).toEqual([null, null]);
+    expect(network).toHaveBeenCalledTimes(4);
+    vi.stubEnv("MYTHOS_NDG_CLOVER_MERCHANT_ID", "another-kitchen");
+    await read();
+    expect(network).toHaveBeenCalledTimes(8);
+    vi.stubEnv("CLOVER_ENV", "sandbox");
+    await read();
+    expect(network).toHaveBeenCalledTimes(12);
+  });
 
   it("never starts real production charges with an in-memory order store", () => {
     credentials();
@@ -50,9 +137,11 @@ describe("Clover payment safety gate", () => {
 
   it("allows only configured test/sandbox checkout and requires webhook verification", () => {
     credentials();
+    vi.stubEnv("MYTHOS_NDG_CLOVER_MERCHANT_ID", undefined);
     vi.stubEnv("DATABASE_URL", "");
     vi.stubEnv("NODE_ENV", "test");
     vi.stubEnv("CLOVER_ENV", "sandbox");
+    expect(cloverReadiness(locationId).ndgMerchantMatched).toBeNull();
     expect(cloverCheckoutConfigured(locationId)).toBe(true);
     vi.stubEnv("CLOVER_WEBHOOK_SECRET", "");
     expect(cloverCheckoutConfigured(locationId)).toBe(false);

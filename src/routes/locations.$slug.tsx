@@ -75,7 +75,7 @@ export const Route = createFileRoute("/locations/$slug")({
 
 function LocationDetailPage() {
   const loc = Route.useLoaderData();
-  const { t, lang, openOrderSheet } = usePPP();
+  const { t, lang, openOrderSheet, setSelectedLocationId } = usePPP();
   const social = locationSocial(loc);
   const orderable = canOrder(loc);
   const isClosed = loc.lifecycleStatus === "closed" || loc.lifecycleStatus === "temporarily_closed";
@@ -183,7 +183,10 @@ function LocationDetailPage() {
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
               {orderable ? (
                 <button
-                  onClick={openOrderSheet}
+                  onClick={() => {
+                    setSelectedLocationId(loc.id);
+                    openOrderSheet();
+                  }}
                   className="bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
                 >
                   {t("Order", "Commander")}

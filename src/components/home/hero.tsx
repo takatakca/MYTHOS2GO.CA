@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Bike, MapPin, Mic, Search, ShoppingBag, Star } from "lucide-react";
-import { usePPP, useSelectedLocation } from "@/context/ppp-store";
+import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { menuRepository } from "@/lib/menu-repository";
 import { getDiscountedItems } from "@/lib/promotions";
 import { localizedName } from "@/lib/search";
@@ -11,19 +11,20 @@ import { pppBusiness } from "@/config/business";
 import { usePointerDepth } from "@/components/motion/reveal";
 
 const cravings = [
-  { en: "Poutine", fr: "Poutine" },
-  { en: "Chicken", fr: "Poulet" },
-  { en: "Pizza", fr: "Pizza" },
-  { en: "Shawarma", fr: "Shawarma" },
-  { en: "Burger", fr: "Burger" },
-  { en: "Combos", fr: "Combos" },
+  { en: "Gyros", fr: "Gyros", es: "Gyros" },
+  { en: "Souvlaki", fr: "Souvlaki", es: "Souvlaki" },
+  { en: "Pita", fr: "Pita", es: "Pita" },
+  { en: "Greek salad", fr: "Salade grecque", es: "Ensalada griega" },
+  { en: "Poutine", fr: "Poutine", es: "Poutine" },
 ];
 
 export function Hero() {
-  const { lang, mode, setMode, openSearch, openLocationSheet, locationId, t } = usePPP();
-  const location = useSelectedLocation();
+  const { lang, mode, setMode, openSearch, openLocationSheet, openOrderSheet, locationId, t } =
+    usePPP();
+  const location = useSelectedRestaurantLocation();
   const { containerRef, layer } = usePointerDepth(14);
-  const showcase = menuRepository.getPopularItems(locationId, 3);
+  const popular = menuRepository.getPopularItems(locationId, 3);
+  const showcase = [...new Set([...popular, ...menuRepository.getItems(locationId)])].slice(0, 3);
   const topDeal = getDiscountedItems(locationId, 1)[0];
   const itemCount = menuRepository.getItems(locationId).length;
   const [starA, starB, starC] = showcase;
@@ -53,7 +54,9 @@ export function Hero() {
         <div className="grid gap-4 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-8">
           <div className="min-w-0">
             <p className="rise-in flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              <span>{pppBusiness.neighbourhood} · 6280 Somerled</span>
+              <span>
+                {location.neighborhood} · {location.address}
+              </span>
               {pppBusiness.googleProfile.rating != null && (
                 <span className="inline-flex items-center gap-1 text-muted-foreground">
                   <Star className="h-3 w-3 fill-current text-accent" />
@@ -63,7 +66,7 @@ export function Hero() {
             </p>
             <h1 className="mt-1.5 font-display text-[2.9rem] uppercase leading-[0.8] sm:text-8xl lg:text-[7rem]">
               <span className="line-rise block" style={{ animationDelay: "60ms" }}>
-                {t("Craving", "Envie de")}
+                {t("Craving", "Envie de", "¿Se te antoja")}
               </span>
               <span className="line-rise block" style={{ animationDelay: "170ms" }}>
                 <span className="text-flame">{t("Mythos & Go?", "Mythos & Go?")}</span>
@@ -74,8 +77,9 @@ export function Hero() {
               style={{ animationDelay: "280ms" }}
             >
               {t(
-                `Gyros · souvlaki · pita · poutine, from our NDG kitchen — ${itemCount} items, pickup or delivery.`,
-                `Gyros · souvlaki · pita · poutine, de notre cuisine NDG — ${itemCount} articles, cueillette ou livraison.`,
+                `Explore the NDG menu — ${itemCount} dishes, including gyros, souvlaki and Greek salad.`,
+                `Découvrez les ${itemCount} plats du menu de NDG, dont les gyros, le souvlaki et la salade grecque.`,
+                `Descubre los ${itemCount} platos del menú de NDG, como gyros, souvlaki y ensalada griega.`,
               )}
             </p>
 
@@ -121,6 +125,7 @@ export function Hero() {
                   {(["pickup", "delivery"] as const).map((m) => (
                     <button
                       key={m}
+                      aria-pressed={mode === m}
                       onClick={() => setMode(m)}
                       className={`press-tap inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[0.62rem] font-bold uppercase tracking-widest transition-colors focus-ppp ${
                         mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"
@@ -131,7 +136,9 @@ export function Hero() {
                       ) : (
                         <Bike className="h-3.5 w-3.5" />
                       )}
-                      {m === "pickup" ? t("Pickup", "Cueillette") : t("Delivery", "Livraison")}
+                      {m === "pickup"
+                        ? t("Pickup", "Cueillette", "Recoger")
+                        : t("Delivery", "Livraison", "Entrega")}
                     </button>
                   ))}
                 </div>
@@ -141,7 +148,7 @@ export function Hero() {
                 >
                   <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
                   <span className="truncate text-[0.65rem] font-bold uppercase tracking-widest">
-                    {location?.name ?? t("Choose a location", "Choisir un emplacement")}
+                    {location.neighborhood}
                   </span>
                 </button>
               </div>
@@ -155,6 +162,7 @@ export function Hero() {
                   {t(
                     "Search or say “gyros”, “poutine”…",
                     "Cherchez ou dites « gyros », « poutine »…",
+                    "Busca o di «gyros», «poutine»…",
                   )}
                 </span>
                 <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground">
@@ -168,24 +176,24 @@ export function Hero() {
                     key={c.en}
                     onClick={() => {
                       track("quick_craving_selected", { craving: c.en });
-                      openSearch(lang === "fr" ? c.fr : c.en);
+                      openSearch(c[lang]);
                     }}
                     className="shrink-0 border border-border px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp"
                   >
-                    {lang === "fr" ? c.fr : c.en}
+                    {c[lang]}
                   </button>
                 ))}
               </div>
 
-              <Link
-                to="/order"
-                search={orderSearch()}
+              <button
+                onClick={openOrderSheet}
+                type="button"
                 className="cta-glow cta-motion press-tap mt-2 flex w-full items-center justify-center gap-2 bg-primary py-3 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp lg:py-3.5 lg:text-2xl"
               >
-                {mode === "pickup"
-                  ? t("Start pickup order", "Commander en cueillette")
-                  : t("Start delivery order", "Commander en livraison")}
-              </Link>
+                {mode === "delivery"
+                  ? t("Delivery options", "Options de livraison", "Opciones de entrega")
+                  : t("Pickup options", "Options de cueillette", "Opciones de recogida")}
+              </button>
             </div>
           </div>
 

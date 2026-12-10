@@ -17,7 +17,8 @@ import { menuRepository } from "@/lib/menu-repository";
 import {
   BRANDS,
   GROUP_PHONE,
-  KITCHENS,
+  getBrand,
+  kitchenForBrand,
   PLATFORM_NAMES,
   brandPhone,
   liveLinks,
@@ -165,7 +166,7 @@ export function mobileCatalog(
     return {
       id: l.id,
       slug: l.slug,
-      kitchen: "ndg" as const,
+      kitchen: config?.kitchen ?? null,
       name: l.name,
       address: `${l.address}, ${l.city}, ${l.province} ${l.postalCode ?? ""}`.trim(),
       phone: l.phone,
@@ -201,15 +202,16 @@ export function mobileCatalog(
       compareAtPrice: o.compareAtPrice ?? null,
     })),
     locations,
-    kitchens: Object.values(KITCHENS)
-      .filter((k) => k.id !== "hochelaga") // closed: never published
-      .map((k) => ({
-      id: k.id,
-      label: { en: k.labelEn, fr: k.labelFr },
-      area: k.area,
-      address: kitchenAddress(k),
-      hours: k.hours,
-    })),
+    kitchens: getBrand(DEFAULT_BRAND_ID).kitchens.map(({ kitchen }) => {
+      const k = kitchenForBrand(getBrand(DEFAULT_BRAND_ID), kitchen);
+      return {
+        id: k.id,
+        label: { en: k.labelEn, fr: k.labelFr },
+        area: k.area,
+        address: kitchenAddress(k),
+        hours: k.hours,
+      };
+    }),
     brands: [...BRANDS]
       .sort((a, b) =>
         a.id === DEFAULT_BRAND_ID ? -1 : b.id === DEFAULT_BRAND_ID ? 1 : a.name.localeCompare(b.name, "fr"),
@@ -225,7 +227,7 @@ export function mobileCatalog(
       onlineOrdering: flags.onlineOrdering,
       card: flags.onlineOrdering,
       interac: flags.onlineOrdering && flags.interac,
-      deliveryFeeCents: DELIVERY_FEE_CENTS,
+      deliveryFeeCents: DELIVERY_LOCATION_SLUGS.length ? DELIVERY_FEE_CENTS : null,
       deliveryLocationSlugs: DELIVERY_LOCATION_SLUGS,
       deliveryAreas: DELIVERY_FSAS,
       taxRates: QUEBEC_TAX_RATES,

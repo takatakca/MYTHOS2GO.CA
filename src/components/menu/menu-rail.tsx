@@ -1,3 +1,4 @@
+import { usePPP } from "@/context/ppp-store";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -21,6 +22,7 @@ export function MenuRail({
   action?: ReactNode;
   children: ReactNode;
 }) {
+  const { t } = usePPP();
   const ref = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: false, end: true });
 
@@ -73,7 +75,11 @@ export function MenuRail({
               type="button"
               onClick={() => nudge(-1)}
               disabled={!edges.start}
-              aria-label="Scroll left"
+              aria-label={t(
+                "Scroll left",
+                "Faire défiler vers la gauche",
+                "Desplazar a la izquierda",
+              )}
               className="border border-border p-1.5 text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp disabled:opacity-30"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -82,7 +88,11 @@ export function MenuRail({
               type="button"
               onClick={() => nudge(1)}
               disabled={!edges.end}
-              aria-label="Scroll right"
+              aria-label={t(
+                "Scroll right",
+                "Faire défiler vers la droite",
+                "Desplazar a la derecha",
+              )}
               className="border border-border p-1.5 text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp disabled:opacity-30"
             >
               <ChevronRight className="h-4 w-4" />

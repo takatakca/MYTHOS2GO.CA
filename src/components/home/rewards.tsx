@@ -121,19 +121,20 @@ export function Rewards() {
           <Reveal delay={140} className="border border-border bg-card p-5">
             <Smartphone className="h-5 w-5 text-accent" />
             <h3 className="mt-3 font-display text-3xl uppercase leading-none">
-              {t("We have an app", "Nous avons une app")}
+              {t("Menu on your phone", "Menu sur mobile", "Menú en el móvil")}
             </h3>
             <p className="mt-2 text-sm text-muted-foreground">
               {t(
-                "Order ahead for pickup and skip the line.",
-                "Commandez à l'avance pour la cueillette et évitez la file.",
+                "Browse dishes, compare prices and choose your options from your phone.",
+                "Consultez les plats, comparez les prix et choisissez vos options sur votre téléphone.",
+                "Consulta los platos, compara precios y elige opciones desde tu móvil.",
               )}
             </p>
             <a
-              href="/order"
+              href="/menu"
               className="mt-3 inline-block text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-ppp"
             >
-              {t("Order online", "Commander en ligne", "Pedir en línea")}
+              {t("Browse the menu", "Voir le menu", "Ver el menú")}
             </a>
           </Reveal>
         </div>

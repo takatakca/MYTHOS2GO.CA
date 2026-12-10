@@ -9,7 +9,7 @@ import { localizedName } from "@/lib/search";
  * fully static under prefers-reduced-motion (handled globally by .marquee-track).
  */
 export function PromoTicker() {
-  const { lang, locationId, t } = usePPP();
+  const { locationId, t } = usePPP();
   const [paused, setPaused] = useState(false);
   const deals = getDiscountedItems(locationId, 6);
 
@@ -21,11 +21,11 @@ export function PromoTicker() {
             `${localizedName(d.item, "fr")} — ${d.percent} % de rabais`,
           ),
         )
-      : [t("Fresh every day · order ahead", "Frais tous les jours · commandez à l'avance")];
+      : [t("Gyros and souvlaki", "Gyros et souvlaki", "Gyros y souvlaki")];
 
   messages.push(
-    t("Order ahead · skip the line", "Commandez à l'avance · évitez la file"),
-    t("See current offers", "Consultez les offres en cours", "Ver ofertas actuales"),
+    t("NDG and Saint-Léonard", "NDG et Saint-Léonard", "NDG y Saint-Léonard"),
+    t("Daily from 11 AM to 11 PM", "Tous les jours de 11 h à 23 h", "Todos los días de 11 a 23 h"),
   );
 
   return (
@@ -53,8 +53,8 @@ export function PromoTicker() {
         onClick={() => setPaused((p) => !p)}
         aria-label={
           paused
-            ? t("Play promo ticker", "Lancer le bandeau")
-            : t("Pause promo ticker", "Mettre en pause")
+            ? t("Play ticker", "Lancer le bandeau", "Reproducir la cinta")
+            : t("Pause ticker", "Mettre en pause", "Pausar la cinta")
         }
         aria-pressed={paused}
         className="press-tap flex shrink-0 items-center justify-center border-l border-primary-foreground/20 bg-primary px-2.5 py-1.5 text-primary-foreground focus-ppp"

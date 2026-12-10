@@ -210,21 +210,16 @@ describe("pre-launch checkout catalog isolation and bounded input", () => {
     expect(createOrder(request).ok).toBe(false);
   });
 
-  it("takes Clover delivery only to a served postal code, before any checkout session", () => {
-    const delivery = (deliveryAddress: string | null) => ({
-      ...requestFor(),
-      orderType: "DELIVERY" as const,
-      deliveryAddress,
-    });
-    const codes = (address: string | null) =>
-      validateOrder(delivery(address)).errors.map((e) => e.code);
-    expect(codes("123 Test Street, Montreal")).toContain("outside_delivery_area");
-    expect(codes("1 rue Sainte-Catherine, Montréal, QC H2X 1Z4")).toContain(
-      "outside_delivery_area",
-    );
-    expect(codes(null)).toContain("missing_address");
-    expect(codes("5800 Av. Monkland, Montréal, QC H4A 1G1")).not.toContain("outside_delivery_area");
-    expect(createOrder(delivery("123 Test Street, Montreal")).ok).toBe(false);
+  it("refuses direct delivery even in the former PPP delivery zone", () => {
+    for (const deliveryAddress of [
+      null,
+      "1 rue Sainte-Catherine, Montréal, QC H2X 1Z4",
+      "5800 Av. Monkland, Montréal, QC H4A 1G1",
+    ]) {
+      const request = { ...requestFor(), orderType: "DELIVERY" as const, deliveryAddress };
+      expect(validateOrder(request).errors.map((e) => e.code)).toContain("unsupported_order_type");
+      expect(createOrder(request).ok).toBe(false);
+    }
   });
 
   it("refuses a malformed or excessive tip at the API boundary", () => {

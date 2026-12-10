@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
 import { X } from "lucide-react";
 import { usePPP } from "@/context/ppp-store";
 import { menuRepository } from "@/lib/menu-repository";
@@ -20,23 +22,30 @@ export function AllCategoriesSheet({
   const { lang, locationId, t } = usePPP();
   const categories = menuRepository.getCategories(locationId);
 
+  const dialog = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  useDialogKeyboard(open, onClose, dialog, close);
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-[89] flex items-end justify-center bg-background/85 backdrop-blur-sm sm:items-center">
       <div
         role="dialog"
-        aria-label={t("All categories", "Toutes les catégories")}
+        ref={dialog}
+        tabIndex={-1}
+        aria-modal="true"
+        aria-label={t("All categories", "Toutes les catégories", "Todas las categorías")}
         className="flex max-h-[92dvh] w-full max-w-4xl flex-col border border-border bg-card promo-in"
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 className="font-display text-2xl uppercase leading-none">
-            {t("All categories", "Toutes les catégories")}
+            {t("All categories", "Toutes les catégories", "Todas las categorías")}
             <span className="ml-2 text-accent">{categories.length}</span>
           </h2>
           <button
+            ref={close}
             onClick={onClose}
-            aria-label={t("Close", "Fermer")}
+            aria-label={t("Close", "Fermer", "Cerrar")}
             className="border border-border p-2 focus-ppp"
           >
             <X className="h-4 w-4" />

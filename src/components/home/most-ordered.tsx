@@ -17,7 +17,7 @@ export function MostOrdered() {
   const { locationId, t } = usePPP();
   const items = menuRepository.getPopularItems(locationId, 14);
   const [active, setActive] = useState<MenuItem | null>(null);
-  if (items.length === 0) return null;
+  if (!locationId || items.length === 0) return null;
 
   return (
     <div id="most-ordered">

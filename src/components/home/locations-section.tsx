@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import {
   Clock,
   ExternalLink,
@@ -164,7 +165,7 @@ export function LocationsSection() {
                   className="inline-flex items-center gap-1.5 border border-border px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-widest text-muted-foreground"
                 >
                   <Icon className="h-3.5 w-3.5 text-primary" />
-                  {lang === "fr" ? s.fr : s.en}
+                  {t(s.en, s.fr, s.id === "pickup" ? "Para recoger" : "Entrega")}
                 </li>
               );
             })}
@@ -179,6 +180,14 @@ export function LocationsSection() {
               >
                 {t("Order", "Commander")}
               </button>
+            ) : store.lifecycleStatus === "open" ? (
+              <Link
+                to="/locations/$slug"
+                params={{ slug: store.slug }}
+                className="flex items-center justify-center bg-primary px-5 py-3.5 text-center font-display text-lg uppercase text-primary-foreground focus-ppp"
+              >
+                {t("Ordering options", "Options de commande", "Opciones de pedido")}
+              </Link>
             ) : (
               <p className="flex items-center justify-center border border-dashed border-border px-5 py-3.5 text-center text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">
                 {store.lifecycleStatus === "coming_soon"

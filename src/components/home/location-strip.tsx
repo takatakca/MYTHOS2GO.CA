@@ -30,10 +30,10 @@ export function LocationStrip() {
       <div className="mx-auto max-w-[110rem] px-3 py-10 sm:px-6 lg:py-14">
         <Reveal>
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {t("Mythos & Go is growing", "Mythos & Go est en croissance")}
+            {t("Mythos & Go in Montréal", "Mythos & Go à Montréal", "Mythos & Go en Montreal")}
           </p>
           <h2 className="mt-1 font-display text-4xl uppercase leading-[0.85] sm:text-6xl">
-            {openLocations.length} {t("locations open", "emplacements ouverts")}
+            {openLocations.length} {t("locations open", "emplacements ouverts", "locales abiertos")}
             {comingSoonLocations.length > 0 && (
               <span className="block text-flame">
                 {comingSoonLocations.length} {t("more on the way", "de plus en préparation")}
@@ -98,7 +98,7 @@ function LocationCard({ loc }: { loc: RestaurantLocation }) {
                 : "border-border text-muted-foreground"
           }`}
         >
-          {lang === "fr" ? label.fr : label.en}
+          {lang === "fr" ? label.fr : lang === "es" && isOpen ? "Abierto" : label.en}
         </span>
       </div>
 
@@ -110,7 +110,7 @@ function LocationCard({ loc }: { loc: RestaurantLocation }) {
               params={{ slug: loc.slug }}
               className="flex-1 bg-primary px-3 py-2 text-center text-xs font-bold uppercase tracking-widest text-primary-foreground focus-ppp"
             >
-              {t("Order", "Commander")}
+              {t("Details", "Détails", "Detalles")}
             </Link>
             {loc.google.directionsUrl && (
               <a
@@ -119,7 +119,7 @@ function LocationCard({ loc }: { loc: RestaurantLocation }) {
                 rel="noreferrer"
                 className="flex-1 border border-border px-3 py-2 text-center text-xs font-bold uppercase tracking-widest focus-ppp hover:border-primary"
               >
-                {t("Directions", "Itinéraire")}
+                {t("Directions", "Itinéraire", "Cómo llegar")}
               </a>
             )}
           </>

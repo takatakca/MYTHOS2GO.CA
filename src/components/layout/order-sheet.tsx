@@ -1,202 +1,139 @@
-import { useState } from "react";
-import { ArrowUpRight, Bike, MapPin, Phone, ShoppingBag, Sparkles, X } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
-import { DeliveryAddressSheet } from "@/components/order/delivery-address-sheet";
-import { usePPP, useSelectedLocation } from "@/context/ppp-store";
-import { orderChannels } from "@/lib/channels";
-import { useBrand, useOrderingChannels } from "@/context/brand";
-import { brandPhone, DEFAULT_BRAND_ID } from "@/config/brands";
+import { useRef } from "react";
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, MapPin, Phone, ShoppingBag, X } from "lucide-react";
+import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { websiteDeliveryAt } from "@/config/delivery";
 import { trackExternalOrder } from "@/lib/analytics";
-import { startOrder } from "@/lib/order";
+import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
+import { orderSearch } from "@/lib/order-links";
 
-/**
- * "Order your way" — one place that ranks direct ordering above every
- * marketplace, with phone ordering kept as a first-class fallback.
- */
+/** Show only channels for the selected kitchen. A listing does not guarantee delivery. */
 export function OrderSheet() {
-  const { orderSheetOpen, closeOrderSheet, mode, setMode, openLocationSheet, locationId, t, lang } =
+  const { orderSheetOpen, closeOrderSheet, mode, setMode, openLocationSheet, locationId, t } =
     usePPP();
-  const brand = useBrand();
-  // Mythos & Go's own store links on pppmtl.com; the brand's live store pages on a franchise domain.
-  const orderingChannels = useOrderingChannels(lang);
-  const location = useSelectedLocation();
-  const navigate = useNavigate();
-  const [addressOpen, setAddressOpen] = useState(false);
-  const [address, setAddress] = useState<string | null>(null);
+  const store = useSelectedRestaurantLocation();
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  useDialogKeyboard(orderSheetOpen, closeOrderSheet, panel, close);
   if (!orderSheetOpen) return null;
 
-  const channels = orderChannels(location, mode);
-  const direct = channels.find((c) => c.id === "direct");
-  const pppPhone = channels.find((c) => c.id === "phone");
-  const phone =
-    brand.id === DEFAULT_BRAND_ID
-      ? pppPhone
-      : { ...pppPhone, href: `tel:${brandPhone(brand).e164}` };
-
-  const beginDirect = () => {
-    const result = startOrder({ locationId, mode, channel: "direct" });
-    if (result.status === "needs-location") {
-      closeOrderSheet();
-      openLocationSheet();
-      return;
-    }
-    closeOrderSheet();
-    void navigate({ to: "/order" });
-  };
+  const pickup = mode === "pickup";
+  const direct = locationId === store.id && (pickup || websiteDeliveryAt(store.id));
+  const heading = t("Order options", "Options de commande", "Opciones de pedido");
+  const listings = [
+    { id: "uber_eats", name: "Uber Eats", url: store.ordering.uberEats },
+    { id: "doordash", name: "DoorDash", url: store.ordering.doorDash },
+    { id: "skip", name: "SkipTheDishes", url: store.ordering.skip },
+  ] as const;
 
   return (
     <div className="fixed inset-0 z-[85] flex items-end justify-center bg-background/85 backdrop-blur-sm sm:items-center">
       <div
+        ref={panel}
+        tabIndex={-1}
         role="dialog"
-        aria-label={t("Order your way", "Commandez à votre façon")}
-        className="w-full max-w-xl border border-border bg-card promo-in"
+        aria-modal="true"
+        aria-label={heading}
+        className="max-h-[90dvh] w-full max-w-xl overflow-y-auto border border-border bg-card promo-in"
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="font-display text-2xl uppercase leading-none">
-            {t("Order your way", "Commandez à votre façon")}
-          </h2>
+          <h2 className="font-display text-2xl uppercase leading-none">{heading}</h2>
           <button
+            ref={close}
             onClick={closeOrderSheet}
-            aria-label={t("Close", "Fermer")}
+            aria-label={t("Close", "Fermer", "Cerrar")}
             className="border border-border p-2 focus-ppp"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-
-        <div className="px-5 py-5">
-          <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-            {t(
-              "How would you like your order?",
-              "Comment voulez-vous votre commande ?",
-              "¿Cómo quieres tu pedido?",
-            )}
-          </p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="space-y-3 p-5">
+          <button
+            onClick={() => {
+              closeOrderSheet();
+              openLocationSheet();
+            }}
+            className="flex w-full items-center gap-2 border border-dashed border-border px-4 py-3 text-left focus-ppp"
+          >
+            <MapPin className="h-4 w-4 shrink-0 text-primary" />
+            <span>
+              <strong>{store.neighborhood}</strong>
+              <br />
+              {store.address}
+            </span>
+            <span className="ml-auto text-sm underline">{t("Change", "Changer", "Cambiar")}</span>
+          </button>
+          <div className="grid grid-cols-2 gap-2">
             {(["pickup", "delivery"] as const).map((m) => (
               <button
                 key={m}
-                onClick={() => {
-                  setMode(m);
-                  if (m === "delivery") setAddressOpen(true);
-                }}
+                onClick={() => setMode(m)}
                 aria-pressed={mode === m}
-                className={`lift-btn flex flex-col items-start gap-2 border p-4 text-left focus-ppp ${
-                  mode === m ? "border-primary" : "border-border"
-                }`}
+                className={`border px-3 py-3 font-bold focus-ppp ${mode === m ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
               >
-                {m === "pickup" ? (
-                  <ShoppingBag className="h-5 w-5 text-primary" />
-                ) : (
-                  <Bike className="h-5 w-5 text-primary" />
-                )}
-                <span className="font-display text-xl uppercase leading-none">
-                  {m === "pickup"
-                    ? t("Pickup", "Cueillette", "Para recoger")
-                    : t("Delivery", "Livraison", "Entrega")}
-                </span>
-                <span className="text-[0.65rem] leading-snug text-muted-foreground">
-                  {m === "pickup"
-                    ? t(
-                        "Pick it up at the counter.",
-                        "Ramassez au comptoir.",
-                        "Recoge en el mostrador.",
-                      )
-                    : t(
-                        "Brought to your door.",
-                        "Livrée à votre porte.",
-                        "La llevamos a tu puerta.",
-                      )}
-                </span>
+                {m === "pickup"
+                  ? t("Pickup", "Cueillette", "Recoger")
+                  : t("Delivery", "Livraison", "Entrega")}
               </button>
             ))}
           </div>
-
-          <button
-            onClick={() => (mode === "delivery" ? setAddressOpen(true) : openLocationSheet())}
-            className="mt-2 flex w-full items-center gap-2 border border-dashed border-border px-4 py-2.5 text-left text-[0.62rem] font-bold uppercase tracking-widest text-muted-foreground focus-ppp"
-          >
-            <MapPin className="h-3.5 w-3.5 text-primary" />
-            <span className="truncate">
-              {mode === "delivery"
-                ? address
-                  ? `${t("Delivering to", "Livraison à", "Entrega a")} · ${address}`
-                  : t("Add a delivery address", "Ajouter une adresse", "Añadir una dirección")
-                : (location?.name ??
-                  t("Choose a location", "Choisir un emplacement", "Elegir un local"))}
-            </span>
-          </button>
-
-          <button
-            onClick={beginDirect}
-            className="mt-4 flex w-full items-center justify-between bg-primary px-5 py-4 text-left focus-ppp"
-            style={{ boxShadow: "var(--shadow-glow)" }}
-          >
-            <span>
-              <span className="block font-display text-2xl uppercase leading-none text-primary-foreground">
-                {t("Order direct with Mythos & Go", "Commander direct avec Mythos & Go")}
-              </span>
-              <span className="mt-1 block text-xs uppercase tracking-widest text-primary-foreground">
-                {t("Best price · earn points", "Meilleur prix · gagnez des points")}
-              </span>
-            </span>
-            <Sparkles className="h-5 w-5 shrink-0 text-primary-foreground" />
-          </button>
-          {direct?.href === null && (
-            <p className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
-              {t(
-                "Direct checkout opens in the Mythos & Go menu below.",
-                "La commande directe s'ouvre dans le menu Mythos & Go ci-dessous.",
-              )}
+          {direct ? (
+            <Link
+              to="/order"
+              search={orderSearch()}
+              onClick={closeOrderSheet}
+              className="flex items-center gap-3 bg-primary p-4 font-display text-xl uppercase text-primary-foreground focus-ppp"
+            >
+              <ShoppingBag className="h-5 w-5" />
+              {t("Build your order", "Préparer ma commande", "Preparar mi pedido")}
+            </Link>
+          ) : (
+            <p role="status" className="text-sm">
+              {pickup
+                ? t(
+                    "Call this kitchen for its pickup menu.",
+                    "Appelez cette cuisine pour connaître son menu à emporter.",
+                    "Llama a esta cocina para consultar el menú para llevar.",
+                  )
+                : t(
+                    "Call to check delivery to your address and the fee.",
+                    "Appelez pour vérifier la livraison à votre adresse et les frais.",
+                    "Llama para confirmar la entrega a tu dirección y la tarifa.",
+                  )}
             </p>
           )}
-
-          {phone?.href && (
+          {store.phone && (
             <a
-              href={phone.href}
-              className="mt-3 flex items-center gap-3 border border-border px-5 py-3.5 focus-ppp hover:border-primary"
+              href={`tel:${store.phone.e164}`}
+              className="flex items-center gap-3 border border-border p-4 font-semibold focus-ppp hover:border-primary"
             >
-              <Phone className="h-4 w-4 text-primary" />
-              <span className="font-display text-lg uppercase leading-none">
-                {t("Call the restaurant", "Appeler le restaurant")}
-              </span>
+              <Phone className="h-4 w-4 shrink-0 text-primary" />
+              {t("Call", "Appeler", "Llamar")} {store.phone.display}
             </a>
           )}
-
-          <p className="mt-6 text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-            {t("Or order with a delivery app", "Ou commandez avec une app de livraison")}
-          </p>
-          <ul className="mt-2 grid gap-2 sm:grid-cols-3">
-            {orderingChannels.map((c) => (
-              <li key={c.id}>
+          {listings.map(
+            ({ id, name, url }) =>
+              url && (
                 <a
-                  href={c.orderingUrl}
+                  key={id}
+                  href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackExternalOrder(c.id)}
-                  aria-label={`${c.labelEn} — ${c.name}`}
-                  className="press-tap group flex h-full flex-col gap-3 border border-border p-3 transition-all hover:-translate-y-0.5 hover:border-primary focus-ppp"
+                  onClick={() => trackExternalOrder(id, store.id)}
+                  className="flex items-center gap-2 border border-border p-4 text-sm underline hover:border-primary focus-ppp"
                 >
-                  <img
-                    src={c.logo ?? ""}
-                    alt={c.name}
-                    className="h-8 w-auto self-start transition-transform group-hover:-translate-y-0.5"
-                  />
-                  <span className="flex items-center gap-1 text-[0.6rem] font-bold uppercase tracking-widest text-muted-foreground">
-                    {c.name}
-                    <ArrowUpRight className="h-3 w-3" />
-                  </span>
+                  {t(
+                    "Check availability on",
+                    "Vérifier la disponibilité sur",
+                    "Consultar disponibilidad en",
+                  )}{" "}
+                  {name}
+                  <ArrowUpRight className="h-4 w-4 shrink-0" />
                 </a>
-              </li>
-            ))}
-          </ul>
+              ),
+          )}
         </div>
       </div>
-      <DeliveryAddressSheet
-        open={addressOpen}
-        onClose={() => setAddressOpen(false)}
-        onConfirm={(summary) => setAddress(summary)}
-      />
     </div>
   );
 }

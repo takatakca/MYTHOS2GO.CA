@@ -1,3 +1,4 @@
+import { KitchenOptions } from "@/components/menu/kitchen-options";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { usePPP } from "@/context/ppp-store";
@@ -16,6 +17,12 @@ export function CategoryExplorer() {
   const categories = menuRepository.getCategories(locationId);
   const [catId, setCatId] = useState(categories[0]?.id ?? "");
   const [active, setActive] = useState<MenuItem | null>(null);
+  if (!locationId)
+    return (
+      <section id="menu">
+        <KitchenOptions />
+      </section>
+    );
   if (categories.length === 0) return null;
 
   const current = categories.find((c) => c.id === catId) ?? categories[0]!;
@@ -27,17 +34,21 @@ export function CategoryExplorer() {
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
           <div className="min-w-0">
             <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              {t("Browse the whole kitchen", "Parcourir toute la cuisine")}
+              {t(
+                "Browse the whole kitchen",
+                "Parcourir toute la cuisine",
+                "Explora toda la cocina",
+              )}
             </p>
             <h2 className="mt-0.5 truncate font-display text-2xl uppercase leading-none sm:text-5xl">
-              {t("Every category", "Toutes les catégories")}
+              {t("Every category", "Toutes les catégories", "Todas las categorías")}
             </h2>
           </div>
           <Link
             to="/menu"
             className="shrink-0 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-ppp"
           >
-            {t("Full menu", "Menu complet")}
+            {t("Full menu", "Menu complet", "Menú completo")}
           </Link>
         </div>
 

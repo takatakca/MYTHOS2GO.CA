@@ -70,12 +70,21 @@ async function restAll(path: string, expand: string): Promise<unknown[] | null> 
   return out;
 }
 
-let inventoryCache: { at: number; value: CloverInventory } | null = null;
+/** A cached response is valid only for the same environment and verified merchant. */
+function merchantScope(): string | null {
+  const id = cloverMerchantId();
+  return id && cloverRestToken() ? `${cloverRestBaseUrl()}/${id}` : null;
+}
+
+let inventoryCache: { scope: string; at: number; value: CloverInventory } | null = null;
 
 /** Today's Clover menu (same rules as the snapshot), or null without a REST token or when Clover does not answer. */
 export async function fetchLiveInventory(now = Date.now()): Promise<CloverInventory | null> {
-  if (inventoryCache && now - inventoryCache.at < CACHE_MS) return inventoryCache.value;
-  if (!cloverRestToken() || !cloverMerchantId()) return null;
+  const scope = merchantScope();
+  if (!scope) return null;
+  if (inventoryCache?.scope === scope && now - inventoryCache.at < CACHE_MS) {
+    return inventoryCache.value;
+  }
   const [items, modifierGroups, categories] = await Promise.all([
     restAll("items", "categories,modifierGroups"),
     restAll("modifier_groups", "modifiers"),
@@ -86,15 +95,17 @@ export async function fetchLiveInventory(now = Date.now()): Promise<CloverInvent
     { items, modifierGroups, categories },
     { source: "clover-api", now: new Date(now).toISOString() },
   );
-  inventoryCache = { at: now, value };
+  inventoryCache = { scope, at: now, value };
   return value;
 }
 
-let taxCache: { at: number; value: CloverTaxRate[] } | null = null;
+let taxCache: { scope: string; at: number; value: CloverTaxRate[] } | null = null;
 
 /** The merchant's default tax rates ("isDefault"), or null when they cannot be read. */
 export async function fetchDefaultTaxRates(now = Date.now()): Promise<CloverTaxRate[] | null> {
-  if (taxCache && now - taxCache.at < CACHE_MS) return taxCache.value;
+  const scope = merchantScope();
+  if (!scope) return null;
+  if (taxCache?.scope === scope && now - taxCache.at < CACHE_MS) return taxCache.value;
   const rows = await restAll("tax_rates", "");
   if (!rows) return null;
   const value = rows.flatMap((row) => {
@@ -106,7 +117,7 @@ export async function fetchDefaultTaxRates(now = Date.now()): Promise<CloverTaxR
     ];
   });
   if (!value.length) return null;
-  taxCache = { at: now, value };
+  taxCache = { scope, at: now, value };
   return value;
 }
 

@@ -25,14 +25,16 @@ import {
   missingClass,
 } from "@/components/checkout/styles";
 import { TipPicker } from "@/components/checkout/tip-picker";
-import { usePPP, useSelectedLocation } from "@/context/ppp-store";
+import { NDG_LOCATION_ID } from "@/config/locations";
+import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { placeOrder } from "@/lib/orders/orders.functions";
 import { useCustomerSession } from "@/lib/customer/session";
 import {
   getCustomerSession,
   type CustomerSessionView,
 } from "@/lib/security/takatak-auth.functions";
-import { getInteracOption } from "@/lib/payments/interac.functions";
+import { getCheckoutOptions } from "@/lib/payments/interac.functions";
+import { localizedName } from "@/lib/search";
 import { cartTotals, selectionLabels } from "@/lib/cart";
 import { menuRepository } from "@/lib/menu-repository";
 import {
@@ -54,12 +56,12 @@ export const Route = createFileRoute("/checkout")({
       {
         name: "description",
         content:
-          "Review your Mythos & Go order, choose pickup or delivery and confirm your details before finishing your order with the Notre-Dame-de-Grâce kitchen.",
+          "Review your Mythos & Go order, check pickup options and confirm your details before finishing your order with the Notre-Dame-de-Grâce kitchen.",
       },
       { property: "og:title", content: "Checkout | Mythos & Go NDG" },
       {
         property: "og:description",
-        content: "Review your Mythos & Go order and confirm pickup or delivery details.",
+        content: "Review your Mythos & Go order and confirm your pickup details.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -96,10 +98,12 @@ function CheckoutPage() {
     clearCart,
   } = usePPP();
   const location = useSelectedLocation();
+  const selectedStore = useSelectedRestaurantLocation();
   const { accountsAvailable, customer } = useCustomerSession();
   const submitOrderFn = useServerFn(placeOrder);
   const sessionFn = useServerFn(getCustomerSession);
-  const interacFn = useServerFn(getInteracOption);
+  const optionsFn = useServerFn(getCheckoutOptions);
+  const [online, setOnline] = useState<boolean | null>(null);
   // Interac e-Transfer is offered only when the restaurant switched it on.
   const [interacAvailable, setInteracAvailable] = useState(false);
   const [payWith, setPayWith] = useState<"card" | "interac">("card");
@@ -123,12 +127,14 @@ function CheckoutPage() {
 
   const delivery = mode === "delivery";
   const deliveryOpen = websiteDeliveryAt(location?.id);
+  const ndgSelected = location?.id === NDG_LOCATION_ID && selectedStore.id === NDG_LOCATION_ID;
+  const canSubmit = ndgSelected && online === true && (!delivery || deliveryOpen);
   const area = deliveryAreaStatus(address);
   const subtotalCents = Math.round(cartTotals(cart).knownSubtotal * 100);
   const totals = checkoutTotals({
     subtotal: subtotalCents,
-    deliveryFee: delivery ? DELIVERY_FEE_CENTS : 0,
-    tip: tipCents(tip, subtotalCents),
+    deliveryFee: delivery && deliveryOpen ? DELIVERY_FEE_CENTS : 0,
+    tip: canSubmit ? tipCents(tip, subtotalCents) : 0,
   });
   const errorText = (error: OrderError) =>
     lang === "fr" ? error.messageFr : lang === "es" ? error.messageEs : error.messageEn;
@@ -148,9 +154,9 @@ function CheckoutPage() {
     switch (p) {
       case "delivery_closed":
         return t(
-          "This restaurant delivers through Uber Eats, DoorDash and Skip. Choose pickup to order here.",
-          "Ce restaurant livre par Uber Eats, DoorDash et Skip. Choisissez la cueillette pour commander ici.",
-          "Este restaurante entrega por Uber Eats, DoorDash y Skip. Elige recoger para pedir aquí.",
+          "Call to check delivery availability and fees, or choose pickup.",
+          "Appelez pour vérifier la zone et les frais de livraison ou choisissez la cueillette.",
+          "Llama para confirmar la zona y la tarifa de entrega o elige recoger.",
         );
       case "address":
         return errorText(orderError("missing_address"));
@@ -187,10 +193,20 @@ function CheckoutPage() {
     (showMissing && problems[0] ? problemText(problems[0]) : null) ?? orderMessage;
 
   useEffect(() => {
-    void interacFn()
-      .then((r) => setInteracAvailable(r.available))
-      .catch(() => setInteracAvailable(false));
-  }, [interacFn]);
+    let active = true;
+    void optionsFn()
+      .then((r) => {
+        if (!active) return;
+        setOnline(r.online);
+        setInteracAvailable(r.interac);
+      })
+      .catch(() => {
+        if (active) setOnline(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [optionsFn]);
 
   // Signed in with TAKATAK: fill the details the customer has not typed yet.
   useEffect(() => {
@@ -245,6 +261,7 @@ function CheckoutPage() {
    * delivery fee and the delivery area are decided again on the server.
    */
   const finishOrder = async () => {
+    if (!canSubmit || submitting) return;
     const first = problems[0];
     if (first) {
       setShowMissing(true);
@@ -356,8 +373,8 @@ function CheckoutPage() {
         return {
           id: line.lineId,
           quantity: line.quantity,
-          name: item ? (lang === "fr" ? item.nameFr : item.nameEn) : line.itemId,
-          options: selectionLabels(item, line.selections ?? {}, lang === "fr"),
+          name: item ? localizedName(item, lang) : line.itemId,
+          options: selectionLabels(item, line.selections ?? {}, lang),
           instructions: line.instructions ?? "",
           price: line.unitPrice === null ? null : line.unitPrice * line.quantity,
         };
@@ -400,7 +417,9 @@ function CheckoutPage() {
           {t("Back to menu", "Retour au menu", "Volver al menú")}
         </Link>
         <h1 className="mt-3 font-display text-4xl uppercase leading-none sm:text-5xl">
-          {t("Checkout", "Paiement", "Pago")}
+          {canSubmit
+            ? t("Checkout", "Paiement", "Pago")
+            : t("Review your order", "Vérifier la commande", "Revisar el pedido")}
         </h1>
 
         {cart.length === 0 ? (
@@ -415,6 +434,90 @@ function CheckoutPage() {
             >
               {t("Browse the menu", "Voir le menu", "Ver el menú")}
             </Link>
+          </div>
+        ) : !canSubmit ? (
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+            <section className={cardClass}>
+              <h2 className={cardTitleClass}>{selectedStore.neighborhood}</h2>
+              <p className="mt-2 text-sm">{selectedStore.address}</p>
+              <p role="status" className="my-4 text-sm">
+                {!ndgSelected
+                  ? t(
+                      "Your basket is from the NDG menu. To order in Saint-Léonard, call the kitchen or check its listing. Your basket has not been sent.",
+                      "Votre panier provient du menu de NDG. Pour commander à Saint-Léonard, appelez la cuisine ou consultez sa fiche. Votre panier n’a pas été envoyé.",
+                      "Tu cesta corresponde al menú de NDG. Para pedir en Saint-Léonard, llama a la cocina o consulta su ficha. Tu pedido no se ha enviado.",
+                    )
+                  : delivery && !deliveryOpen
+                    ? problemText("delivery_closed")
+                    : online === null
+                      ? t(
+                          "Checking online ordering…",
+                          "Vérification de la commande en ligne…",
+                          "Comprobando pedidos en línea…",
+                        )
+                      : t(
+                          "Online payment is unavailable. Call the kitchen to order and confirm the total. Your basket has not been sent.",
+                          "Le paiement en ligne est indisponible. Appelez la cuisine pour commander et confirmer le total. Votre panier n’a pas été envoyé.",
+                          "El pago en línea no está disponible. Llama a la cocina para pedir y confirmar el total. Tu pedido no se ha enviado.",
+                        )}
+              </p>
+              <div className="grid gap-3">
+                {selectedStore.phone && (
+                  <a
+                    href={`tel:${selectedStore.phone.e164}`}
+                    className="flex items-center justify-center gap-2 bg-primary p-4 font-semibold text-primary-foreground focus-ppp"
+                  >
+                    <Phone className="h-4 w-4" />
+                    {t("Call", "Appeler", "Llamar")} {selectedStore.phone.display}
+                  </a>
+                )}
+                {selectedStore.ordering.uberEats && (
+                  <a
+                    href={selectedStore.ordering.uberEats}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    className="p-2 text-center underline focus-ppp"
+                  >
+                    {t(
+                      "Check Uber Eats availability",
+                      "Vérifier la disponibilité sur Uber Eats",
+                      "Consultar disponibilidad en Uber Eats",
+                    )}
+                  </a>
+                )}
+                {ndgSelected && delivery && (
+                  <button
+                    type="button"
+                    onClick={() => setMode("pickup")}
+                    className="border border-border p-3 focus-ppp"
+                  >
+                    {t("Switch to pickup", "Choisir la cueillette", "Cambiar a recogida")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={openLocationSheet}
+                  className="border border-border p-3 focus-ppp"
+                >
+                  {t("Change kitchen", "Changer de cuisine", "Cambiar de cocina")}
+                </button>
+              </div>
+            </section>
+            <OrderSummary
+              lines={lines}
+              totals={totals}
+              delivery={false}
+              subtotalOnly
+              hasUnpriced={cart.some((l) => l.unitPrice === null)}
+            >
+              <p className="text-sm text-muted-foreground">
+                {t(
+                  "NDG menu prices before tax.",
+                  "Prix du menu de NDG avant taxes.",
+                  "Precios del menú de NDG antes de impuestos.",
+                )}
+              </p>
+            </OrderSummary>
           </div>
         ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
@@ -751,7 +854,7 @@ function CheckoutPage() {
         )}
       </main>
 
-      {cart.length > 0 && (
+      {cart.length > 0 && canSubmit && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
           {statusMessage && (
             <p role="status" className="mb-2 text-center text-xs">

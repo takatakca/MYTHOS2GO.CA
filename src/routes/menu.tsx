@@ -1,3 +1,4 @@
+import { KitchenOptions } from "@/components/menu/kitchen-options";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Flame, Search } from "lucide-react";
@@ -11,7 +12,7 @@ import { CartPanel } from "@/components/order/cart-panel";
 import { ItemSheet } from "@/components/order/item-sheet";
 import { MenuRail } from "@/components/menu/menu-rail";
 import { ProductCard } from "@/components/menu/product-card";
-import { usePPP } from "@/context/ppp-store";
+import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedName } from "@/lib/search";
 import type { MenuItem } from "@/data/menu";
@@ -42,10 +43,13 @@ export const Route = createFileRoute("/menu")({
 
 function MenuPage() {
   const { lang, locationId, t, openSearch } = usePPP();
+  const kitchen = useSelectedRestaurantLocation();
   const categories = menuRepository.getCategories(locationId);
   const popular = menuRepository.getPopularItems(locationId, 14);
   const [active, setActive] = useState<MenuItem | null>(null);
-  const [activeCat, setActiveCat] = useState("most-ordered");
+  const [activeCat, setActiveCat] = useState(
+    popular.length ? "most-ordered" : (categories[0]?.id ?? ""),
+  );
   const navRef = useRef<HTMLDivElement>(null);
 
   // Keep one active chip in sync with the actual page, not with each
@@ -113,7 +117,30 @@ function MenuPage() {
     });
   };
 
+  const productCount = (count: number) =>
+    count === 1
+      ? t("1 product", "1 produit", "1 producto")
+      : t(`${count} products`, `${count} produits`, `${count} productos`);
   const total = menuRepository.getItems(locationId).length;
+
+  if (!locationId) {
+    return (
+      <div className="min-h-screen bg-background">
+        <PPPHeader />
+        <main className="pt-20 lg:pt-32">
+          <h1 className="mx-auto max-w-2xl px-5 font-display text-3xl uppercase">
+            {kitchen.displayName}
+          </h1>
+          <KitchenOptions />
+        </main>
+        <PPPFooter />
+        <SearchOverlay />
+        <LocationSheet />
+        <OrderSheet />
+        <CartPanel />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
@@ -125,18 +152,23 @@ function MenuPage() {
               {t(
                 `${categories.length} categories · ${total} products`,
                 `${categories.length} catégories · ${total} produits`,
+                `${categories.length} categorías · ${total} productos`,
               )}
             </p>
             <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
               <h1 className="min-w-0 font-display text-3xl uppercase leading-none sm:text-6xl">
-                {t("The full Mythos & Go menu", "Le menu Mythos & Go complet")}
+                {t(
+                  "The full Mythos & Go menu",
+                  "Le menu Mythos & Go complet",
+                  "Menú completo de Mythos & Go",
+                )}
               </h1>
               <button
                 onClick={() => openSearch()}
                 className="press-tap inline-flex shrink-0 items-center gap-2 border border-border px-3 py-2 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-muted-foreground hover:border-primary hover:text-foreground focus-ppp"
               >
                 <Search className="h-3.5 w-3.5" />
-                {t("Search", "Rechercher")}
+                {t("Search", "Rechercher", "Buscar")}
               </button>
             </div>
           </div>
@@ -149,7 +181,14 @@ function MenuPage() {
           className="no-scrollbar sticky top-14 z-40 flex gap-1.5 overflow-x-auto border-t border-border bg-background/95 px-3 py-2 backdrop-blur-xl sm:px-6 lg:top-24"
         >
           {[
-            { id: "most-ordered", label: t("Most ordered", "Plus commandés") },
+            ...(popular.length
+              ? [
+                  {
+                    id: "most-ordered",
+                    label: t("Most ordered", "Plus commandés", "Lo más pedido"),
+                  },
+                ]
+              : []),
             ...categories.map((c) => ({ id: c.id, label: localizedName(c, lang) })),
           ].map((c) => (
             <a
@@ -172,27 +211,33 @@ function MenuPage() {
         </div>
 
         <div data-rail-root>
-          <MenuRail
-            id="most-ordered"
-            kicker={
-              <>
-                <Flame className="h-3.5 w-3.5" />
-                {t("Ordered again and again", "Commandé encore et encore")}
-              </>
-            }
-            title={t("Most ordered", "Les plus commandés")}
-            count={t(`${popular.length} products`, `${popular.length} produits`)}
-          >
-            {popular.map((item, i) => (
-              <ProductCard
-                key={item.id}
-                item={item}
-                index={i}
-                onOpen={setActive}
-                badge={t("Popular", "Populaire")}
-              />
-            ))}
-          </MenuRail>
+          {popular.length > 0 && (
+            <MenuRail
+              id="most-ordered"
+              kicker={
+                <>
+                  <Flame className="h-3.5 w-3.5" />
+                  {t(
+                    "Ordered again and again",
+                    "Commandé encore et encore",
+                    "Favoritos de nuestros clientes",
+                  )}
+                </>
+              }
+              title={t("Most ordered", "Les plus commandés", "Lo más pedido")}
+              count={productCount(popular.length)}
+            >
+              {popular.map((item, i) => (
+                <ProductCard
+                  key={item.id}
+                  item={item}
+                  index={i}
+                  onOpen={setActive}
+                  badge={t("Popular", "Populaire", "Popular")}
+                />
+              ))}
+            </MenuRail>
+          )}
 
           {categories.map((c) => {
             const items = menuRepository.getItemsInCategory(c.id, locationId);
@@ -204,7 +249,7 @@ function MenuPage() {
                     {localizedName(c, lang)}
                   </h2>
                   <span className="hidden text-[0.6rem] font-bold uppercase tracking-[0.25em] text-muted-foreground sm:inline">
-                    {t(`${items.length} products`, `${items.length} produits`)}
+                    {productCount(items.length)}
                   </span>
                 </div>
                 <ul className="mx-auto mt-2 grid max-w-[110rem] grid-cols-2 gap-2 px-3 pb-2 pt-1 sm:grid-cols-3 sm:px-6 lg:grid-cols-4 xl:grid-cols-5">

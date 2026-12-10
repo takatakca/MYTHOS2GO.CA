@@ -70,7 +70,7 @@ function pppHomeHead() {
       {
         name: "description",
         content:
-          "Order pickup or delivery from Mythos & Go in Notre-Dame-de-Grâce, 6280 Av. Somerled. Gyros, souvlaki, pitas, plates, poutine and Greek salad.",
+          "Explore the Mythos & Go menu in Montréal. Gyros, souvlaki, pitas, plates, poutine and Greek salad. Find our NDG and Saint-Léonard kitchens.",
       },
       { property: "og:title", content: "Mythos & Go NDG | Gyros et souvlaki" },
       {

@@ -21,11 +21,13 @@ export function OrderSummary({
   totals,
   delivery,
   hasUnpriced,
+  subtotalOnly = false,
   children,
 }: {
   lines: SummaryLine[];
   totals: CheckoutTotals;
   delivery: boolean;
+  subtotalOnly?: boolean;
   /** Some lines have no published price: the total is a minimum. */
   hasUnpriced: boolean;
   /** The "Place order" button and messages. */
@@ -82,26 +84,30 @@ export function OrderSummary({
 
       <dl className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
         <Row label={t("Subtotal", "Sous-total", "Subtotal")} value={money(totals.subtotal)} />
-        {delivery && (
-          <Row
-            label={t("Delivery fee", "Frais de livraison", "Envío")}
-            value={money(totals.deliveryFee)}
-          />
+        {!subtotalOnly && (
+          <>
+            {delivery && (
+              <Row
+                label={t("Delivery fee", "Frais de livraison", "Envío")}
+                value={money(totals.deliveryFee)}
+              />
+            )}
+            <Row
+              label={t("Taxes (TPS + TVQ)", "Taxes (TPS + TVQ)", "Impuestos (TPS + TVQ)")}
+              value={money(totals.taxes)}
+            />
+            <Row label={t("Tip", "Pourboire", "Propina")} value={money(totals.tip)} />
+            <div className="flex items-baseline justify-between border-t border-border pt-3">
+              <dt className="font-display text-xl uppercase leading-none">
+                {t("Total", "Total", "Total")}
+              </dt>
+              <dd className="font-display text-3xl leading-none">
+                {money(totals.total)}
+                {hasUnpriced ? "+" : ""}
+              </dd>
+            </div>
+          </>
         )}
-        <Row
-          label={t("Taxes (TPS + TVQ)", "Taxes (TPS + TVQ)", "Impuestos (TPS + TVQ)")}
-          value={money(totals.taxes)}
-        />
-        <Row label={t("Tip", "Pourboire", "Propina")} value={money(totals.tip)} />
-        <div className="flex items-baseline justify-between border-t border-border pt-3">
-          <dt className="font-display text-xl uppercase leading-none">
-            {t("Total", "Total", "Total")}
-          </dt>
-          <dd className="font-display text-3xl leading-none">
-            {money(totals.total)}
-            {hasUnpriced ? "+" : ""}
-          </dd>
-        </div>
       </dl>
 
       <div className="mt-5">{children}</div>

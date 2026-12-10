@@ -1,4 +1,4 @@
-import type { MenuItem, OrderMode } from "@/data/menu";
+import type { Lang, MenuItem, OrderMode } from "@/data/menu";
 import {
   checkSelections,
   keepKnownSelections,
@@ -147,7 +147,11 @@ export function newLine(
 }
 
 /** Human-readable summary of a line's chosen options, in the active language. */
-export function selectionLabels(item: MenuItem | null, selections: LineSelections, fr: boolean) {
+export function selectionLabels(
+  item: MenuItem | null,
+  selections: LineSelections,
+  fr: Lang | boolean,
+) {
   if (!item?.modifierGroups) return [];
   return selectionSummary(item.modifierGroups, selections, fr);
 }

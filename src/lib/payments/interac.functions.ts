@@ -7,13 +7,22 @@ import type { InteracBoardRow, InteracResult } from "./interac.server";
 
 export type { InteracBoardRow } from "./interac.server";
 
-/** Offered at checkout only when switched on (INTERAC_REQUESTS_ENABLED). */
-export const getInteracOption = createServerFn({ method: "GET" }).handler(
-  async (): Promise<{ available: boolean }> => {
-    const { interacRequestsEnabled } = await import("./interac-config.server");
-    return { available: interacRequestsEnabled() };
-  },
-);
+/** Only readiness flags cross the wire. Keep the same gates as the mobile API. */
+export const getCheckoutOptions = createServerFn({ method: "GET" }).handler(async () => {
+  const [
+    { interacRequestsEnabled },
+    { cloverCheckoutConfigured },
+    { orderAccessConfigured },
+    { NDG_LOCATION_ID },
+  ] = await Promise.all([
+    import("./interac-config.server"),
+    import("@/lib/integration/providers/clover/config.server"),
+    import("@/lib/security/order-access.server"),
+    import("@/config/locations"),
+  ]);
+  const online = orderAccessConfigured() && cloverCheckoutConfigured(NDG_LOCATION_ID);
+  return { online, interac: online && interacRequestsEnabled() };
+});
 
 const ORDER_ID = /^ord_[A-Za-z0-9_-]{5,80}$/;
 type Action = "requested" | "paid" | "retry" | "cancel" | "bmo";

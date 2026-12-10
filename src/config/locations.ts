@@ -182,9 +182,9 @@ export const restaurantLocations: RestaurantLocation[] = [
       titleEn: "Mythos & Go NDG — 6280 Av. Somerled, Montréal",
       titleFr: "Mythos & Go NDG — 6280 av. Somerled, Montréal",
       descriptionEn:
-        "Order Greek street food — gyros, souvlaki, skewers and Greek salad — for pickup or delivery from Mythos & Go in Notre-Dame-de-Grâce.",
+        "Order Greek street food — gyros, souvlaki, skewers and Greek salad — for pickup from Mythos & Go in Notre-Dame-de-Grâce.",
       descriptionFr:
-        "Commandez de la cuisine de rue grecque — gyros, souvlaki, brochettes et salade grecque — pour emporter ou en livraison chez Mythos & Go à Notre-Dame-de-Grâce.",
+        "Commandez de la cuisine de rue grecque — gyros, souvlaki, brochettes et salade grecque — pour emporter chez Mythos & Go à Notre-Dame-de-Grâce.",
     },
     storyEn: null,
     storyFr: null,
@@ -262,7 +262,13 @@ export function locationById(id: string) {
 
 /** Only OPEN stores with Mythos & Go Direct enabled can start an in-app order. */
 export function canOrder(loc: RestaurantLocation) {
-  return loc.lifecycleStatus === "open" && loc.ordering.direct;
+  return loc.lifecycleStatus === "open" && loc.ordering.direct && loc.menuScope === "verified";
+}
+
+/** A browse-only kitchen must never inherit the previously selected kitchen's cart target. */
+export function orderLocationId(selectedId: string | null | undefined): string | null {
+  const store = selectedId ? locationById(selectedId) : undefined;
+  return store && canOrder(store) ? store.id : null;
 }
 
 export function locationSocial(loc: RestaurantLocation) {
