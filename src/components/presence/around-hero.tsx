@@ -13,10 +13,10 @@ export function AroundHero() {
   const { containerRef, layer } = usePointerDepth(8);
 
   const stats = [
-    { value: counts.total, label: t("Live profiles", "Profils actifs", "Perfiles activos") },
+    { value: counts.total, label: t("Listings", "Fiches", "Fichas") },
     {
       value: counts.ordering,
-      label: t("Ordering channels", "Canaux de commande", "Canales de pedidos"),
+      label: t("Storefronts", "Boutiques", "Tiendas"),
     },
     { value: counts.social, label: t("Social channels", "Réseaux sociaux", "Redes sociales") },
     { value: counts.reviews, label: t("Reviews & listings", "Avis et fiches", "Reseñas y fichas") },
@@ -48,17 +48,19 @@ export function AroundHero() {
         </p>
 
         <dl className="mt-6 grid grid-cols-2 gap-y-4 border-t border-border pt-5 sm:grid-cols-4">
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              className="border-l border-border pl-3 first:border-l-0 first:pl-0 sm:pl-4"
-            >
-              <dt className="mt-1 text-[0.55rem] font-bold uppercase tracking-[0.25em] text-muted-foreground">
-                {s.label}
-              </dt>
-              <dd className="font-display text-4xl leading-none">{s.value}</dd>
-            </div>
-          ))}
+          {stats
+            .filter((stat) => stat.value > 0)
+            .map((s) => (
+              <div
+                key={s.label}
+                className="border-l border-border pl-3 first:border-l-0 first:pl-0 sm:pl-4"
+              >
+                <dt className="mt-1 text-[0.55rem] font-bold uppercase tracking-[0.25em] text-muted-foreground">
+                  {s.label}
+                </dt>
+                <dd className="font-display text-4xl leading-none">{s.value}</dd>
+              </div>
+            ))}
         </dl>
       </div>
 

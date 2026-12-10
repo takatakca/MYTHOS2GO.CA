@@ -41,7 +41,49 @@ for (const record of [...catalog.items, ...catalog.categories]) {
     assert.ok(record.name[lang]?.trim() && record.description[lang]?.trim(), record.id);
   }
 }
-assert.equal(catalog.items.find((item) => item.id === "salade-grecque")?.price, 12.49);
+// Public prices are checked independently of the build's generated inventory.
+const expectedPrices = {
+  "assiette-gyros": 15.99,
+  "assiette-souvlaki-porc": 16.99,
+  "assiette-souvlaki-poulet": 16.99,
+  "pita-wrap-gyros": 8.49,
+  "pita-wrap-souvlaki-porc": 8.99,
+  "pita-wrap-souvlaki-poulet": 8.99,
+  "trio-12-2-assiettes-deux-brochettes-poulet-ou-porc-2": 39.99,
+  "salade-grecque": 12.49,
+  "poutine-gyros": 9,
+  "pizza-gyros": 11.99,
+  "sous-marin-gyros": 9.35,
+  "2-fromage-feta": 2.79,
+};
+assert.deepEqual(
+  Object.fromEntries(catalog.items.map((item) => [item.id, item.price])),
+  expectedPrices,
+  "NDG price or item mismatch",
+);
+assert.deepEqual(
+  catalog.locations.map((l) => l.kitchen),
+  ["ndg"],
+  "Only NDG has a direct menu",
+);
+assert.match(catalog.locations[0].address, /6280.*Somerled/);
+assert.equal(catalog.locations[0].delivery, false);
+const images = new Set(catalog.items.map((item) => item.image));
+assert.equal(images.size, 12);
+for (const image of images) {
+  const url = new URL(image, site);
+  assert.equal(url.origin, site.origin, "Unexpected image host");
+  assert.ok(!url.username && !url.password && !url.search && !url.hash);
+  assert.match(url.pathname, /^\/[^?#]+\.(?:webp|png|jpe?g)$/i);
+  const asset = await fetch(url, {
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(12000),
+  });
+  assert.equal(asset.status, 200, url.pathname);
+  assert.match(asset.headers.get("content-type") ?? "", /^image\//i, url.pathname);
+  assert.ok((await asset.arrayBuffer()).byteLength > 0, url.pathname);
+}
 assert.equal(catalog.checkout.deliveryFeeCents, null);
 assert.deepEqual(catalog.checkout.deliveryLocationSlugs, []);
 assert.deepEqual(catalog.checkout.deliveryAreas, []);
@@ -55,10 +97,36 @@ const routes = [
   "/support",
   "/faq",
   "/track",
+  "/locations",
+  "/phone-order",
+  "/contact",
+  "/help",
+  "/support/order",
+  "/account",
+  "/account/sign-in",
+  "/account/sign-up",
+  "/account/forgot-password",
+  "/around-the-web",
+  "/about",
+  "/offers",
+  "/rewards",
+  "/gift-cards",
+  "/franchise",
+  "/careers",
 ];
 for (const path of routes) {
   const markup = await read(path, "text/html");
-  assert.match(markup, /<h1[ >]/i, path);
+  const body = markup.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  assert.match(body, /<h1[ >]/i, path);
+  assert.doesNotMatch(body, /<footer\b[^>]*>(?:(?!<\/footer>)[\s\S])*?<form\b/i, path);
+  assert.doesNotMatch(body, />\s*uber_eats\s*</i, path);
+  if (path.startsWith("/account")) {
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    assert.doesNotMatch(body, /Accounts open soon|all work right now as a guest/i, path);
+  }
+  if (path === "/locations/saint-leonard" || path === "/around-the-web") {
+    assert.match(body, /href="https:\/\/www\.ubereats\.com\/[^"]*IDyClIHmT96tBOcVimb0tA/, path);
+  }
   assert.match(markup, /Mythos &amp; Go/i, path);
   assert.doesNotMatch(
     markup,
@@ -72,6 +140,7 @@ console.log(
     commit: expected,
     renderedPages: routes.length,
     items: catalog.items.length,
+    photos: images.size,
     onlineOrderingConfigured: catalog.checkout.onlineOrdering,
     transactionalProof: false,
   }),

@@ -22,7 +22,7 @@ Une fois l’origine HTTPS confirmée, exécuter dans une copie placée sur la r
 node scripts/verify-mythos.mjs "$PUBLIC_SITE_URL" "$(git rev-parse HEAD)"
 ```
 
-Ce contrôle lit uniquement la santé, le catalogue et neuf pages publiques. Une redirection, un mauvais service, une version différente ou un contrat de menu incohérent font échouer le contrôle. Le résultat ne prouve ni le paiement, ni le fonctionnement du transporteur, ni la remise de courriels. Revoir les critères du script si les tarifs, le catalogue ou la couverture de livraison approuvés changent.
+Ce contrôle lit uniquement la santé, le catalogue, les 12 photos et 25 pages publiques. Il compare les 12 prix de base, le rattachement du menu à NDG, les liens Uber Eats de Saint-Léonard et l’absence de formulaire inactif en pied de page. Voir le [rapprochement Clover](RAPPROCHEMENT-MYTHOS-2026-12-10.md) pour les différences à confirmer avant ouverture. Une redirection, un mauvais service, une version différente ou un contrat de menu incohérent font échouer le contrôle. Le résultat ne prouve ni le paiement, ni le fonctionnement du transporteur, ni la remise de courriels. Revoir les critères du script si les tarifs, le catalogue ou la couverture de livraison approuvés changent.
 
 ## Contrôle manuel sans envoi
 

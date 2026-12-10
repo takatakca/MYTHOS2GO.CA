@@ -41,9 +41,11 @@ export interface PresenceRecord {
   status: PresenceStatus;
   blurbEn: string;
   blurbFr: string;
+  blurbEs?: string;
   iconKey: PresenceIconKey;
 }
 
+const saintLeonard = restaurantLocations.find((l) => l.kitchen === "st-leonard");
 const ndg = restaurantLocations.find((l) => l.id === NDG_LOCATION_ID)!;
 
 export const presenceDirectory: PresenceRecord[] = [
@@ -142,7 +144,24 @@ export const presenceDirectory: PresenceRecord[] = [
     blurbFr: "La fiche de Mythos & Go sur RestoEnLigne pour l'emplacement NDG.",
     iconKey: "resto-en-ligne",
   },
-  // ------------------------------------------------------------- ordering
+  // Storefronts are specific to a kitchen, never a group-wide ordering link.
+  ...(saintLeonard?.ordering.uberEats
+    ? [
+        {
+          id: "ordering-uber-eats-saint-leonard",
+          name: "Uber Eats",
+          category: "ordering",
+          url: saintLeonard.ordering.uberEats,
+          locationScope: saintLeonard.id,
+          status: "active",
+          blurbEn: "Check the menu and availability at 5839 Rue Jean-Talon E in Saint-Léonard.",
+          blurbFr:
+            "Vérifiez le menu et la disponibilité au 5839, rue Jean-Talon Est à Saint-Léonard.",
+          blurbEs: "Consulta el menú y la disponibilidad en 5839 Rue Jean-Talon E, Saint-Léonard.",
+          iconKey: "uber-eats",
+        } satisfies PresenceRecord,
+      ]
+    : []),
   {
     id: "ordering-uber-eats",
     name: "Uber Eats",

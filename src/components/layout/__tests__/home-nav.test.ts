@@ -29,3 +29,19 @@ describe("PPP Deals and Rewards public navigation", () => {
     expect(promoTicker).not.toContain("Points on every direct order");
   });
 });
+
+it("keeps the inactive subscription form out of the public footer", () => {
+  expect(footer).not.toMatch(/<form\b|type="email"|S'abonner|Subscribe/);
+  expect(footer).toContain('to="/phone-order"');
+  expect(footer).toContain('to: "/offers"');
+});
+
+it("only sends customers to a published marketplace for the correct kitchen", async () => {
+  const { livePresence } = await import("@/config/presence-directory");
+  const { restaurantLocations } = await import("@/config/locations");
+  const local = restaurantLocations.find((loc) => loc.kitchen === "st-leonard")!;
+  expect(local.ordering.uberEats).toMatch(/^https:\/\/www\.ubereats\.com\//);
+  expect(livePresence("ordering")).toMatchObject([
+    { name: "Uber Eats", locationScope: local.id, url: local.ordering.uberEats },
+  ]);
+});

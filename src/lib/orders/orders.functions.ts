@@ -10,6 +10,7 @@ import { createServerFn } from "@tanstack/react-start";
 import {
   isGuestOrderCancelInput,
   isGuestOrderListInput,
+  receiptPhone,
   isGuestOrderReadInput,
 } from "./guest-request-input";
 import { safeCloverCheckoutUrl } from "./payment-links";
@@ -211,7 +212,7 @@ export const listMyOrders = createServerFn({ method: "POST" })
     const { getOrderById: findOrder, listOrdersOfTakatakCustomer } =
       await import("./order-service");
     const { currentTakatakCustomer } = await import("@/lib/security/takatak-auth.server");
-    const phone = data.phone?.replace(/\D/g, "") ?? "";
+    const phone = receiptPhone(data.phone);
     // This browser's receipts, plus every order of the signed-in TAKATAK customer (any device).
     const signedIn = currentTakatakCustomer();
     const byId = new Map<string, InternalOrder>();
@@ -219,7 +220,7 @@ export const listMyOrders = createServerFn({ method: "POST" })
     if (signedIn)
       for (const o of await listOrdersOfTakatakCustomer(signedIn.sub)) byId.set(o.id, o);
     const orders = [...byId.values()].filter(
-      (o) => !phone || (o.customer.phone ?? "").replace(/\D/g, "") === phone,
+      (o) => !phone || receiptPhone(o.customer.phone) === phone,
     );
     return { orders: orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(toView) };
   });

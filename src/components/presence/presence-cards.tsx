@@ -6,9 +6,9 @@ import { usePPP } from "@/context/ppp-store";
 import { trackExternalPresenceClick } from "@/lib/analytics";
 
 function useRecordCopy(record: PresenceRecord) {
-  const { lang } = usePPP();
+  const { t } = usePPP();
   return {
-    blurb: lang === "fr" ? record.blurbFr : record.blurbEn,
+    blurb: t(record.blurbEn, record.blurbFr, record.blurbEs),
     place: presenceLocationLabel(record),
     name: platformMeta(record.iconKey)?.name ?? record.name,
   };

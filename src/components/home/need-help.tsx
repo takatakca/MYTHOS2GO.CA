@@ -18,7 +18,11 @@ export function NeedHelp() {
             {t("Need help?", "Besoin d'aide?", "¿Necesitas ayuda?")}
           </p>
           <p className="mt-1 font-display text-lg uppercase leading-tight">
-            {t("We'll route you to the right place", "Nous vous dirigerons au bon endroit", "Te ayudamos a encontrar a quién contactar")}
+            {t(
+              "We'll route you to the right place",
+              "Nous vous dirigerons au bon endroit",
+              "Te ayudamos a encontrar a quién contactar",
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

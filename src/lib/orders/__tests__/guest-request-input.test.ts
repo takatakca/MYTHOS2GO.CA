@@ -3,6 +3,7 @@ import {
   isGuestOrderCancelInput,
   isGuestOrderId,
   isGuestOrderListInput,
+  receiptPhone,
   isGuestOrderReadInput,
 } from "../guest-request-input";
 
@@ -64,4 +65,11 @@ describe("public guest order JSON boundary", () => {
       expect(isGuestOrderListInput(input)).toBe(false);
     }
   });
+});
+
+it("compares local and +1 receipt numbers without accepting a suffix match", () => {
+  expect(receiptPhone("+1 (514) 555-0102")).toBe(receiptPhone("514-555-0102"));
+  expect(receiptPhone("5145550102")).not.toBe(receiptPhone("5550102"));
+  expect(receiptPhone("+44 20 1234 5678")).toBe("442012345678");
+  expect(receiptPhone(null)).toBe("");
 });

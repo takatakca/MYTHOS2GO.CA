@@ -49,3 +49,8 @@ export function isGuestOrderListInput(input: unknown): input is GuestOrderListIn
     (input["phone"] === null || (typeof input["phone"] === "string" && input["phone"].length <= 40))
   );
 }
+
+// Canadian phone numbers may include the country code on the original receipt.
+export function receiptPhone(phone: string | null | undefined) {
+  return (phone ?? "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+}

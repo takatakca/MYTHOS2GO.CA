@@ -7,14 +7,10 @@ import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { usePPP } from "@/context/ppp-store";
 import { Reveal } from "@/components/motion/reveal";
-import { legacyPresence, livePresence, type PresenceRecord } from "@/config/presence-directory";
+import { livePresence, type PresenceRecord } from "@/config/presence-directory";
 import { AroundHero } from "@/components/presence/around-hero";
 import { GoogleTrustCard } from "@/components/presence/google-trust-card";
-import {
-  HistoricalPlatformCard,
-  PresenceIndexLink,
-  StandardPlatformCard,
-} from "@/components/presence/presence-cards";
+import { PresenceIndexLink, StandardPlatformCard } from "@/components/presence/presence-cards";
 import { getSummariesSync } from "@/lib/reputation/repositories";
 import { NDG_LOCATION_ID, restaurantLocations } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
@@ -28,12 +24,12 @@ export const Route = createFileRoute("/around-the-web")({
       {
         name: "description",
         content:
-          "Every place Mythos & Go shows up online: Google, review platforms, directories, social accounts, delivery marketplaces.",
+          "See the Saint-Léonard Uber Eats listing and find addresses and directions for both Mythos & Go kitchens in Montréal.",
       },
       { property: "og:title", content: "Talking About Mythos & Go — Around the Web" },
       {
         property: "og:description",
-        content: "A single directory of Mythos & Go's real online presence, current and historic.",
+        content: "Kitchen addresses and links for Mythos & Go in Montréal.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: CANONICAL },
@@ -105,7 +101,7 @@ function AroundTheWebPage() {
   const reviews = livePresence("review").filter((r) => r.iconKey !== "google");
   const directories = livePresence("directory");
   const ordering = livePresence("ordering");
-  const legacy = legacyPresence().filter((r) => r.url);
+
   const everything = livePresence();
 
   // Google is featured on its own rather than sitting in a grid of links.
@@ -160,55 +156,64 @@ function AroundTheWebPage() {
         />
 
         <PresenceBand
-          eyebrow={t("Order your way", "Commandez à votre façon")}
-          title={t("Where you can order Mythos & Go", "Où commander Mythos & Go")}
+          eyebrow={t("Kitchen listings", "Fiches des cuisines", "Fichas de los locales")}
+          title={t(
+            "Mythos & Go on delivery apps",
+            "Mythos & Go sur les applis de livraison",
+            "Mythos & Go en aplicaciones de entrega",
+          )}
           intro={t(
-            "Delivery marketplaces carry the Mythos & Go menu too. Prices and fees are set by each platform.",
-            "Les plateformes de livraison proposent aussi le menu Mythos & Go. Les prix et frais sont fixés par chaque plateforme.",
+            "Check the kitchen address, menu, prices and delivery fees in the app.",
+            "Vérifiez l’adresse de la cuisine, le menu, les prix et les frais de livraison dans l’application.",
+            "Consulta la dirección del local, el menú, los precios y los gastos de entrega en la aplicación.",
           )}
           records={ordering}
-          actionLabel={t("Order here", "Commander ici")}
+          actionLabel={t("View listing", "Voir la fiche", "Ver ficha")}
         />
 
-        <Reveal as="section" className="mt-16">
-          <h2 className="font-display text-2xl uppercase leading-none">
-            {t(
-              "Every Mythos & Go link, in one place",
-              "Tous les liens Mythos & Go, au même endroit",
-            )}
-          </h2>
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {everything.map((r) => (
-              <PresenceIndexLink key={r.id} record={r} />
-            ))}
-          </ul>
-        </Reveal>
+        {everything.length > 1 && (
+          <Reveal as="section" className="mt-16">
+            <h2 className="font-display text-2xl uppercase leading-none">
+              {t(
+                "Every Mythos & Go link, in one place",
+                "Tous les liens Mythos & Go, au même endroit",
+                "Todos los enlaces de Mythos & Go",
+              )}
+            </h2>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {everything.map((r) => (
+                <PresenceIndexLink key={r.id} record={r} />
+              ))}
+            </ul>
+          </Reveal>
+        )}
 
         <Reveal as="section" className="mt-16 border border-border bg-card p-6 sm:p-10">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div className="min-w-0">
               <h2 className="font-display text-3xl uppercase leading-none sm:text-4xl">
-                {t("Skip the middle step", "Sautez l'intermédiaire")}
+                {t("Contact the kitchen", "Joindre la cuisine", "Contactar con el restaurante")}
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
-                  "Ordering straight from Mythos & Go keeps the menu, the prices and the crew all in one place.",
-                  "Commander directement chez Mythos & Go garde le menu, les prix et l'équipe au même endroit.",
+                  "Find the phone number, hours and directions for NDG or Saint-Léonard.",
+                  "Consultez le numéro de téléphone, les horaires et l’itinéraire de NDG ou de Saint-Léonard.",
+                  "Consulta el teléfono, el horario y cómo llegar a NDG o Saint-Léonard.",
                 )}
               </p>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:w-[26rem]">
               <Link
-                to="/order"
+                to="/phone-order"
                 className="press-tap inline-flex items-center justify-center bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
               >
-                {t("Start an order", "Commander")}
+                {t("Order by phone", "Commander par téléphone", "Pedir por teléfono")}
               </Link>
               <Link
                 to="/locations"
                 className="press-tap inline-flex items-center justify-center border border-border px-5 py-3.5 font-display text-lg uppercase leading-none focus-ppp"
               >
-                {t("Find a Mythos & Go", "Trouver un Mythos & Go")}
+                {t("Find a kitchen", "Trouver une cuisine", "Buscar un local")}
               </Link>
             </div>
           </div>

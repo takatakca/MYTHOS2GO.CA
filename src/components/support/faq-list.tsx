@@ -27,36 +27,38 @@ export function FaqList() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("Search the FAQ","Recherchez dans la FAQ","Buscar preguntas frecuentes")}
+          placeholder={t("Search the FAQ", "Recherchez dans la FAQ", "Buscar preguntas frecuentes")}
           className="w-full bg-transparent text-sm outline-none"
-          aria-label={t("Search FAQ","Rechercher dans la FAQ","Buscar en preguntas frecuentes")}
+          aria-label={t("Search FAQ", "Rechercher dans la FAQ", "Buscar en preguntas frecuentes")}
         />
       </label>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
         <button
           type="button"
-          aria-pressed={category==="all"} onClick={() => setCategory("all")}
+          aria-pressed={category === "all"}
+          onClick={() => setCategory("all")}
           className={`press-tap border px-3 py-1.5 font-display text-xs uppercase leading-none focus-ppp ${
             category === "all"
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border text-muted-foreground hover:text-foreground"
           }`}
         >
-          {t("All","Tout","Todas")}
+          {t("All", "Tout", "Todas")}
         </button>
         {faqCategories.map((c) => (
           <button
             key={c.id}
             type="button"
-            aria-pressed={category===c.id} onClick={() => setCategory(c.id)}
+            aria-pressed={category === c.id}
+            onClick={() => setCategory(c.id)}
             className={`press-tap border px-3 py-1.5 font-display text-xs uppercase leading-none focus-ppp ${
               category === c.id
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:text-foreground"
             }`}
           >
-            {t(c.labelEn,c.labelFr,c.labelEs)}
+            {t(c.labelEn, c.labelFr, c.labelEs)}
           </button>
         ))}
       </div>
@@ -64,7 +66,11 @@ export function FaqList() {
       <div className="mt-4 divide-y divide-border border border-border bg-card">
         {filtered.length === 0 && (
           <p className="p-4 text-sm text-muted-foreground">
-            {t("No FAQ matches that search.","Aucune question ne correspond à cette recherche.","Ninguna pregunta coincide con la búsqueda.")}
+            {t(
+              "No FAQ matches that search.",
+              "Aucune question ne correspond à cette recherche.",
+              "Ninguna pregunta coincide con la búsqueda.",
+            )}
           </p>
         )}
         {filtered.map((f) => {
@@ -78,7 +84,7 @@ export function FaqList() {
                 className="press-tap flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left focus-ppp"
               >
                 <span className="font-display text-sm uppercase leading-tight sm:text-base">
-                  {t(f.questionEn,f.questionFr,f.questionEs)}
+                  {t(f.questionEn, f.questionFr, f.questionEs)}
                 </span>
                 <ChevronDown
                   className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
@@ -86,7 +92,7 @@ export function FaqList() {
               </button>
               {open && (
                 <p className="px-4 pb-4 text-sm text-muted-foreground">
-                  {t(f.answerEn,f.answerFr,f.answerEs)}
+                  {t(f.answerEn, f.answerFr, f.answerEs)}
                 </p>
               )}
             </div>
