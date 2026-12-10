@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { usePPP, type SupportOrderChannel } from "@/context/ppp-store";
 import { NDG_LOCATION_ID, locationById, restaurantLocations } from "@/config/locations";
-import { orderingChannels } from "@/config/external-presence";
+import { marketplaceSupport } from "@/config/external-presence";
 import { trackSupportRouted } from "@/lib/analytics";
 
 type Channel = SupportOrderChannel;
@@ -42,12 +42,6 @@ const CHANNELS: { id: Channel; labelEn: string; labelFr: string; icon: typeof St
     icon: HelpCircle,
   },
 ];
-
-const marketplaceById: Record<string, (typeof orderingChannels)[number] | undefined> = {
-  uber_eats: orderingChannels.find((c) => c.id === "uber_eats"),
-  doordash: orderingChannels.find((c) => c.id === "doordash"),
-  skip: orderingChannels.find((c) => c.id === "skip"),
-};
 
 type Issue =
   | "missing_item"
@@ -138,7 +132,7 @@ export function SupportRouter() {
   const isThirdParty = channel === "uber_eats" || channel === "doordash" || channel === "skip";
   const isFirstParty = channel === "direct" || channel === "phone";
 
-  const marketplace = channel ? marketplaceById[channel] : undefined;
+  const marketplace = isThirdParty ? marketplaceSupport[channel] : undefined;
 
   const issueOptions = useMemo(
     () => (isThirdParty ? THIRD_PARTY_ISSUES : FIRST_PARTY_ISSUES),

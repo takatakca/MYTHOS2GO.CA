@@ -13,7 +13,7 @@ import { photo_storefront as storefront } from "@/config/brand-photos";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { pppBusiness } from "@/config/business";
 import { externalPresence } from "@/config/external-presence";
-import { canOrder } from "@/config/locations";
+import { canOrder, locationHours } from "@/config/locations";
 import { Reveal } from "@/components/motion/reveal";
 
 const serviceIcons: Record<string, typeof Wifi> = {
@@ -49,10 +49,7 @@ export function LocationsSection() {
           <div className="relative h-56 overflow-hidden lg:h-[22rem]">
             <img
               src={storefront}
-              alt={t(
-                "Mythos & Go on Avenue Somerled in Notre-Dame-de-Grâce at night",
-                "Mythos & Go sur l'avenue Somerled à Notre-Dame-de-Grâce, le soir",
-              )}
+              alt={t("Gyros plate at Mythos & Go", "Assiette gyros de Mythos & Go")}
               loading="lazy"
               className="ken-burns h-full w-full object-cover"
             />
@@ -65,7 +62,11 @@ export function LocationsSection() {
           {google.embedUrl && (
             <div className="relative hidden border-t border-border lg:block">
               <iframe
-                title={t("Map to Mythos & Go NDG", "Carte vers Mythos & Go NDG")}
+                title={t(
+                  `Map to ${store.displayName}`,
+                  `Carte vers ${store.displayName}`,
+                  `Mapa de ${store.displayName}`,
+                )}
                 src={google.embedUrl!}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -145,9 +146,7 @@ export function LocationsSection() {
 
           <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="h-4 w-4 shrink-0 text-primary" />
-            {store.statusNote
-              ? t(`Google listing: ${store.statusNote}`, "Fiche Google : fermé · ouvre à 16 h")
-              : t("Hours available in the ordering experience", "Heures affichées à la commande")}
+            {locationHours(store, lang)}
           </p>
           {googleProfile.priceRange && (
             <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
@@ -214,7 +213,11 @@ export function LocationsSection() {
                 {t("Show map", "Voir la carte")}
               </summary>
               <iframe
-                title={t("Map to Mythos & Go NDG", "Carte vers Mythos & Go NDG")}
+                title={t(
+                  `Map to ${store.displayName}`,
+                  `Carte vers ${store.displayName}`,
+                  `Mapa de ${store.displayName}`,
+                )}
                 src={google.embedUrl!}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

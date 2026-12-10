@@ -34,9 +34,11 @@ export function LocationStrip() {
           </p>
           <h2 className="mt-1 font-display text-4xl uppercase leading-[0.85] sm:text-6xl">
             {openLocations.length} {t("locations open", "emplacements ouverts")}
-            <span className="block text-flame">
-              {comingSoonLocations.length} {t("more on the way", "de plus en préparation")}
-            </span>
+            {comingSoonLocations.length > 0 && (
+              <span className="block text-flame">
+                {comingSoonLocations.length} {t("more on the way", "de plus en préparation")}
+              </span>
+            )}
           </h2>
         </Reveal>
 
@@ -90,7 +92,7 @@ function LocationCard({ loc }: { loc: RestaurantLocation }) {
         <span
           className={`shrink-0 border px-2 py-1 text-[0.55rem] font-bold uppercase tracking-widest ${
             isOpen
-              ? "border-primary text-primary"
+              ? "border-primary text-accent"
               : isComingSoon
                 ? "border-accent text-accent"
                 : "border-border text-muted-foreground"

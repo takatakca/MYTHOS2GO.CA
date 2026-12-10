@@ -44,24 +44,28 @@ function OffersPage() {
       <PPPHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <h1 className="font-display text-5xl uppercase leading-[0.85] sm:text-7xl">
-          {t("Deals on now", "Rabais en cours")}
-          <span className="block text-flame">
-            {deals.length} {t("items", "articles")}
-          </span>
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          {t(
-            "Every price below is a real reduction published on our Notre-Dame-de-Grâce menu.",
-            "Chaque prix ci-dessous est une réduction réelle publiée sur notre menu de Notre-Dame-de-Grâce.",
+          {t("Offers", "Offres", "Ofertas")}
+          {deals.length > 0 && (
+            <span className="block text-flame">
+              {deals.length} {t("items", "articles")}
+            </span>
           )}
-        </p>
+        </h1>
+        {deals.length > 0 && (
+          <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+            {t(
+              "Every price below is a real reduction published on our Notre-Dame-de-Grâce menu.",
+              "Chaque prix ci-dessous est une réduction réelle publiée sur notre menu de Notre-Dame-de-Grâce.",
+            )}
+          </p>
+        )}
 
         {deals.length === 0 ? (
           <p className="mt-8 border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-            {t(
-              "No discounts are running right now — browse the full menu instead.",
-              "Aucun rabais en cours — parcourez le menu complet.",
-            )}
+            {t("There are no offers today.", "Aucune offre aujourd’hui.", "Hoy no hay ofertas.")}{" "}
+            <Link to="/menu" className="text-accent underline focus-ppp">
+              {t("View the menu", "Voir le menu", "Ver el menú")}
+            </Link>
           </p>
         ) : (
           <ul className="mt-6 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">

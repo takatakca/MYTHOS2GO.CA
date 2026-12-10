@@ -9,7 +9,6 @@ import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePPP } from "@/context/ppp-store";
 import { locationSocial, restaurantLocations } from "@/config/locations";
-import { CallbackSheet } from "@/components/support/callback-sheet";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/contact")({
@@ -74,9 +73,6 @@ function ContactPage() {
                 "Choisissez un emplacement pour le téléphone, l'itinéraire et les réseaux sociaux — ou joignez directement l'équipe Mythos & Go pour la franchise, les carrières ou une question générale.",
               )}
             </p>
-            <div className="mt-4">
-              <CallbackSheet />
-            </div>
           </div>
         </section>
 

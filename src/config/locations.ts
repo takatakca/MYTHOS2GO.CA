@@ -12,7 +12,14 @@
 
 import { pppBusiness } from "@/config/business";
 import { externalPresence } from "@/config/external-presence";
-import { getBrand, liveLinks, orderLinkUrl } from "@/config/brands";
+import {
+  getBrand,
+  hoursText,
+  kitchenForBrand,
+  liveLinks,
+  orderLinkUrl,
+  type KitchenId,
+} from "@/config/brands";
 
 export type LocationLifecycle = "open" | "coming_soon" | "closed" | "temporarily_closed";
 
@@ -52,6 +59,7 @@ export interface LocationSupport {
 }
 
 export interface RestaurantLocation {
+  kitchen: KitchenId;
   id: string;
   slug: string;
   displayName: string;
@@ -130,6 +138,7 @@ const DAILY_11_23 = {
 export const restaurantLocations: RestaurantLocation[] = [
   {
     id: NDG_LOCATION_ID,
+    kitchen: "ndg",
     slug: "ndg",
     displayName: "Mythos & Go — Notre-Dame-de-Grâce",
     neighborhood: "Notre-Dame-de-Grâce",
@@ -182,6 +191,7 @@ export const restaurantLocations: RestaurantLocation[] = [
   },
   {
     id: "loc-saint-leonard",
+    kitchen: "st-leonard",
     slug: "saint-leonard",
     displayName: "Mythos & Go — Saint-Léonard",
     neighborhood: "Saint-Léonard",
@@ -221,14 +231,18 @@ export const restaurantLocations: RestaurantLocation[] = [
       titleEn: "Mythos & Go Saint-Léonard — 5839 Rue Jean-Talon E, Montréal",
       titleFr: "Mythos & Go Saint-Léonard — 5839 rue Jean-Talon E, Montréal",
       descriptionEn:
-        "Order Greek street food — gyros, souvlaki, skewers and Greek salad — for pickup or delivery from Mythos & Go in Saint-Léonard.",
+        "Find Mythos & Go at 5839 Rue Jean-Talon E in Saint-Léonard. See opening hours, directions, and the local Uber Eats listing.",
       descriptionFr:
-        "Commandez de la cuisine de rue grecque — gyros, souvlaki, brochettes et salade grecque — pour emporter ou en livraison chez Mythos & Go à Saint-Léonard.",
+        "Retrouvez Mythos & Go au 5839, rue Jean-Talon Est à Saint-Léonard. Consultez les heures, l’itinéraire et la fiche Uber Eats de cette cuisine.",
     },
     storyEn: null,
     storyFr: null,
   },
 ];
+
+export function locationHours(loc: RestaurantLocation, lang: "en" | "fr" | "es") {
+  return loc.statusNote ?? hoursText(kitchenForBrand(brand, loc.kitchen), lang);
+}
 
 export const openLocations = restaurantLocations.filter((l) => l.lifecycleStatus === "open");
 export const comingSoonLocations = restaurantLocations.filter(

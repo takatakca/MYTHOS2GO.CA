@@ -1,7 +1,7 @@
 {
   "name": "Mythos & Go",
   "short_name": "Mythos & Go",
-  "description": "Order chicken, pizza and poutine from Mythos & Go, Notre-Dame-de-Grâce.",
+  "description": "Greek gyros, souvlaki and pita wraps at Mythos & Go in Notre-Dame-de-Gr\u00e2ce.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -15,16 +15,16 @@
   ],
   "icons": [
     {
-      "src": "/icons/ppp-512.png",
-      "sizes": "512x512",
+      "src": "/icons/mythos-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/ppp-512.png",
+      "src": "/icons/mythos-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any"
     }
   ],
   "shortcuts": [

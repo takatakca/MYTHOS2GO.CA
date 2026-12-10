@@ -33,7 +33,7 @@ export const Route = createFileRoute("/order")({
       {
         name: "description",
         content:
-          "Build your Mythos & Go order from the Notre-Dame-de-Grâce menu: fried chicken, trios, poutine, subs, pitas and pizza. Pickup or delivery from 6280 Av. Somerled.",
+          "Build your Mythos & Go order from the Notre-Dame-de-Grâce menu: gyros, souvlaki, pita wraps, Greek salad and gyros poutine. Pickup or delivery from 6280 Av. Somerled.",
       },
       { property: "og:title", content: "Order Online | Mythos & Go NDG" },
       {
@@ -150,8 +150,8 @@ function OrderPage() {
                 enterKeyHint="search"
                 aria-label={t("Search the menu", "Rechercher au menu")}
                 placeholder={t(
-                  "Search chicken, poutine, subs…",
-                  "Chercher poulet, poutine, sous-marins…",
+                  "Search gyros, souvlaki, pitas…",
+                  "Chercher gyros, souvlaki, pitas…",
                 )}
                 className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none"
               />

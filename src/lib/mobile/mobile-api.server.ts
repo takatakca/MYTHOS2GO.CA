@@ -24,6 +24,7 @@ import {
   orderLinkUrl,
   type Brand, DEFAULT_BRAND_ID } from "@/config/brands";
 import { itemForClover, kitchenAddress } from "@/lib/brand/facts";
+import { SITE_URL } from "@/config/site";
 import { brandMarkSvg } from "@/components/brand/brand-mark";
 import {
   DELIVERY_FEE_CENTS,
@@ -303,7 +304,7 @@ export function requestOrigin(request: Request): string {
     const proto = request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
     return `${proto === "http" && !/^(localhost|127\.)/.test(host) ? "https" : proto}://${host}`;
   } catch {
-    return "https://pppmtl.com";
+    return SITE_URL;
   }
 }
 

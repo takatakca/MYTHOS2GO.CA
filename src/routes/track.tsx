@@ -15,11 +15,10 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
-import { CallbackSheet } from "@/components/support/callback-sheet";
 import { OrderTimeline } from "@/components/order/order-timeline";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { trackExternalOrder, trackProviderSelected } from "@/lib/analytics";
-import { orderingChannels } from "@/config/external-presence";
+import { marketplaceSupport } from "@/config/external-presence";
 import { canonicalUrl } from "@/config/site";
 import { listMyOrders, type OrderView } from "@/lib/orders/orders.functions";
 
@@ -54,27 +53,6 @@ const statusLadder = [
   { key: "out_for_delivery", en: "Out for delivery", fr: "En livraison", icon: Bike },
   { key: "delivered", en: "Delivered", fr: "Livrée", icon: CheckCircle2 },
 ] as const;
-
-const marketplaceMeta: Record<
-  "uber_eats" | "doordash" | "skip",
-  { labelEn: string; labelFr: string; appUrl: string }
-> = {
-  uber_eats: {
-    labelEn: "Uber Eats",
-    labelFr: "Uber Eats",
-    appUrl: orderingChannels.find((c) => c.id === "uber_eats")!.trackingUrl,
-  },
-  doordash: {
-    labelEn: "DoorDash",
-    labelFr: "DoorDash",
-    appUrl: orderingChannels.find((c) => c.id === "doordash")!.trackingUrl,
-  },
-  skip: {
-    labelEn: "Skip the Dishes",
-    labelFr: "Skip the Dishes",
-    appUrl: orderingChannels.find((c) => c.id === "skip")!.trackingUrl,
-  },
-};
 
 function TrackPage() {
   const { t, lang } = usePPP();
@@ -188,6 +166,12 @@ function TrackPage() {
               </p>
               <form onSubmit={handleLookup} className="mt-5 grid max-w-md gap-3">
                 <input
+                  aria-label={t(
+                    "Phone number used for the order",
+                    "Numéro utilisé pour la commande",
+                    "Teléfono del pedido",
+                  )}
+                  autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   type="tel"
@@ -198,12 +182,17 @@ function TrackPage() {
                   className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
                 />
                 <input
+                  aria-label={t("Order code", "Code de commande", "Código del pedido")}
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder={t("Order code", "Code de commande")}
                   className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
                 />
-                {lookupError && <p className="text-xs text-destructive">{lookupError}</p>}
+                {lookupError && (
+                  <p role="alert" className="text-xs text-destructive">
+                    {lookupError}
+                  </p>
+                )}
                 {lookupTried && !lookupError && !foundOrder && (
                   <p className="border border-border bg-card/50 p-3 text-xs text-muted-foreground">
                     {t(
@@ -250,7 +239,15 @@ function TrackPage() {
                 >
                   {t("Place a Mythos & Go Direct order", "Passer une commande Mythos & Go Direct")}
                 </Link>
-                <CallbackSheet defaultReason="order_issue" />
+                {location.phone && (
+                  <a
+                    href={`tel:${location.phone.e164}`}
+                    className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm focus-ppp"
+                  >
+                    <Phone aria-hidden="true" className="h-4 w-4" />
+                    {location.phone.display}
+                  </a>
+                )}
               </div>
             </div>
           )}
@@ -258,47 +255,15 @@ function TrackPage() {
           {provider === "phone" && (
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
-                {t("Look up a phone order", "Consulter une commande téléphonique")}
+                {t("Check a phone order", "Consulter une commande téléphonique")}
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
-                  "Phone orders are not stored in Mythos & Go online yet. For a real-time answer, please call the location directly.",
-                  "Les commandes téléphoniques ne sont pas encore enregistrées en ligne chez Mythos & Go. Pour une réponse en temps réel, veuillez appeler l'établissement directement.",
+                  "Call the kitchen where you placed your order. Have your order number ready.",
+                  "Appelez la cuisine où vous avez passé votre commande et ayez votre numéro de commande sous la main.",
                 )}
               </p>
-              <form onSubmit={handleLookup} className="mt-5 grid max-w-md gap-3">
-                <input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  type="tel"
-                  placeholder={t(
-                    "Phone number used for the order",
-                    "Numéro utilisé pour la commande",
-                  )}
-                  className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
-                />
-                <input
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder={t("Order code", "Code de commande")}
-                  className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
-                />
-                {lookupError && <p className="text-xs text-destructive">{lookupError}</p>}
-                {lookupTried && !lookupError && !foundOrder && (
-                  <p className="border border-border bg-card/50 p-3 text-xs text-muted-foreground">
-                    {t(
-                      "Thanks — phone order lookup isn't available yet, so we can't show a status here. Please call the location directly for an update.",
-                      "Merci — la consultation des commandes téléphoniques n'est pas encore disponible, nous ne pouvons donc pas afficher d'état ici. Veuillez appeler l'établissement directement pour un suivi.",
-                    )}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  className="press-tap h-10 bg-primary font-display text-sm uppercase leading-none text-primary-foreground focus-ppp"
-                >
-                  {t("Check status", "Vérifier l'état")}
-                </button>
-              </form>
+
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
                   to="/phone-order"
@@ -307,7 +272,15 @@ function TrackPage() {
                   <Phone className="h-4 w-4 text-primary" />
                   {t("Phone ordering info", "Infos pour commander par téléphone")}
                 </Link>
-                <CallbackSheet defaultReason="order_issue" />
+                {location.phone && (
+                  <a
+                    href={`tel:${location.phone.e164}`}
+                    className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm focus-ppp"
+                  >
+                    <Phone aria-hidden="true" className="h-4 w-4" />
+                    {location.phone.display}
+                  </a>
+                )}
               </div>
             </div>
           )}
@@ -316,24 +289,24 @@ function TrackPage() {
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
                 {t("Tracked on ", "Suivie sur ")}
-                {marketplaceMeta[provider].labelEn}
+                {marketplaceSupport[provider].name}
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
-                  `Orders placed on ${marketplaceMeta[provider].labelEn} are tracked entirely in that app or on its website — Mythos & Go does not have access to live status for marketplace orders.`,
-                  `Les commandes passées sur ${marketplaceMeta[provider].labelFr} sont suivies entièrement dans cette application ou sur son site — Mythos & Go n'a pas accès à l'état en direct des commandes de plateformes tierces.`,
+                  `Orders placed on ${marketplaceSupport[provider].name} are tracked entirely in that app or on its website — Mythos & Go does not have access to live status for marketplace orders.`,
+                  `Les commandes passées sur ${marketplaceSupport[provider].name} sont suivies entièrement dans cette application ou sur son site — Mythos & Go n'a pas accès à l'état en direct des commandes de plateformes tierces.`,
                 )}
               </p>
               <a
-                href={marketplaceMeta[provider].appUrl}
+                href={marketplaceSupport[provider].supportUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackExternalOrder(provider, location.id, "/track")}
                 className="press-tap mt-5 inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
               >
                 {t(
-                  `Open ${marketplaceMeta[provider].labelEn} orders`,
-                  `Ouvrir les commandes ${marketplaceMeta[provider].labelFr}`,
+                  `Get help from ${marketplaceSupport[provider].name}`,
+                  `Aide de ${marketplaceSupport[provider].name}`,
                 )}
                 <ExternalLink className="h-4 w-4" />
               </a>

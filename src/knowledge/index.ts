@@ -15,7 +15,6 @@
  */
 
 import { pppBusiness } from "@/config/business";
-import { orderingChannels } from "@/config/external-presence";
 import { comingSoonLocations, openLocations, restaurantLocations } from "@/config/locations";
 
 export type KnowledgeTopic =
@@ -37,7 +36,6 @@ export interface KnowledgeFact {
   confidence: "confirmed" | "unconfirmed";
 }
 
-const marketplaceNames = orderingChannels.map((c) => c.name).join(", ");
 const openNames = openLocations.map((l) => l.neighborhood).join(", ");
 const soonNames = comingSoonLocations.map((l) => l.neighborhood).join(", ");
 
@@ -46,9 +44,9 @@ export const knowledgeFacts: KnowledgeFact[] = [
   {
     id: "menu-source",
     topic: "menu",
-    en: `The Mythos & Go menu covers pizza, rotisserie chicken, pitas, burgers, poutine, sides, combos and desserts. Prices shown on this site are the ${pppBusiness.shortLocationName} menu prices.`,
-    fr: `Le menu Mythos & Go comprend pizza, poulet rôti, pitas, burgers, poutine, accompagnements, combos et desserts. Les prix affichés ici sont ceux du menu ${pppBusiness.shortLocationName}.`,
-    es: `El menú de Mythos & Go incluye pizza, pollo rostizado, pitas, hamburguesas, poutine, acompañamientos, combos y postres. Los precios mostrados son los del menú de ${pppBusiness.shortLocationName}.`,
+    en: `The Mythos & Go menu covers gyros, souvlaki, pitas, Greek salad and gyros poutine. Prices shown on this site are the ${pppBusiness.shortLocationName} menu prices.`,
+    fr: `Le menu Mythos & Go comprend gyros, souvlakis, pitas, salade grecque et poutine gyros. Les prix affichés ici sont ceux du menu ${pppBusiness.shortLocationName}.`,
+    es: `El menú de Mythos & Go incluye gyros, souvlaki, pitas, ensalada griega y poutine de gyros. Los precios mostrados son los del menú de ${pppBusiness.shortLocationName}.`,
     href: "/menu",
     keywords: ["menu", "food", "carte", "comida", "precios", "prices", "prix"],
     confidence: "confirmed",
@@ -105,9 +103,9 @@ export const knowledgeFacts: KnowledgeFact[] = [
   {
     id: "ordering-ways",
     topic: "ordering",
-    en: `You can order on this site, by phone at ${pppBusiness.phone.display}, in person, or through ${marketplaceNames}.`,
-    fr: `Vous pouvez commander sur ce site, par téléphone au ${pppBusiness.phone.display}, sur place, ou via ${marketplaceNames}.`,
-    es: `Puedes pedir en este sitio, por teléfono al ${pppBusiness.phone.display}, en persona o a través de ${marketplaceNames}.`,
+    en: `You can order on this site, by phone at ${pppBusiness.phone.display}, or check the location page for its delivery platforms.`,
+    fr: `Vous pouvez commander sur ce site, par téléphone au ${pppBusiness.phone.display}, ou consulter la fiche de la cuisine pour ses plateformes de livraison.`,
+    es: `Puedes pedir en este sitio, por teléfono al ${pppBusiness.phone.display}, o consultar las plataformas de entrega en la página de cada local.`,
     href: "/order",
     keywords: ["order", "commander", "pedir", "phone", "telephone", "telefono"],
     confidence: "confirmed",

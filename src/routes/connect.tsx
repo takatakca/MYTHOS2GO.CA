@@ -6,7 +6,6 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
-import { StayInTheLoop } from "@/components/marketing/stay-in-the-loop";
 import { pppSocials } from "@/components/home/follow-ppp";
 import { GoogleGlyph } from "@/components/brand/social-icons";
 import { usePPP } from "@/context/ppp-store";
@@ -22,7 +21,7 @@ export const Route = createFileRoute("/connect")({
       {
         name: "description",
         content:
-          "Order Mythos & Go in NDG direct, or on Uber Eats, DoorDash and Skip. Follow Mythos & Go on Instagram, TikTok, Facebook and X, and find us on Google.",
+          "Find the Mythos & Go menu, phone number and directions to the kitchen at 6280 Av. Somerled in Notre-Dame-de-Grâce.",
       },
       { property: "og:title", content: "Find Mythos & Go Online" },
       {
@@ -52,8 +51,8 @@ function ConnectPage() {
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
           {t(
-            "Order Mythos & Go in Notre-Dame-de-Grâce for pickup or delivery — direct with Mythos & Go, or on Uber Eats, DoorDash and Skip.",
-            "Commandez Mythos & Go à Notre-Dame-de-Grâce pour cueillette ou livraison — direct avec Mythos & Go, ou sur Uber Eats, DoorDash et Skip.",
+            "Find the menu, phone number and directions to our Notre-Dame-de-Grâce kitchen.",
+            "Retrouvez le menu, le numéro de téléphone et l’itinéraire de notre cuisine à Notre-Dame-de-Grâce.",
           )}
         </p>
 
@@ -93,26 +92,30 @@ function ConnectPage() {
           </div>
         </section>
 
-        <section className="mt-8">
-          <h2 className="font-display text-3xl uppercase leading-none">{t("Social", "Réseaux")}</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {pppSocials.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackSocialLink(s.id)}
-                  aria-label={`Visit Mythos & Go on ${s.name}`}
-                  className="group inline-flex items-center gap-2 border border-border px-5 py-3 transition-transform duration-200 hover:scale-[1.08] hover:border-primary focus-ppp"
-                >
-                  <s.Icon className="h-5 w-5 text-primary" />
-                  <span className="font-display text-lg uppercase leading-none">{s.name}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {pppSocials.length > 0 && (
+          <section className="mt-8">
+            <h2 className="font-display text-3xl uppercase leading-none">
+              {t("Social", "Réseaux")}
+            </h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {pppSocials.map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackSocialLink(s.id)}
+                    aria-label={`Visit Mythos & Go on ${s.name}`}
+                    className="group inline-flex items-center gap-2 border border-border px-5 py-3 transition-transform duration-200 hover:scale-[1.08] hover:border-primary focus-ppp"
+                  >
+                    <s.Icon className="h-5 w-5 text-primary" />
+                    <span className="font-display text-lg uppercase leading-none">{s.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="mt-8 grid gap-2 lg:grid-cols-2">
           <div className="border border-border bg-card p-5">
@@ -173,16 +176,18 @@ function ConnectPage() {
               </a>
             </address>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <a
-                href={externalPresence.discovery.google ?? pppBusiness.google.directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackSocialLink("google")}
-                className="flex items-center justify-center gap-2 border border-border px-4 py-3 font-display text-lg uppercase leading-none hover:border-primary focus-ppp"
-              >
-                <GoogleGlyph className="h-4 w-4 text-primary" />
-                {t("View on Google", "Voir sur Google")}
-              </a>
+              {externalPresence.discovery.google && (
+                <a
+                  href={externalPresence.discovery.google}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackSocialLink("google")}
+                  className="flex items-center justify-center gap-2 border border-border px-4 py-3 font-display text-lg uppercase leading-none hover:border-primary focus-ppp"
+                >
+                  <GoogleGlyph className="h-4 w-4 text-primary" />
+                  {t("View on Google", "Voir sur Google")}
+                </a>
+              )}
               <a
                 href={pppBusiness.google.directionsUrl}
                 target="_blank"
@@ -191,20 +196,18 @@ function ConnectPage() {
               >
                 {t("Get directions", "Itinéraire")}
               </a>
-              <a
-                href={pppBusiness.google.reviewsUrl ?? pppBusiness.google.directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 border border-border px-4 py-3 font-display text-lg uppercase leading-none hover:border-primary focus-ppp sm:col-span-2"
-              >
-                {t("Read reviews", "Lire les avis")}
-              </a>
+              {pppBusiness.google.reviewsUrl && (
+                <a
+                  href={pppBusiness.google.reviewsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 border border-border px-4 py-3 font-display text-lg uppercase leading-none hover:border-primary focus-ppp sm:col-span-2"
+                >
+                  {t("Read reviews", "Lire les avis")}
+                </a>
+              )}
             </div>
           </div>
-        </section>
-
-        <section className="mt-8">
-          <StayInTheLoop />
         </section>
       </main>
       <PPPFooter />

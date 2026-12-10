@@ -6,8 +6,8 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
-import { CallbackSheet } from "@/components/support/callback-sheet";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { locationHours } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/phone-order")({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/phone-order")({
       {
         name: "description",
         content:
-          "Call your Mythos & Go location directly to place an order. See hours, what to have ready and how to request a callback.",
+          "Call your Mythos & Go location directly to place an order. Find the phone number and what to have ready.",
       },
       { property: "og:title", content: "Order by phone" },
       {
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/phone-order")({
 });
 
 function PhoneOrderPage() {
-  const { t } = usePPP();
+  const { t, lang } = usePPP();
   const location = useSelectedRestaurantLocation();
   const hasPhone = Boolean(location.phone);
 
@@ -85,26 +85,20 @@ function PhoneOrderPage() {
                   </p>
                   <p className="mt-2">
                     {t(
-                      "This location's phone number hasn't been confirmed for the site yet. Use directions or the callback request below, or choose another location.",
-                      "Le numéro de téléphone de cet emplacement n'a pas encore été confirmé pour le site. Utilisez l'itinéraire ou la demande de rappel ci-dessous, ou choisissez un autre emplacement.",
+                      "This location's phone number hasn't been confirmed for the site yet. Choose another location for its phone number or directions.",
+                      "Le numéro de téléphone de cet emplacement n'a pas encore été confirmé pour le site. Choisissez un autre emplacement pour obtenir ses coordonnées.",
                     )}
                   </p>
                   <Link
                     to="/locations"
-                    className="mt-3 inline-block font-display text-sm uppercase leading-none text-primary hover:underline"
+                    className="mt-3 inline-block font-display text-sm uppercase leading-none text-accent hover:underline"
                   >
                     {t("Browse all locations", "Voir tous les emplacements")}
                   </Link>
                 </div>
               )}
 
-              <p className="mt-4 text-sm text-muted-foreground">
-                {location.statusNote ??
-                  t(
-                    "Live open/closed status for this location isn't confirmed yet — please call to check.",
-                    "L'état ouvert/fermé en direct de cet emplacement n'est pas encore confirmé — veuillez appeler pour vérifier.",
-                  )}
-              </p>
+              <p className="mt-4 text-sm text-muted-foreground">{locationHours(location, lang)}</p>
 
               <div className="mt-6">
                 <p className="font-display text-sm uppercase leading-none text-foreground">
@@ -142,28 +136,14 @@ function PhoneOrderPage() {
 
             <div className="border border-border p-5">
               <h2 className="font-display text-xl uppercase leading-none">
-                {t("Can't call right now?", "Impossible d'appeler maintenant?")}
+                {t("Browse the menu", "Consulter le menu", "Ver el menú")}
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t(
-                  "Leave your details and ask for a callback. Callbacks are coming soon — calling the restaurant is still the fastest way to order.",
-                  "Laissez vos coordonnées et demandez un rappel. Les rappels arrivent bientôt — appeler le restaurant reste le plus rapide.",
-                )}
-              </p>
-              <div className="mt-4">
-                <CallbackSheet defaultReason="phone_order" defaultLocationSlug={location.slug} />
-              </div>
-              <div className="mt-6 border-t border-border pt-4">
-                <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-                  {t("Prefer to order online instead?", "Préférez commander en ligne?")}
-                </p>
-                <Link
-                  to="/order"
-                  className="mt-2 inline-block font-display text-sm uppercase leading-none text-primary hover:underline"
-                >
-                  {t("Go to Mythos & Go Direct ordering", "Aller à la commande Mythos & Go Direct")}
-                </Link>
-              </div>
+              <Link
+                to="/menu"
+                className="mt-4 inline-block font-display text-sm uppercase text-accent hover:underline focus-ppp"
+              >
+                {t("View dishes and prices", "Voir les plats et les prix", "Ver platos y precios")}
+              </Link>
             </div>
           </div>
         </div>

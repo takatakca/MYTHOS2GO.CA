@@ -22,8 +22,8 @@ export function GiftCardBlock() {
           </h2>
           <p className="mt-2 max-w-md text-sm text-muted-foreground">
             {t(
-              "Chicken, pizza and poutine on Somerled — the easiest gift in NDG.",
-              "Poulet, pizza et poutine sur Somerled — le cadeau le plus simple dans NDG.",
+              "Gyros, souvlaki and Greek salad on Somerled.",
+              "Gyros, souvlaki et salade grecque sur Somerled.",
             )}
           </p>
           <span className="press-tap mt-4 inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground">

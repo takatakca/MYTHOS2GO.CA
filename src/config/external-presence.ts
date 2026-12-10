@@ -24,20 +24,12 @@ export interface OrderingChannelConfig {
   labelFr: string;
 }
 
-/** Strips marketing/tracking params while keeping the store path intact. */
-function clean(url: string) {
-  try {
-    const u = new URL(url);
-    for (const key of [...u.searchParams.keys()]) {
-      if (/^(srsltid|utm_|_t$|_r$|mibextid|pl$|fbclid|gclid|s$|t$)/i.test(key)) {
-        u.searchParams.delete(key);
-      }
-    }
-    return u.toString().replace(/\?$/, "");
-  } catch {
-    return url;
-  }
-}
+/** Support for existing orders stays available even when a restaurant has no storefront on a platform. */
+export const marketplaceSupport = {
+  uber_eats: { name: "Uber Eats", supportUrl: "https://help.uber.com/ubereats/restaurants" },
+  doordash: { name: "DoorDash", supportUrl: "https://help.doordash.com/en-ca/consumers" },
+  skip: { name: "SkipTheDishes", supportUrl: "https://www.skipthedishes.com/faq" },
+} satisfies Record<Exclude<OrderingProvider, "direct">, { name: string; supportUrl: string }>;
 
 /**
  * Delivery-app storefronts are per brand and per kitchen (`src/config/brands.ts`, shown only when `live`).

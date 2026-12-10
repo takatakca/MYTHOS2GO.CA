@@ -9,7 +9,7 @@
  * - This file only describes content. It never calls a backend or AI model.
  */
 
-import { orderingChannels } from "@/config/external-presence";
+import { marketplaceSupport } from "@/config/external-presence";
 import { comingSoonLocations, pastLocations, restaurantLocations } from "@/config/locations";
 
 export type FaqCategory =
@@ -54,12 +54,9 @@ export const faqCategories: { id: FaqCategory; labelEn: string; labelFr: string 
   { id: "privacy", labelEn: "Privacy", labelFr: "Confidentialité" },
 ];
 
-const uberEats = orderingChannels.find((c) => c.id === "uber_eats")!;
-const doorDash = orderingChannels.find((c) => c.id === "doordash")!;
-const skip = orderingChannels.find((c) => c.id === "skip")!;
+const { uber_eats: uberEats, doordash: doorDash, skip } = marketplaceSupport;
 
-const comingSoonNamesEn = comingSoonLocations.map((l) => l.neighborhood).join(", ") || "—";
-const comingSoonNamesFr = comingSoonNamesEn;
+const comingSoonNames = comingSoonLocations.map((l) => l.neighborhood).join(", ");
 
 export const faqEntries: FaqEntry[] = [
   // Ordering
@@ -215,8 +212,12 @@ export const faqEntries: FaqEntry[] = [
     category: "locations",
     questionEn: "Which locations are coming soon?",
     questionFr: "Quels emplacements ouvriront bientôt?",
-    answerEn: `New Mythos & Go kitchens are planned for ${comingSoonNamesEn}. No opening dates are confirmed yet — check back on the Locations page for updates.`,
-    answerFr: `De nouvelles cuisines Mythos & Go sont prévues à ${comingSoonNamesFr}. Aucune date d'ouverture n'est confirmée pour le moment — revenez consulter la page Emplacements pour les mises à jour.`,
+    answerEn: comingSoonNames
+      ? `Planned locations: ${comingSoonNames}.`
+      : "We have no new location to announce.",
+    answerFr: comingSoonNames
+      ? `Emplacements prévus : ${comingSoonNames}.`
+      : "Nous n’avons pas de nouvel emplacement à annoncer.",
     tags: ["coming soon", "new location", "opening"],
   },
   {
@@ -329,10 +330,9 @@ export const faqEntries: FaqEntry[] = [
     category: "ordering",
     questionEn: "Can I request a callback?",
     questionFr: "Puis-je demander un rappel?",
-    answerEn:
-      "A dedicated callback request feature is coming. For now, the fastest way to reach a Mythos & Go location is to call it directly during open hours — see the Contact page for numbers.",
+    answerEn: "Call the restaurant during opening hours. The Contact page lists both kitchens.",
     answerFr:
-      "Une fonction de demande de rappel dédiée s'en vient. Pour l'instant, le moyen le plus rapide de joindre un emplacement Mythos & Go est de l'appeler directement pendant les heures d'ouverture — voir la page Contact pour les numéros.",
+      "Appelez le restaurant pendant les heures d’ouverture. Les coordonnées des deux cuisines figurent sur la page Contact.",
     tags: ["callback", "call me back", "request a call"],
     ctaEn: "Go to Contact",
     ctaFr: "Aller à Contact",

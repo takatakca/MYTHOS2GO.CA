@@ -1,4 +1,4 @@
-name: PPPMTL CI
+name: Mythos & Go CI
 
 on:
   push:
@@ -34,6 +34,28 @@ jobs:
       # Generate the routes before tsc checks new file-based routes.
       - name: Build Nitro Node server and generate route types
         run: bun run build
+      - name: Verify customer support pages render in the production build
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT=4185 HOST=127.0.0.1 node .output/server/index.mjs &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          origin=http://127.0.0.1:4185
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "$origin/healthz" >/dev/null
+          for page in track faq support help; do
+            curl -fsS "$origin/$page" --output "$RUNNER_TEMP/mythos-page.html"
+            case "$page" in
+              track) heading='Track your order' ;;
+              faq) heading='FAQ' ;;
+              support) heading='How can we' ;;
+              help) heading='Mythos &amp; Go Help centre' ;;
+            esac
+            grep -Eq "<h1[^>]*>$heading" "$RUNNER_TEMP/mythos-page.html" || {
+              echo "Missing customer heading on /$page"
+              exit 1
+            }
+          done
       - name: Validate TypeScript
         run: bun run typecheck
       - name: Lint

@@ -66,17 +66,17 @@ export const Route = createFileRoute("/")({
 function pppHomeHead() {
   return {
     meta: [
-      { title: "Mythos & Go | Pizza, Chicken & Poutine in NDG" },
+      { title: "Mythos & Go | Gyros & Souvlaki in Notre-Dame-de-Grâce" },
       {
         name: "description",
         content:
           "Order pickup or delivery from Mythos & Go in Notre-Dame-de-Grâce, 6280 Av. Somerled. Gyros, souvlaki, pitas, plates, poutine and Greek salad.",
       },
-      { property: "og:title", content: "Mythos & Go NDG | Poulet · Pizza · Poutine" },
+      { property: "og:title", content: "Mythos & Go NDG | Gyros et souvlaki" },
       {
         property: "og:description",
         content:
-          "Voice and text food search, pickup or delivery, combos and Mythos & Go Rewards — 6280 Av. Somerled, Notre-Dame-de-Grâce.",
+          "Greek pita wraps, souvlaki plates and gyros poutine at 6280 Av. Somerled in Notre-Dame-de-Grâce.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

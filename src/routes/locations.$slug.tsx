@@ -7,7 +7,13 @@ import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePPP } from "@/context/ppp-store";
-import { canOrder, locationBySlug, locationSocial, restaurantLocations } from "@/config/locations";
+import {
+  canOrder,
+  locationHours,
+  locationBySlug,
+  locationSocial,
+  restaurantLocations,
+} from "@/config/locations";
 import { orderingChannels } from "@/config/external-presence";
 import { canonicalUrl } from "@/config/site";
 
@@ -48,6 +54,15 @@ export const Route = createFileRoute("/locations/$slug")({
                     postalCode: loc.postalCode ?? undefined,
                     addressCountry: "CA",
                   },
+                  openingHoursSpecification: Object.entries(loc.openingHours ?? {}).flatMap(
+                    ([day, periods]) =>
+                      periods.map(({ opens, closes }) => ({
+                        "@type": "OpeningHoursSpecification",
+                        dayOfWeek: day[0]!.toUpperCase() + day.slice(1),
+                        opens,
+                        closes,
+                      })),
+                  ),
                   hasMap: loc.google.listingUrl ?? loc.google.directionsUrl ?? undefined,
                 }),
               },
@@ -60,7 +75,7 @@ export const Route = createFileRoute("/locations/$slug")({
 
 function LocationDetailPage() {
   const loc = Route.useLoaderData();
-  const { t, openOrderSheet } = usePPP();
+  const { t, lang, openOrderSheet } = usePPP();
   const social = locationSocial(loc);
   const orderable = canOrder(loc);
   const isClosed = loc.lifecycleStatus === "closed" || loc.lifecycleStatus === "temporarily_closed";
@@ -163,13 +178,7 @@ function LocationDetailPage() {
               )}
             </address>
 
-            <p className="mt-4 text-sm text-muted-foreground">
-              {loc.statusNote ??
-                t(
-                  "Hours not confirmed for this location yet.",
-                  "Heures non confirmées pour cet emplacement.",
-                )}
-            </p>
+            <p className="mt-4 text-sm text-muted-foreground">{locationHours(loc, lang)}</p>
 
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
               {orderable ? (

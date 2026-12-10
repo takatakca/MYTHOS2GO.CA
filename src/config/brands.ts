@@ -1961,6 +1961,7 @@ export function brandDishIds(brand: Brand): string[] {
 /** "16:30" → "16 h 30" (fr) / "4:30 PM" (en). */
 export function formatTime(hhmm: string, lang: "en" | "fr" | "es"): string {
   const [h = 0, m = 0] = hhmm.split(":").map(Number);
+  if (lang === "es") return hhmm;
   if (lang === "fr") return m ? `${h} h ${String(m).padStart(2, "0")}` : `${h} h`;
   const suffix = h < 12 ? "AM" : "PM";
   const h12 = h % 12 === 0 ? 12 : h % 12;
@@ -1973,12 +1974,16 @@ export function hoursRange(kitchen: Kitchen, lang: "en" | "fr" | "es"): string |
   const { opens, closes } = kitchen.hours;
   return lang === "fr"
     ? `${formatTime(opens, "fr")} – ${formatTime(closes, "fr")}`
-    : `${formatTime(opens, "en")}–${formatTime(closes, "en")}`;
+    : `${formatTime(opens, lang)}–${formatTime(closes, lang)}`;
 }
 
 export function hoursText(kitchen: Kitchen, lang: "en" | "fr" | "es"): string {
-  if (!kitchen.hours) return lang === "fr" ? "Heures : appelez-nous" : "Hours: please call us";
+  if (!kitchen.hours) {
+    if (lang === "es") return "Llámanos para conocer el horario";
+    return lang === "fr" ? "Heures : appelez-nous" : "Hours: please call us";
+  }
   const { opens, closes } = kitchen.hours;
+  if (lang === "es") return `Todos los días, de ${opens} a ${closes}`;
   return lang === "fr"
     ? `Tous les jours, de ${formatTime(opens, "fr")} à ${formatTime(closes, "fr")}`
     : `Every day, ${formatTime(opens, "en")} to ${formatTime(closes, "en")}`;

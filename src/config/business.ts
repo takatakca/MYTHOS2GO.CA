@@ -94,7 +94,6 @@ export const pppBusiness = {
   } satisfies HoursConfig,
 
   serviceOptions: [
-    { id: "dine-in", en: "Dine-in", fr: "Sur place" },
     { id: "pickup", en: "Pickup", fr: "Cueillette" },
     { id: "delivery", en: "Delivery", fr: "Livraison" },
   ],

@@ -176,7 +176,7 @@ export const locations: Location[] = [
     postalCode: pppBusiness.address.postalCode,
     phone: pppBusiness.phone.display,
     hours: null,
-    services: ["Dine-in", "Pickup", "Delivery"],
+    services: pppBusiness.serviceOptions.map((service) => service.en),
     channels: [
       { id: "direct", label: "Mythos & Go Direct", kind: "direct" },
       ...(externalPresence.ordering.uberEats

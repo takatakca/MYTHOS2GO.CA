@@ -148,18 +148,17 @@ function pppHead() {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Mythos & Go NDG | Poulet, Pizza & Poutine" },
+      { title: "Mythos & Go NDG | Gyros et souvlaki" },
       {
         name: "description",
         content:
           "Order Mythos & Go (Notre-Dame-de-Grâce) for pickup or delivery. Gyros, souvlaki, pitas, plates, poutine and Greek salad.",
       },
       { name: "author", content: "Mythos & Go" },
-      { property: "og:title", content: "Mythos & Go NDG | Poulet, Pizza & Poutine" },
+      { property: "og:title", content: "Mythos & Go NDG | Gyros et souvlaki" },
       {
         property: "og:description",
-        content:
-          "Order pickup or delivery from 6280 Av. Somerled, Notre-Dame-de-Grâce, and earn Mythos & Go Rewards.",
+        content: "Explore the Greek menu at 6280 Av. Somerled in Notre-Dame-de-Grâce.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -180,7 +179,7 @@ function pppHead() {
         href: appCss,
       },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
-      { rel: "apple-touch-icon", href: "/icons/ppp-512.png" },
+      { rel: "apple-touch-icon", href: "/icons/mythos-192.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   };

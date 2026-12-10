@@ -20,16 +20,17 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/menu")({
   head: () => ({
     meta: [
-      { title: "Full Menu — Mythos & Go NDG | Chicken, Pizza, Poutine" },
+      { title: "Full Menu — Mythos & Go NDG | Gyros, Souvlaki & Pitas" },
       {
         name: "description",
         content:
-          "Browse every Mythos & Go NDG category in one clean grid: fried chicken, trios, pizza, subs, poutine, pita plates, mexicain, desserts and drinks.",
+          "Browse gyros and souvlaki plates, pita wraps, Greek salad and gyros poutine at Mythos & Go in Notre-Dame-de-Grâce.",
       },
       { property: "og:title", content: "Full Menu — Mythos & Go NDG" },
       {
         property: "og:description",
-        content: "One grid per category. Every product, every option, ready to order.",
+        content:
+          "Explore the Greek menu at Mythos & Go on Somerled, with dishes and prices by category.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
