@@ -1,4 +1,4 @@
-import storefrontNight from "@/assets/storefront-night.jpg";
+import { photo_storefront as storefrontNight } from "@/config/brand-photos";
 import { PlatformMark } from "@/components/presence/platform-mark";
 import { usePointerDepth } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";

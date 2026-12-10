@@ -102,7 +102,7 @@ function OrderSupportPage() {
               value={orderNumber}
               onChange={(e) => setOrderNumber(e.target.value)}
               className="mt-1 w-full border border-border bg-card px-3 py-3 text-base"
-              placeholder="PPP-000000"
+              placeholder="MG-00000"
             />
           </label>
           <button

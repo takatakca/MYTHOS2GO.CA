@@ -10,7 +10,7 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { Reveal } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
 import { openLocations, comingSoonLocations, pastLocations } from "@/config/locations";
-import storefront from "@/assets/storefront-night.jpg";
+import { photo_storefront as storefront } from "@/config/brand-photos";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/franchise")({

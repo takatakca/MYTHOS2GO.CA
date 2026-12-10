@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import crew from "@/assets/team-crew.jpg";
-import storefront from "@/assets/storefront-night.jpg";
+import { photo_crew as crew } from "@/config/brand-photos";
+import { photo_storefront as storefront } from "@/config/brand-photos";
 import { usePPP } from "@/context/ppp-store";
 import { Reveal } from "@/components/motion/reveal";
 

@@ -9,7 +9,7 @@ import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth-flags";
 import { GoogleButton } from "@/components/auth/google-button";
 import { track } from "@/lib/analytics";
 import { useAcquisitionPopup } from "./use-acquisition-popup";
-import popupFood from "@/assets/menu-rotisserie.jpg";
+import { photo_rotisserie as popupFood } from "@/config/brand-photos";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

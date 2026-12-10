@@ -8,13 +8,7 @@ import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { Reveal, usePointerDepth } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
-import storefront from "@/assets/storefront-night.jpg";
-import crew from "@/assets/team-crew.jpg";
-import foodPizza from "@/assets/food-pizza.jpg";
-import foodChicken from "@/assets/food-chicken.jpg";
-import foodPoutine from "@/assets/food-poutine.jpg";
-import foodPita from "@/assets/food-pita.jpg";
-import foodDessert from "@/assets/food-dessert.jpg";
+import { menuItems } from "@/data/menu";
 import { canonicalUrl, SITE_URL } from "@/config/site";
 import {
   canOrder,
@@ -25,10 +19,20 @@ import {
 } from "@/config/locations";
 import { externalPresence } from "@/config/external-presence";
 
+/** Real Mythos & Go dish photos only (never another brand's imagery). */
+const dishPhoto = (id: string) => menuItems.find((i) => i.id === id)?.image ?? "";
+const storefront = dishPhoto("assiette-gyros");
+const crew = dishPhoto("pita-wrap-gyros");
+const foodPizza = dishPhoto("pizza-gyros");
+const foodChicken = dishPhoto("assiette-souvlaki-poulet");
+const foodPoutine = dishPhoto("poutine-gyros");
+const foodPita = dishPhoto("pita-wrap-souvlaki-porc");
+const foodDessert = dishPhoto("sous-marin-gyros");
+
 const TITLE_EN = "Our Story | Mythos & Go";
 const TITLE_FR = "Notre histoire | Mythos & Go";
 const DESC_EN =
-  "Mythos & Go started as one kitchen in Montréal-Nord and now serves Montréal from NDG and Sainte-Catherine E, with more neighbourhoods on the way.";
+  "Mythos & Go serves Greek street food in Montréal — gyros, souvlaki, pitas, plates and poutine — from two kitchens: NDG and Saint-Léonard.";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -97,7 +101,6 @@ function AboutPage() {
   const openCount = openLocations.length;
   const soonCount = comingSoonLocations.length;
   const pastCount = pastLocations.length;
-  const origin = pastLocations.find((l) => l.slug === "montreal-nord") ?? pastLocations[0];
 
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
@@ -115,16 +118,16 @@ function AboutPage() {
               </Reveal>
               <Reveal delay={90}>
                 <h1 className="clip-rise mt-3 font-display text-[2.6rem] uppercase leading-[0.86] sm:text-7xl lg:text-8xl">
-                  {t("Built in Montréal.", "Né à Montréal.")}
+                  {t("Greek street food.", "Street food grec.")}
                   <br />
-                  <span className="text-flame">{t("Still moving.", "Toujours en mouvement.")}</span>
+                  <span className="text-flame">{t("Made in Montréal.", "Fait à Montréal.")}</span>
                 </h1>
               </Reveal>
               <Reveal delay={180}>
                 <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
                   {t(
-                    "One kitchen started it. Mythos & Go kept growing — pizza, chicken, poutine and subs made for the neighbourhood, now cooked in more than one part of the city.",
-                    "Une seule cuisine a tout lancé. Mythos & Go a continué de grandir — pizza, poulet, poutine et sous-marins faits pour le quartier, maintenant cuisinés dans plus d'un coin de la ville.",
+                    "Gyros, souvlaki, pitas, plates and poutine, cooked to order in two Montréal kitchens: NDG and Saint-Léonard.",
+                    "Gyros, souvlaki, pitas, assiettes et poutine, cuisinés sur commande dans deux cuisines montréalaises : NDG et Saint-Léonard.",
                   )}
                 </p>
               </Reveal>
@@ -136,15 +139,17 @@ function AboutPage() {
                     { n: openCount, l: t("Open now", "Ouverts") },
                     { n: soonCount, l: t("Coming soon", "Bientôt") },
                     { n: pastCount, l: t("In our history", "Dans notre histoire") },
-                  ].map((s) => (
-                    <div key={s.l} className="min-w-[5.5rem]">
-                      <dt className="sr-only">{s.l}</dt>
-                      <dd className="font-display text-3xl leading-none sm:text-4xl">{s.n}</dd>
-                      <p className="mt-1 text-[0.6rem] uppercase tracking-[0.25em] text-muted-foreground">
-                        {s.l}
-                      </p>
-                    </div>
-                  ))}
+                  ]
+                    .filter((s) => s.n > 0)
+                    .map((s) => (
+                      <div key={s.l} className="min-w-[5.5rem]">
+                        <dt className="sr-only">{s.l}</dt>
+                        <dd className="font-display text-3xl leading-none sm:text-4xl">{s.n}</dd>
+                        <p className="mt-1 text-[0.6rem] uppercase tracking-[0.25em] text-muted-foreground">
+                          {s.l}
+                        </p>
+                      </div>
+                    ))}
                 </dl>
               </Reveal>
             </div>
@@ -169,50 +174,6 @@ function AboutPage() {
             </Reveal>
           </div>
         </section>
-
-        {/* 02 — WHERE Mythos & Go STARTED */}
-        {origin && (
-          <section className="mx-auto grid max-w-[80rem] gap-6 px-3 py-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12 lg:py-16">
-            <Reveal className="relative">
-              <div className="clip-rise relative overflow-hidden">
-                <img
-                  src={crew}
-                  alt=""
-                  loading="lazy"
-                  className="ken-burns h-56 w-full object-cover sm:h-96"
-                />
-                <span className="absolute left-0 top-0 bg-background px-2 py-1 font-display text-[0.55rem] uppercase tracking-[0.3em] text-muted-foreground">
-                  {t("Former location — closed", "Ancien emplacement — fermé")}
-                </span>
-              </div>
-            </Reveal>
-            <Reveal delay={90}>
-              <Eyebrow>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5" />
-                  {t("Where Mythos & Go started", "Là où Mythos & Go a commencé")}
-                </span>
-              </Eyebrow>
-              <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-                {origin.neighborhood}
-              </h2>
-              <p className="mt-3 max-w-md text-sm text-muted-foreground sm:text-base">
-                {t(
-                  "Mythos & Go started in Montréal-Nord as a neighbourhood food operation built around what people actually order — pizza, chicken, poutine, subs and late-night comfort food. That original address is closed today, but it's still where the name and the menu come from.",
-                  "Mythos & Go a commencé à Montréal-Nord comme un commerce de quartier bâti autour de ce que les gens commandent vraiment — pizza, poulet, poutine, sous-marins et bouffe réconfort de fin de soirée. Cette adresse d'origine est fermée aujourd'hui, mais c'est de là que viennent le nom et le menu.",
-                )}
-              </p>
-              <Link
-                to="/locations/$slug"
-                params={{ slug: origin.slug }}
-                className="cta-motion mt-5 inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase tracking-widest transition-colors hover:border-primary focus-ppp"
-              >
-                {t("View the Montréal-Nord story", "Voir l'histoire de Montréal-Nord")}
-                <ArrowUpRight className="cta-arrow h-4 w-4" />
-              </Link>
-            </Reveal>
-          </section>
-        )}
 
         {/* 03 — Mythos & Go TODAY */}
         <section className="border-y border-border bg-card/40">
@@ -246,19 +207,20 @@ function AboutPage() {
               </h2>
               <p className="mt-3 max-w-md text-sm text-muted-foreground sm:text-base">
                 {t(
-                  "Pizza, chicken, poutine, subs, pita and wraps, Mexican plates and desserts — the kind of menu Montréal reaches for when the craving hits, in one order.",
-                  "Pizza, poulet, poutine, sous-marins, pitas et wraps, plats mexicains et desserts — le genre de menu que Montréal choisit quand l'envie frappe, en une seule commande.",
+                  "Gyros, souvlaki, pitas and wraps, plates, poutine, subs, gyros pizza and Greek salad — one Greek menu, cooked to order.",
+                  "Gyros, souvlaki, pitas et wraps, assiettes, poutine, sous-marins, pizza gyros et salade grecque — un seul menu grec, cuisiné sur commande.",
                 )}
               </p>
               <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
                 {[
-                  t("Pizza", "Pizza"),
-                  t("Chicken", "Poulet"),
+                  t("Gyros", "Gyros"),
+                  t("Souvlaki", "Souvlaki"),
+                  t("Pita / Wrap", "Pita / Wrap"),
+                  t("Plates", "Assiettes"),
                   t("Poutine", "Poutine"),
                   t("Subs", "Sous-marins"),
-                  t("Pita / Wrap", "Pita / Wrap"),
-                  t("Mexican", "Mexicain"),
-                  t("Desserts", "Desserts"),
+                  t("Gyros pizza", "Pizza gyros"),
+                  t("Greek salad", "Salade grecque"),
                 ].map((c) => (
                   <li
                     key={c}
@@ -332,33 +294,18 @@ function AboutPage() {
         <section className="border-y border-border bg-card/40">
           <div className="mx-auto max-w-[80rem] px-3 py-12 sm:px-6 lg:py-16">
             <Reveal className="max-w-2xl">
-              <Eyebrow>{t("The road ahead", "La suite")}</Eyebrow>
+              <Eyebrow>{t("Where to find us", "Où nous trouver")}</Eyebrow>
               <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-                {t(
-                  "Mythos & Go isn't staying in one neighbourhood",
-                  "Mythos & Go ne reste pas dans un seul quartier",
-                )}
+                {t("Two kitchens, one Greek menu", "Deux cuisines, un seul menu grec")}
               </h2>
             </Reveal>
 
-            <div className="mt-8 grid gap-8 lg:grid-cols-3 lg:gap-6">
-              <TimelineGroup
-                label={t("Past", "Passé")}
-                tone="past"
-                items={pastLocations}
-                note={t("Origin — closed", "Origine — fermé")}
-              />
+            <div className="mt-8 grid gap-8 lg:grid-cols-1 lg:gap-6">
               <TimelineGroup
                 label={t("Now", "Maintenant")}
                 tone="now"
                 items={openLocations}
                 note={t("Open location", "Emplacement ouvert")}
-              />
-              <TimelineGroup
-                label={t("Next", "Prochain")}
-                tone="next"
-                items={comingSoonLocations}
-                note={t("Coming soon", "Bientôt")}
               />
             </div>
 
@@ -380,8 +327,8 @@ function AboutPage() {
             <Eyebrow>{t("Our neighbourhood", "Notre quartier")}</Eyebrow>
             <p className="mt-3 font-display text-2xl uppercase leading-[1.05] sm:text-3xl">
               {t(
-                "Mythos & Go started as a neighbourhood restaurant, and that local identity still shapes the brand as it grows.",
-                "Mythos & Go a commencé comme un restaurant de quartier, et cette identité locale façonne encore la marque en grandissant.",
+                "Mythos & Go cooks for the neighbourhoods around its two kitchens, in NDG and Saint-Léonard.",
+                "Mythos & Go cuisine pour les quartiers autour de ses deux cuisines, à NDG et à Saint-Léonard.",
               )}
             </p>
           </Reveal>

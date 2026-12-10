@@ -15,6 +15,9 @@ export function FreshFromPPP() {
 
   const socials = pppSocials.filter((s) => Object.values(social).includes(s.href));
 
+  // Nothing real to show yet (no brand posts, no social profiles): hide the band instead of faking one.
+  if (posts.length === 0 && socials.length === 0) return null;
+
   return (
     <section className="mx-auto max-w-[110rem] px-3 py-10 sm:px-6 lg:py-14">
       <Reveal className="flex flex-wrap items-end justify-between gap-4">

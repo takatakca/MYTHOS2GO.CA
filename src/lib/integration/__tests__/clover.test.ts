@@ -496,8 +496,8 @@ describe("Clover webhook", () => {
   });
 
   it("titles the order so the Food Hub kitchen tablet knows it is a website order", () => {
-    const title = websiteOrderTitle("PPP-ABC12", "Marie");
-    expect(title).toBe("🌐 Site web · PPP-ABC12 · Marie");
+    const title = websiteOrderTitle("MG-ABC12", "Marie");
+    expect(title).toBe("🌐 Site web · MG-ABC12 · Marie");
     expect(isWebsiteTitled(title)).toBe(true);
   });
 });
@@ -662,7 +662,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
       );
     const first = await (await send()).json();
     expect(first).toMatchObject({ received: true, applied: true, titled: true, printed: true });
-    expect(title.startsWith("🌐 Site web · PPP-")).toBe(true);
+    expect(title.startsWith("🌐 Site web · MG-")).toBe(true);
     expect(await getOrderById(created.data.id)).toMatchObject({
       paymentStatus: "PAID",
       status: "ACCEPTED",
@@ -730,7 +730,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
         headers: { "clover-signature": sig },
       }),
     );
-    expect(title).toMatch(/^🌐 Site web · PPP-[A-Z0-9]{5} · Marie · LIVRAISON$/);
+    expect(title).toMatch(/^🌐 Site web · MG-[A-Z0-9]{5} · Marie · LIVRAISON$/);
     const titleCall = calls.find(
       (c) => c.url.includes("/orders/ORDER1") && c.init?.method === "POST",
     );

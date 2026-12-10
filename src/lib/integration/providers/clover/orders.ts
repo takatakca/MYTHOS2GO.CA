@@ -91,7 +91,7 @@ export function draftLines(draft: UniversalOrderDraft): CheckoutLineInput[] {
 
 /** Short number said to the customer and shown on the Clover ticket. */
 export function websiteOrderNumber(orderId: string): string {
-  return `PPP-${orderId
+  return `MG-${orderId
     .replace(/[^a-z0-9]/gi, "")
     .slice(-5)
     .toUpperCase()}`;

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, MapPin } from "lucide-react";
-import storefront from "@/assets/storefront-night.jpg";
+import { photo_storefront as storefront } from "@/config/brand-photos";
 import { usePPP } from "@/context/ppp-store";
 import { Reveal } from "@/components/motion/reveal";
 import { restaurantLocations } from "@/config/locations";
