@@ -9,7 +9,7 @@ import { orderSearch } from "@/lib/order-links";
  * away so "start an order" is never more than one click from any section.
  */
 export function StickyOrderCTA() {
-  const { mode, t } = usePPP();
+  const { mode, t, locationId } = usePPP();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -34,9 +34,11 @@ export function StickyOrderCTA() {
         style={{ boxShadow: "var(--shadow-glow)" }}
       >
         <ShoppingBag className="h-5 w-5" />
-        {mode === "pickup"
-          ? t("Start pickup order", "Commander en cueillette")
-          : t("Start delivery order", "Commander en livraison")}
+        {!locationId
+          ? t("Kitchen options", "Options de la cuisine", "Opciones de la cocina")
+          : mode === "pickup"
+            ? t("Start pickup order", "Commander en cueillette", "Pedir para recoger")
+            : t("Delivery options", "Options de livraison", "Opciones de entrega")}
         <ArrowRight className="cta-arrow h-5 w-5" />
       </Link>
     </div>

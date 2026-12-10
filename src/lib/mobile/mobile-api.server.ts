@@ -23,7 +23,9 @@ import {
   brandPhone,
   liveLinks,
   orderLinkUrl,
-  type Brand, DEFAULT_BRAND_ID } from "@/config/brands";
+  type Brand,
+  DEFAULT_BRAND_ID,
+} from "@/config/brands";
 import { itemForClover, kitchenAddress } from "@/lib/brand/facts";
 import { SITE_URL } from "@/config/site";
 import { brandMarkSvg } from "@/components/brand/brand-mark";
@@ -58,8 +60,8 @@ function thumbOf(src: string): string {
 export interface MobileItem {
   id: string;
   categoryId: string;
-  name: { en: string; fr: string };
-  description: { en: string; fr: string };
+  name: { en: string; fr: string; es: string };
+  description: { en: string; fr: string; es: string };
   /** CAD dollars, as on the website menu (the server prices the order again from Clover). */
   price: number | null;
   compareAtPrice: number | null;
@@ -76,16 +78,16 @@ function toMobileItem(item: MenuItem, origin: string): MobileItem {
   return {
     id: item.id,
     categoryId: item.categoryId,
-    name: { en: item.nameEn, fr: item.nameFr },
-    description: { en: item.descriptionEn, fr: item.descriptionFr },
+    name: { en: item.nameEn, fr: item.nameFr, es: item.nameEs ?? item.nameEn },
+    description: { en: item.descriptionEn, fr: item.descriptionFr, es: item.descriptionEs ?? item.descriptionEn },
     price: item.price,
     compareAtPrice: item.compareAtPrice ?? null,
     image: abs(origin, item.image),
     thumb: abs(origin, thumbOf(item.image)),
     badges: item.badges,
-    orderable: item.isAvailable && item.price !== null && item.cloverItemId !== null,
+    orderable: item.isAvailable && item.price !== null && Boolean(item.cloverItemId),
     modifierGroups: item.modifierGroups ?? [],
-    search: [item.nameEn, item.nameFr, ...item.aliasesEn, ...item.aliasesFr]
+    search: [item.nameEn, item.nameFr, item.nameEs, ...item.aliasesEn, ...item.aliasesFr, ...(item.aliasesEs ?? [])]
       .join(" ")
       .toLowerCase(),
   };
@@ -153,8 +155,8 @@ export function mobileCatalog(
     .map((c) => ({
       id: c.id,
       slug: c.slug,
-      name: { en: c.nameEn, fr: c.nameFr },
-      description: { en: c.descriptionEn, fr: c.descriptionFr },
+      name: { en: c.nameEn, fr: c.nameFr, es: c.nameEs ?? c.nameEn },
+      description: { en: c.descriptionEn, fr: c.descriptionFr, es: c.descriptionEs ?? c.descriptionEn },
       image: abs(origin, c.image),
       sortOrder: c.sortOrder,
       count: items.filter((i) => i.categoryId === c.id).length,

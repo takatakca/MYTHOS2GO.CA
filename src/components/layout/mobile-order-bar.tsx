@@ -7,27 +7,31 @@ import { usePPP } from "@/context/ppp-store";
  * Nothing else floats on mobile so ordering stays the dominant target.
  */
 export function MobileOrderBar() {
-  const { mode, t } = usePPP();
+  const { mode, t, locationId } = usePPP();
 
   const tabs = [
-    { to: "/menu", label: t("Menu", "Menu"), icon: Utensils },
-    { to: "/offers", label: t("Offers", "Offres"), icon: BadgePercent },
-    { to: "/account", label: t("Account", "Compte"), icon: User },
+    { to: "/menu", label: t("Menu", "Menu", "Menú"), icon: Utensils },
+    { to: "/offers", label: t("Offers", "Offres", "Ofertas"), icon: BadgePercent },
+    { to: "/account", label: t("Account", "Compte", "Cuenta"), icon: User },
   ] as const;
 
   return (
     <nav
-      aria-label={t("Primary", "Principal")}
+      aria-label={t("Primary", "Principal", "Principal")}
       className="fixed inset-x-0 bottom-0 z-[55] border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
       <div className="flex items-stretch">
         <Link
           to="/order"
-          className="press-tap flex min-h-11 min-w-[8.5rem] flex-col items-center justify-center gap-0.5 bg-primary px-4 py-2 text-primary-foreground focus-ppp"
+          className="press-tap flex min-h-11 min-w-[7rem] max-w-[42%] text-center flex-col items-center justify-center gap-0.5 bg-primary px-4 py-2 text-primary-foreground focus-ppp"
         >
           <ShoppingBag className="h-4 w-4" />
           <span className="font-display text-base uppercase leading-none">
-            {mode === "pickup" ? t("Order pickup", "Cueillette") : t("Order delivery", "Livraison")}
+            {!locationId
+              ? t("Options", "Options", "Opciones")
+              : mode === "pickup"
+                ? t("Pickup", "Cueillette", "Recoger")
+                : t("Delivery options", "Options de livraison", "Opciones de entrega")}
           </span>
         </Link>
         {tabs.map((tab) => (

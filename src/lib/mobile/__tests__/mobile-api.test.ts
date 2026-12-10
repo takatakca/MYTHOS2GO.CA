@@ -23,6 +23,14 @@ describe("MontrealHub app catalog", () => {
     expect(catalog.categories.every((c) => c.count > 0)).toBe(true);
   });
 
+  it("includes Spanish names, descriptions and search terms on mobile", () => {
+    const salad = catalog.items.find(i => i.id === "salade-grecque")!;
+    expect(salad.name.es).toBe("Ensalada griega");
+    expect(salad.search).toContain("ensalada griega");
+    expect(catalog.categories.every(c => c.name.es && c.description.es)).toBe(true);
+    expect(catalog.items.every(item => item.name.es && item.description.es)).toBe(true);
+  });
+
   it("uses Mythos hours and only its two active kitchens", () => {
     expect(catalog.kitchens.map(k => k.id)).toEqual(["ndg", "st-leonard"]);
     expect(catalog.kitchens.map(k => k.hours)).toEqual([
