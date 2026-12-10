@@ -203,14 +203,11 @@ const both = (
     orderLinks: stLeonard,
     ...(google.stLeonard ? { googleCid: google.stLeonard } : {}),
   },
-  // Owner, 2026-10-10: every brand is also served at Hochelaga. No store links recorded there yet.
-  { kitchen: "hochelaga", orderLinks: [] },
 ];
 
 const KITCHENS_FR =
-  "dans nos cuisines de Notre-Dame-de-Grâce (NDG), de Saint-Léonard et d’Hochelaga, à Montréal";
-const KITCHENS_EN =
-  "in our kitchens in Notre-Dame-de-Grâce (NDG), Saint-Léonard and Hochelaga, Montréal";
+  "dans nos cuisines de Notre-Dame-de-Grâce (NDG) et de Saint-Léonard, à Montréal";
+const KITCHENS_EN = "in our kitchens in Notre-Dame-de-Grâce (NDG) and Saint-Léonard, Montréal";
 
 export const BRANDS: Brand[] = [
   {
@@ -264,7 +261,6 @@ export const BRANDS: Brand[] = [
           },
         ],
       },
-      { kitchen: "hochelaga", orderLinks: [] },
     ],
     phone: null,
     email: null,
@@ -1496,7 +1492,6 @@ export const BRANDS: Brand[] = [
           },
         ],
       },
-      { kitchen: "hochelaga", orderLinks: [] },
     ],
     phone: null,
     email: null,
@@ -1578,7 +1573,6 @@ export const BRANDS: Brand[] = [
           },
         ],
       },
-      { kitchen: "hochelaga", orderLinks: [] },
     ],
     phone: null,
     email: null,
@@ -1942,7 +1936,8 @@ export function uuidToBase64Url(uuid: string): string {
  * NDG is never shown or linked, owner's order).
  */
 export function listKitchens(site: Brand): KitchenId[] {
-  return site.id === "popoulet" ? ["st-leonard", "hochelaga"] : ["ndg", "st-leonard", "hochelaga"];
+  // Hochelaga is closed (owner): never listed.
+  return site.id === "popoulet" ? ["st-leonard"] : ["ndg", "st-leonard"];
 }
 
 /** The kitchen a site shows first: its own brand's first kitchen, if listed. */

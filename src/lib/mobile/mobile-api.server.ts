@@ -200,7 +200,9 @@ export function mobileCatalog(
       compareAtPrice: o.compareAtPrice ?? null,
     })),
     locations,
-    kitchens: Object.values(KITCHENS).map((k) => ({
+    kitchens: Object.values(KITCHENS)
+      .filter((k) => k.id !== "hochelaga") // closed: never published
+      .map((k) => ({
       id: k.id,
       label: { en: k.labelEn, fr: k.labelFr },
       area: k.area,

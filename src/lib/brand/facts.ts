@@ -85,7 +85,7 @@ export function extraPrice(item: ExtraItem, lang: "fr" | "en"): string {
     .join(" · ");
 }
 
-/** "NDG, Saint-Léonard et Hochelaga" / "NDG, Saint-Léonard and Hochelaga". */
+/** "NDG et Saint-Léonard" / "NDG and Saint-Léonard". */
 export function kitchenNames(brand: Brand, lang: "fr" | "en"): string {
   const names = brand.kitchens.map((k) =>
     lang === "fr"
