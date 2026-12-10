@@ -14,7 +14,10 @@ export function AroundHero() {
 
   const stats = [
     { value: counts.total, label: t("Live profiles", "Profils actifs", "Perfiles activos") },
-    { value: counts.ordering, label: t("Ordering channels", "Canaux de commande", "Canales de pedidos") },
+    {
+      value: counts.ordering,
+      label: t("Ordering channels", "Canaux de commande", "Canales de pedidos"),
+    },
     { value: counts.social, label: t("Social channels", "Réseaux sociaux", "Redes sociales") },
     { value: counts.reviews, label: t("Reviews & listings", "Avis et fiches", "Reseñas y fichas") },
   ];
@@ -23,7 +26,11 @@ export function AroundHero() {
     <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
       <div className="min-w-0">
         <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-          {t("Mythos & Go around the web", "Mythos & Go partout sur le web", "Mythos & Go en internet")}
+          {t(
+            "Mythos & Go around the web",
+            "Mythos & Go partout sur le web",
+            "Mythos & Go en internet",
+          )}
         </p>
         <h1 className="mt-2 font-display text-5xl uppercase leading-[0.85] sm:text-7xl">
           {t(
@@ -70,7 +77,6 @@ export function AroundHero() {
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background via-background/10 to-transparent" />
         </div>
-
       </div>
     </section>
   );
