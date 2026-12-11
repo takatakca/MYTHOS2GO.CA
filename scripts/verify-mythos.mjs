@@ -1,0 +1,150 @@
+// Read-only verification. No cookies, secrets, redirects, orders or form submissions.
+import assert from "node:assert/strict";
+
+const [, , address, expected] = process.argv;
+assert.match(expected ?? "", /^[a-f0-9]{40}$/, "Supply the full deployed Git commit.");
+const site = new URL(address);
+assert.ok(
+  site.protocol === "https:" ||
+    (site.protocol === "http:" && ["localhost", "127.0.0.1"].includes(site.hostname)),
+);
+assert.equal(
+  site.href,
+  site.origin + "/",
+  "Use a bare origin without credentials or query parameters.",
+);
+
+async function read(path, type) {
+  const result = await fetch(new URL(path, site), {
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(12000),
+  });
+  assert.equal(result.status, 200, path);
+  assert.ok(result.headers.get("content-type")?.includes(type), path);
+  return type === "application/json" ? result.json() : result.text();
+}
+
+const health = await read("/healthz", "application/json");
+assert.equal(health.service, "mythos2go");
+assert.equal(health.status, "ok");
+assert.equal(health.commit, expected, "Wrong release on this host");
+assert.equal(health.commitSource, "build", "The revision must be embedded at build time");
+const catalog = await read("/api/mobile/v1/catalog", "application/json");
+assert.deepEqual(catalog.kitchens.map((k) => k.id).sort(), ["ndg", "st-leonard"]);
+for (const kitchen of catalog.kitchens) {
+  assert.deepEqual(kitchen.hours, { opens: "11:00", closes: "23:00" });
+}
+assert.equal(catalog.items.length, 12);
+assert.equal(catalog.categories.length, 7);
+for (const record of [...catalog.items, ...catalog.categories]) {
+  for (const lang of ["fr", "en", "es"]) {
+    assert.ok(record.name[lang]?.trim() && record.description[lang]?.trim(), record.id);
+  }
+}
+// Public prices are checked independently of the build's generated inventory.
+const expectedPrices = {
+  "assiette-gyros": 15.99,
+  "assiette-souvlaki-porc": 16.99,
+  "assiette-souvlaki-poulet": 16.99,
+  "pita-wrap-gyros": 8.49,
+  "pita-wrap-souvlaki-porc": 8.99,
+  "pita-wrap-souvlaki-poulet": 8.99,
+  "trio-12-2-assiettes-deux-brochettes-poulet-ou-porc-2": 39.99,
+  "salade-grecque": 12.49,
+  "poutine-gyros": 9,
+  "pizza-gyros": 11.99,
+  "sous-marin-gyros": 9.35,
+  "2-fromage-feta": 2.79,
+};
+assert.deepEqual(
+  Object.fromEntries(catalog.items.map((item) => [item.id, item.price])),
+  expectedPrices,
+  "NDG price or item mismatch",
+);
+assert.deepEqual(
+  catalog.locations.map((l) => l.kitchen),
+  ["ndg"],
+  "Only NDG has a direct menu",
+);
+assert.match(catalog.locations[0].address, /6280.*Somerled/);
+assert.equal(catalog.locations[0].delivery, false);
+const images = new Set(catalog.items.map((item) => item.image));
+assert.equal(images.size, 12);
+for (const image of images) {
+  const url = new URL(image, site);
+  assert.equal(url.origin, site.origin, "Unexpected image host");
+  assert.ok(!url.username && !url.password && !url.search && !url.hash);
+  assert.match(url.pathname, /^\/[^?#]+\.(?:webp|png|jpe?g)$/i);
+  const asset = await fetch(url, {
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(12000),
+  });
+  assert.equal(asset.status, 200, url.pathname);
+  assert.match(asset.headers.get("content-type") ?? "", /^image\//i, url.pathname);
+  assert.ok((await asset.arrayBuffer()).byteLength > 0, url.pathname);
+}
+assert.equal(catalog.checkout.deliveryFeeCents, null);
+assert.deepEqual(catalog.checkout.deliveryLocationSlugs, []);
+assert.deepEqual(catalog.checkout.deliveryAreas, []);
+const routes = [
+  "/",
+  "/menu",
+  "/order",
+  "/checkout",
+  "/locations/ndg",
+  "/locations/saint-leonard",
+  "/support",
+  "/faq",
+  "/track",
+  "/locations",
+  "/phone-order",
+  "/contact",
+  "/connect",
+  "/help",
+  "/support/order",
+  "/account",
+  "/account/sign-in",
+  "/account/sign-up",
+  "/account/forgot-password",
+  "/around-the-web",
+  "/about",
+  "/offers",
+  "/rewards",
+  "/gift-cards",
+  "/franchise",
+  "/careers",
+];
+for (const path of routes) {
+  const markup = await read(path, "text/html");
+  const body = markup.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  assert.match(body, /<h1[ >]/i, path);
+  assert.doesNotMatch(body, /<footer\b[^>]*>(?:(?!<\/footer>)[\s\S])*?<form\b/i, path);
+  assert.doesNotMatch(body, />\s*uber_eats\s*</i, path);
+  if (path.startsWith("/account")) {
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    assert.doesNotMatch(body, /Accounts open soon|all work right now as a guest/i, path);
+  }
+  if (path === "/locations/saint-leonard" || path === "/around-the-web") {
+    assert.match(body, /href="https:\/\/www\.ubereats\.com\/[^"]*IDyClIHmT96tBOcVimb0tA/, path);
+  }
+  assert.match(markup, /Mythos &amp; Go/i, path);
+  assert.doesNotMatch(
+    markup,
+    /Something went wrong|Cannot read properties of (undefined|null)/i,
+    path,
+  );
+}
+console.log(
+  JSON.stringify({
+    origin: site.origin,
+    commit: expected,
+    commitSource: health.commitSource,
+    renderedPages: routes.length,
+    items: catalog.items.length,
+    photos: images.size,
+    onlineOrderingConfigured: catalog.checkout.onlineOrdering,
+    transactionalProof: false,
+  }),
+);
