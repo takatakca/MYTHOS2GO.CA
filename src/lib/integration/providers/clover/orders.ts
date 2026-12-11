@@ -27,6 +27,7 @@ import {
   taxesFor,
   type CheckoutLineInput,
   type CloverTaxRate,
+  type PricedCloverLine,
 } from "./checkout";
 import {
   cloverCheckoutConfigured,
@@ -62,11 +63,11 @@ function statusFor(locationId: string): CapabilityStatus {
 }
 
 /** Live Clover inventory when a REST token exists, else the committed snapshot. */
-export async function inventoryForCheckout(): Promise<{
+export async function inventoryForCheckout(useCache = true): Promise<{
   inventory: CloverInventory;
   source: "live" | "snapshot";
 }> {
-  const live = await fetchLiveInventory();
+  const live = await fetchLiveInventory(Date.now(), useCache);
   return live
     ? { inventory: live, source: "live" }
     : { inventory: cloverSnapshot, source: "snapshot" };
@@ -145,6 +146,32 @@ export const cloverOrderAdapter: OrderAdapter = {
   }),
 };
 
+/** The order service froze these amounts in cents from the site's own catalog.
+ * Compare the selected components, not just the total. Clover may reorder options. */
+function sameOrderPrices(draft: UniversalOrderDraft, lines: PricedCloverLine[]): boolean {
+  return (
+    draft.lines.length === lines.length &&
+    draft.lines.every((line, index) => {
+      const current = lines[index];
+      if (
+        !current ||
+        line.productId !== current.siteItemId ||
+        (line.externalProductId !== null && line.externalProductId !== current.cloverItemId) ||
+        line.quantity !== current.quantity ||
+        line.unitPrice !== current.basePrice ||
+        line.modifiers.length !== current.options.length
+      )
+        return false;
+
+      return line.modifiers.every((m) =>
+        current.options.some(
+          (o) => o.groupId === m.groupId && o.slug === m.choiceId && o.price === m.priceDelta,
+        ),
+      );
+    })
+  );
+}
+
 interface DraftPricing {
   priced: Extract<ReturnType<typeof priceCloverCart>, { ok: true }>;
   taxRates: CloverTaxRate[];
@@ -162,7 +189,8 @@ async function priceDraft(
   draft: UniversalOrderDraft,
   orderId: string,
 ): Promise<OrderResult<DraftPricing>> {
-  const { inventory, source } = await inventoryForCheckout();
+  // Never reuse a menu fetched before the customer decided to pay.
+  const { inventory, source } = await inventoryForCheckout(false);
   if (cloverEnvironment() === "production" && source !== "live") {
     return orderFailure("provider_unavailable");
   }
@@ -177,6 +205,16 @@ async function priceDraft(
       detail: `${source} menu: ${priced.detail}`,
     });
     return orderFailure(priced.code === "item_unavailable" ? "item_unavailable" : "menu_changed");
+  }
+  if (!sameOrderPrices(draft, priced.lines)) {
+    logIntegrationEvent({
+      provider: "clover",
+      eventType: "checkout.menu_changed",
+      status: "rejected",
+      payloadReference: orderId,
+      detail: "Catalog and Clover line prices or selections differ",
+    });
+    return orderFailure("menu_changed");
   }
   const taxRates = await taxRatesForCheckout();
   const { deliveryFee, tip } = extrasFor(draft);

@@ -34,7 +34,7 @@ jobs:
       # Generate the routes before tsc checks new file-based routes.
       - name: Build Nitro Node server and generate route types
         run: bun run build
-      - name: Verify customer support pages render in the production build
+      - name: Verify the compiled revision, public catalog, photos and 26 customer pages
         shell: bash
         run: |
           set -euo pipefail
@@ -56,6 +56,7 @@ jobs:
               exit 1
             }
           done
+          node scripts/verify-mythos.mjs "$origin" "$(git rev-parse HEAD)"
       - name: Validate TypeScript
         run: bun run typecheck
       - name: Lint

@@ -14,7 +14,7 @@ Cette note actualise les points 2, 3, 7, 10, 11 et 12 de [la liste du 9 décembr
 
 ## Vérification après déploiement
 
-Compiler avec `bun install --frozen-lockfile`, puis `NITRO_PRESET=node-server bun run build`. Fournir `SOURCE_COMMIT` à la compilation avec les 40 caractères du commit réellement livré. Le serveur démarre par `node .output/server/index.mjs`.
+Compiler avec `bun install --frozen-lockfile`, puis `NITRO_PRESET=node-server bun run build`. Fournir `SOURCE_COMMIT` à la compilation avec les 40 caractères du commit réellement livré. Quand le dossier Git est présent, la compilation privilégie la révision extraite par Git. Le serveur démarre par `node .output/server/index.mjs`. Le champ `commitSource` de `/healthz` doit valoir `build`. Une révision fournie seulement au démarrage (`runtime`) ou absente (`unknown`) ne permet pas de certifier la publication.
 
 Une fois l’origine HTTPS confirmée, exécuter dans une copie placée sur la révision déployée
 
@@ -23,6 +23,10 @@ node scripts/verify-mythos.mjs "$PUBLIC_SITE_URL" "$(git rev-parse HEAD)"
 ```
 
 Ce contrôle lit uniquement la santé, le catalogue, les 12 photos et 26 pages publiques. Il compare les 12 prix de base, le rattachement du menu à NDG, les liens Uber Eats de Saint-Léonard et l’absence de formulaire inactif en pied de page. Voir le [rapprochement Clover](RAPPROCHEMENT-MYTHOS-2026-12-10.md) pour les différences à confirmer avant ouverture. Une redirection, un mauvais service, une version différente ou un contrat de menu incohérent font échouer le contrôle. Le résultat ne prouve ni le paiement, ni le fonctionnement du transporteur, ni la remise de courriels. Revoir les critères du script si les tarifs, le catalogue ou la couverture de livraison approuvés changent.
+
+## Validation du prix avant une demande de paiement
+
+Le serveur relit l’inventaire Clover sans réutiliser le cache de consultation au moment de préparer le paiement. Il compare les montants en cents de chaque article et de chaque choix sélectionné au panier que le serveur a reconstruit. Un écart, même compensé sur une autre ligne, interrompt la demande par carte ou Interac. En production, une lecture indisponible empêche aussi la demande. Ces vérifications ne tranchent ni l’adresse du marchand ni les différences entre canaux relevées dans le rapprochement.
 
 ## Contrôle manuel sans envoi
 

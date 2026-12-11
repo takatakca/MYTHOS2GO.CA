@@ -29,6 +29,7 @@ const health = await read("/healthz", "application/json");
 assert.equal(health.service, "mythos2go");
 assert.equal(health.status, "ok");
 assert.equal(health.commit, expected, "Wrong release on this host");
+assert.equal(health.commitSource, "build", "The revision must be embedded at build time");
 const catalog = await read("/api/mobile/v1/catalog", "application/json");
 assert.deepEqual(catalog.kitchens.map((k) => k.id).sort(), ["ndg", "st-leonard"]);
 for (const kitchen of catalog.kitchens) {
@@ -139,6 +140,7 @@ console.log(
   JSON.stringify({
     origin: site.origin,
     commit: expected,
+    commitSource: health.commitSource,
     renderedPages: routes.length,
     items: catalog.items.length,
     photos: images.size,

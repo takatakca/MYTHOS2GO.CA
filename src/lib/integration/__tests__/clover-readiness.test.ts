@@ -102,6 +102,18 @@ describe("Clover payment safety gate", () => {
     expect(network).toHaveBeenCalledTimes(12);
   });
 
+  it("bypasses the five-minute cache at submission and never returns stale data on failure", async () => {
+    liveCredentials();
+    const network = vi.fn(async () => Response.json({ elements: [] }));
+    vi.stubGlobal("fetch", network);
+    expect(await fetchLiveInventory(1000)).not.toBeNull();
+    expect(await fetchLiveInventory(1100)).not.toBeNull();
+    expect(network).toHaveBeenCalledTimes(3);
+    network.mockImplementation(async () => Response.json({}, { status: 503 }));
+    expect(await fetchLiveInventory(1200, false)).toBeNull();
+    expect(network).toHaveBeenCalledTimes(6);
+  });
+
   it("never starts real production charges with an in-memory order store", () => {
     credentials();
     vi.stubEnv("CLOVER_ENV", "production");

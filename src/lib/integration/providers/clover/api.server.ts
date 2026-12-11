@@ -79,10 +79,13 @@ function merchantScope(): string | null {
 let inventoryCache: { scope: string; at: number; value: CloverInventory } | null = null;
 
 /** Today's Clover menu (same rules as the snapshot), or null without a REST token or when Clover does not answer. */
-export async function fetchLiveInventory(now = Date.now()): Promise<CloverInventory | null> {
+export async function fetchLiveInventory(
+  now = Date.now(),
+  useCache = true,
+): Promise<CloverInventory | null> {
   const scope = merchantScope();
   if (!scope) return null;
-  if (inventoryCache?.scope === scope && now - inventoryCache.at < CACHE_MS) {
+  if (useCache && inventoryCache?.scope === scope && now - inventoryCache.at < CACHE_MS) {
     return inventoryCache.value;
   }
   const [items, modifierGroups, categories] = await Promise.all([

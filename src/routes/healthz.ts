@@ -9,12 +9,13 @@ export const Route = createFileRoute("/healthz")({
   server: {
     handlers: {
       GET: async () => {
-        // Coolify can supply the deployed revision only to the running container.
+        // Preserve runtime metadata for diagnosis without treating it as proof of the build.
         const runtime = process.env["SOURCE_COMMIT"]?.trim();
         const commit =
           __PPP_BUILD_COMMIT__ ?? (runtime && /^[a-f0-9]{40}$/i.test(runtime) ? runtime : null);
+        const commitSource = __PPP_BUILD_COMMIT__ ? "build" : commit ? "runtime" : "unknown";
         return Response.json(
-          { status: "ok", service: "mythos2go", commit },
+          { status: "ok", service: "mythos2go", commit, commitSource },
           {
             headers: {
               "Cache-Control": "no-store",
