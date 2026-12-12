@@ -1,0 +1,22 @@
+# Mythos & Go — déploiement opérateur dédié et preuves LIVE (12 décembre 2026)
+
+## État confirmé en lecture seule
+
+- Repo : `takatakca/MYTHOS2GO.CA`, PR nº 1 brouillon. Candidat au début de la relève : `f74f660f6931bb46fc10b4f893352cb7879ca9f8` ; [CI nº 25](https://github.com/takatakca/MYTHOS2GO.CA/actions/runs/48684938891) verte 2/2, 324 tests applicatifs + 14 PostgreSQL et contrôle compilé 26 pages/12 produits/12 images. Ce n'est **pas** une validation en production.
+- [Google Public DNS](https://dns.google/resolve?name=mythos.pppmtl.com&type=A) : `mythos.pppmtl.com`, `mythosgo.ca`, `mythos2go.ca` NXDOMAIN. `pppmtl.com` et `coolify.takatak.ca` résolvent vers VPS2 `209.145.49.63`.
+- [Coolify](https://coolify.takatak.ca/api/v1/health) : santé HTTP 200. `/api/v1/applications` HTTP 401 « Unauthenticated », écran /login, aucun UUID Mythos prouvé. Le connecteur navigateur exige le contexte navigateur d'origine. Le jeton historique Coolify est indiqué révoqué dans le registre de l'hébergement.
+- [PPP parent](https://pppmtl.com/healthz) : HTTP 200, service `pppmtl`, commit `d937aaeb39fb81eec41836eb3ce7c4aa5e5bb839`. **Ne jamais utiliser ou modifier son application Coolify pour le clone Mythos.**
+- [Clover public NDG](https://6280.cloveronline.com/menu/all) : affichage « On2GO.ca, 6284 Avenue Somerled », mais le dossier Mythos indique le 6280. Les plats publics existent ; la PR dispose de 56 choix supplémentaires non prouvés dans cette vitrine. Saint-Léonard possède une fiche Uber Eats publique au 5839 rue Jean-Talon Est, sans preuve de caisse directe.
+
+## Travail opérationnel possible dans un accès Coolify authentifié
+
+1. **Identifier** une application *distincte* dont la source GitHub est exactement `takatakca/MYTHOS2GO.CA` : UUID, projet, environnement, serveur, branche, domaine et port. Si inexistante, créer une nouvelle **application Web dynamique**, sur un domaine de prévisualisation isolé ; ne pas écraser l'application `pppmtl` ni réaffecter son DNS.
+2. **Construire** avec Bun depuis `bun.lock` : `bun install --frozen-lockfile`, `NITRO_PRESET=node-server bun run build`, `node .output/server/index.mjs`. Le repo propose `nixpacks.toml`, `.nvmrc` (Node 24), script `start` ; port `3000`, `PORT=3000`, `HOST=0.0.0.0`. Vérifier le plan d'image Nixpacks sur VPS2 : ce fichier de configuration n'a PAS encore été testé dans Coolify. Désactiver le mode Static/SPA.
+3. **Isoler** les données : `PUBLIC_SITE_URL` = URL HTTPS réelle du nouvel hôte, `SOURCE_COMMIT` = SHA source construit, `PPP_TENANT_ID=mythosgo` uniquement si le routage est prouvé. Vérifier PostgreSQL avec rôle limité, SMTP et marchand Clover NDG avant ouverture. Matt saisit dans le panneau sécurisé les valeurs de secrets, codes, signatures, paiements ; **ne jamais enregistrer ni demander ces valeurs dans GitHub/Drive/chat**. Garder commande directe et livraison désactivées jusqu'à la preuve opérationnelle et commerciale.
+4. **Tester le staging LIVE** en lecture seule : `/healthz` doit renvoyer `status:ok`, `service:mythos2go`, SHA du build et `commitSource:build`. Ensuite `/api/mobile/v1/catalog` (12 plats/7 catégories/deux cuisines, NDG seul menu direct), 12 images et 26 routes. Exécuter `node scripts/verify-mythos.mjs https://<hote-staging>/ <sha-complet>` depuis le commit déployé, sans soumettre de formulaire, commande ni paiement.
+5. **DNS seulement après identification de la cible.** Avec la zone DNS réellement propriétaire, créer `A mythos.pppmtl.com` vers le serveur vérifié *si ce sous-domaine est retenu*, puis configurer le même host dans Coolify, HTTPS, certificats, redirections et la variable d'origine. Ne pas toucher aux MX, SPF, DKIM, DMARC ni aux enregistrements des autres applications. Vérifier via deux résolveurs, puis relancer le script contre le HTTPS public. Les domaines `.ca` manquants ne sont pas supposés achetés.
+6. **100 % LIVE** exige en plus la preuve du marchand, des 56 choix, du menu Saint-Léonard, frais/secteurs de livraison, PostgreSQL/SMTP réels, transactions/notifications correctement autorisées, contenus FR/EN/ES et visuels officiels. Sans preuve, indiquer **NON FINALISÉ** ; aucun courriel « TERMINÉ ».
+
+**Règles** : opérateur Taktak habilité aux gestes techniques, Matt seulement pour paiement, code, signature et secret qu'il saisit lui-même. Aucun RESET. Aucun courriel. Ne jamais réutiliser le service parent PPP.
+
+— **Signé Taktak, opérateur, 12 décembre 2026**

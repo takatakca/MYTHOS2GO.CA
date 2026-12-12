@@ -1,4 +1,7 @@
-# Blocages — MYTHOS2GO (état au 2026-12-09)
+# Blocages — MYTHOS2GO (historique du 9 décembre 2026)
+
+> **État actuel, 12 décembre 2026** : Taktak est autorisé par Matt à opérer le DNS, le déploiement et la configuration ; seuls paiement, code, signature et saisie de secret restent des gestes Matt. Le panneau Coolify répond HTTP 200, mais l'inventaire exige une authentification (401). L'application Mythos dédiée n'est pas identifiée, et `mythos.pppmtl.com`, `mythosgo.ca` et `mythos2go.ca` restent NXDOMAIN. La CI nº 25 du SHA `f74f660f` est verte 2/2 (338 tests), sans déploiement public. **La livraison directe et ses anciens frais PPP de 5 $ ont déjà été retirés du parcours** ; le point 10 ci-dessous est historique, non un état du code courant. La caisse attend la vérification du marchand NDG et de ses options. Voir [le guide de relève opérateur](DEPLOIEMENT-OPERATEUR-2026-12-12.md).
+
 
 Ce fichier liste ce qui ne peut PAS être terminé sans une décision, un fichier ou un paiement de Matt.
 Aucune de ces valeurs n'a été devinée ni inventée. Aucun achat n'a été fait.
