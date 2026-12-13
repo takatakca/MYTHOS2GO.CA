@@ -20,3 +20,11 @@
 **Règles** : opérateur Taktak habilité aux gestes techniques, Matt seulement pour paiement, code, signature et secret qu'il saisit lui-même. Aucun RESET. Aucun courriel. Ne jamais réutiliser le service parent PPP.
 
 — **Signé Taktak, opérateur, 12 décembre 2026**
+
+## Variante Dockerfile à certifier dans la CI — 13 décembre 2026
+
+Le dépôt propose désormais un `Dockerfile` multi-étapes indépendant de Nixpacks : Bun 1.4.5 (version du run nº 26) pour la compilation, Node 24 pour l'exécution sous l'utilisateur non-root `node`, port 3000 et healthcheck HTTP local. `.dockerignore` exclut les secrets locaux, Git et les anciens artefacts. Construire uniquement le dépôt Mythos, jamais l'application PPP. Fournir au build l'argument `SOURCE_COMMIT` contenant les 40 caractères du commit réellement extrait. La construction échoue si ce SHA est absent ou invalide ; la révision est embarquée dans l'artefact et dans le label OCI. Le build Docker n'utilise pas un secret, et aucun registre ou déploiement n'est déclenché par la CI.
+
+Le travail CI « Dedicated Mythos container build and read-only smoke » vérifie la révision réelle de la PR (et non le commit de merge synthétique), le runtime non-root, le healthcheck, 26 pages et le catalogue (12 articles et 12 images), et refuse un démarrage avec commandes directes actives sans configuration. Une fausse révision fournie uniquement au runtime ne doit pas masquer la révision compilée. Ne déclarer cette variante validée qu'après succès de ce travail GitHub Actions. Cela ne prouve ni l'application Coolify dédiée ni un DNS ni PostgreSQL/SMTP/Clover LIVE.
+
+Quand l'accès opérateur sera effectivement disponible sans approbation de site dans ce fil : confirmer UUID/source et environnement de l'application dédiée, puis utiliser le build Dockerfile avec SHA exact, port 3000 et les seuls paramètres runtime nécessaires. Construire/tester une origine temporaire dédiée avant toute modification DNS. Garder la commande directe désactivée tant que les connexions marchandes ne sont pas prouvées. Aucun paiement, courriel, achat, déconnexion, RESET ou modification PPP.

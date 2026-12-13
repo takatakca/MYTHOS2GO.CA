@@ -64,6 +64,55 @@ jobs:
       - name: Test security, order, brand and integration behavior
         run: bun run test
 
+  container-smoke:
+    name: Dedicated Mythos container build and read-only smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout the actual candidate source revision (not the synthetic PR merge)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build isolated Docker image without publishing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          docker build --build-arg SOURCE_COMMIT="$sha" --tag "mythos-ci:$sha" .
+          test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "mythos-ci:$sha")" = "$sha"
+          test "$(docker image inspect --format '{{ .Config.User }}' "mythos-ci:$sha")" = "node"
+      - name: Prove image revision, health, catalog, photos, routes and disabled direct ordering
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          name=mythos-ci-container
+          origin=http://127.0.0.1:4186
+          trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+          # Deliberately supply a different runtime SHA to detect a false release proof.
+          # No live DB, merchant, SMTP or payment secrets are provided.
+          docker run --detach --rm --name "$name" \
+            --publish 127.0.0.1:4186:3000 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            -e SOURCE_COMMIT=0000000000000000000000000000000000000000 \
+            "mythos-ci:$sha"
+          if ! curl -fsS --retry 30 --retry-connrefused --retry-delay 1 "$origin/healthz" >/dev/null; then
+            docker logs "$name" || true
+            exit 1
+          fi
+          test "$(docker exec "$name" id -u)" != "0"
+          node scripts/verify-mythos.mjs "$origin" "$sha"
+          node --input-type=module -e 'import assert from "node:assert/strict"; const r=await fetch("http://127.0.0.1:4186/api/mobile/v1/catalog"); assert.equal(r.status,200); const c=await r.json(); assert.equal(c.checkout.onlineOrdering,false,"Direct ordering must remain disabled without verified credentials"); console.log("Direct ordering disabled: PASS");'
+          for n in $(seq 1 20); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' "$name")
+            if [ "$status" = healthy ]; then break; fi
+            if [ "$status" = unhealthy ]; then docker logs "$name"; exit 1; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' "$name")" = healthy
+          echo "Dedicated Mythos Docker health and non-root runtime: PASS"
+
   database-isolation:
     name: PostgreSQL schema and tenant isolation
     runs-on: ubuntu-latest
