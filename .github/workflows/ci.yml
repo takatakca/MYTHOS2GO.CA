@@ -92,12 +92,26 @@ jobs:
           trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
           # Deliberately supply a different runtime SHA to detect a false release proof.
           # No live DB, merchant, SMTP or payment secrets are provided.
-          docker run --detach --rm --name "$name" \
+          docker run --detach --name "$name" \
             --publish 127.0.0.1:4186:3000 \
             --cap-drop ALL --security-opt no-new-privileges \
             -e SOURCE_COMMIT=0000000000000000000000000000000000000000 \
             "mythos-ci:$sha"
-          if ! curl -fsS --retry 30 --retry-connrefused --retry-delay 1 "$origin/healthz" >/dev/null; then
+          # Docker's port forwarding can reset early connections before Node is listening.
+          # Retry every transient startup error, while retaining a failed container for logs.
+          ready=false
+          for n in $(seq 1 45); do
+            if curl -fsS --max-time 2 "$origin/healthz" >/dev/null 2>&1; then
+              ready=true
+              break
+            fi
+            if [ "$(docker inspect --format '{{.State.Running}}' "$name" 2>/dev/null)" != true ]; then
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            docker inspect --format '{{.State.Status}}: {{.State.Error}} (exit {{.State.ExitCode}})' "$name" || true
             docker logs "$name" || true
             exit 1
           fi
