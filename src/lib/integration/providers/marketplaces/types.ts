@@ -1,8 +1,8 @@
 import type { IntegrationProviderId } from "@/lib/integration/core/contracts";
 
 /**
- * A delivery marketplace as Mythos & Go sees it: a storefront link plus the engine
- * that would synchronise menu and orders with it. Mythos & Go itself never calls a
+ * A delivery marketplace as PPP sees it: a storefront link plus the engine
+ * that would synchronise menu and orders with it. PPP itself never calls a
  * marketplace API.
  */
 export interface MarketplaceChannel {

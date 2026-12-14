@@ -2,7 +2,6 @@ import {
   categories as staticCategories,
   locations as staticLocations,
   menuItems as staticItems,
-  catalogItems,
   offers as staticOffers,
   type Lang,
   type Location,
@@ -40,10 +39,7 @@ export interface MenuRepository {
   getCategories(locationId: string | null): MenuCategory[];
   getItems(locationId: string | null): MenuItem[];
   getItemsInCategory(categoryId: string, locationId: string | null): MenuItem[];
-  /** An item sold on THIS site (the home brand's dishes only): the only lookup orders may use. */
   getItem(itemId: string): MenuItem | null;
-  /** Any item of the shared catalog (sister-brand pages only; never for ordering here). */
-  getCatalogItem(itemId: string): MenuItem | null;
   getModifierGroups(itemId: string): ModifierGroup[];
   getCollections(): MenuCollection[];
   getPopularItems(locationId: string | null, limit?: number): MenuItem[];
@@ -93,22 +89,21 @@ export const staticMenuRepository: MenuRepository = {
   getItemsInCategory: (categoryId, locationId) =>
     availableItems(locationId).filter((i) => i.categoryId === categoryId),
   getItem: (itemId) => staticItems.find((i) => i.id === itemId) ?? null,
-  getCatalogItem: (itemId) => catalogItems.find((i) => i.id === itemId) ?? null,
   getModifierGroups: (itemId) => staticItems.find((i) => i.id === itemId)?.modifierGroups ?? [],
   getCollections: () => [
     {
       id: "most-ordered",
       labelEn: "Most ordered",
       labelFr: "Les plus commandés",
-      itemIds: mostOrderedItemIds.filter((id) => staticItems.some((i) => i.id === id)),
+      itemIds: mostOrderedItemIds,
     },
-    ...(featuredItemIds.some((id) => staticItems.some((i) => i.id === id))
+    ...(featuredItemIds.length > 0
       ? [
           {
             id: "featured",
             labelEn: "Featured",
             labelFr: "En vedette",
-            itemIds: featuredItemIds.filter((id) => staticItems.some((i) => i.id === id)),
+            itemIds: featuredItemIds,
           },
         ]
       : []),

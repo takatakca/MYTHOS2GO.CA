@@ -1,33 +1,34 @@
-import { photo_storefront } from "@/config/brand-photos";
 import { Link } from "@tanstack/react-router";
 import { Bike, MapPin, Mic, Search, ShoppingBag, Star } from "lucide-react";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { canOrder } from "@/config/locations";
 import { menuRepository } from "@/lib/menu-repository";
 import { getDiscountedItems } from "@/lib/promotions";
 import { localizedName } from "@/lib/search";
 import { MenuItemImage } from "@/components/menu/menu-item-image";
 import { orderSearch } from "@/lib/order-links";
 import { track } from "@/lib/analytics";
+import { pppBusiness } from "@/config/business";
 import { usePointerDepth } from "@/components/motion/reveal";
 
 const cravings = [
-  { en: "Gyros", fr: "Gyros", es: "Gyros" },
-  { en: "Souvlaki", fr: "Souvlaki", es: "Souvlaki" },
-  { en: "Pita", fr: "Pita", es: "Pita" },
-  { en: "Greek salad", fr: "Salade grecque", es: "Ensalada griega" },
   { en: "Poutine", fr: "Poutine", es: "Poutine" },
+  { en: "Chicken", fr: "Poulet", es: "Pollo" },
+  { en: "Pizza", fr: "Pizza", es: "Pizza" },
+  { en: "Shawarma", fr: "Shawarma", es: "Shawarma" },
+  { en: "Burger", fr: "Burger", es: "Hamburguesa" },
+  { en: "Combos", fr: "Combos", es: "Combos" },
 ];
 
 export function Hero() {
   const { lang, mode, setMode, openSearch, openLocationSheet, openOrderSheet, locationId, t } =
     usePPP();
-  const location = useSelectedRestaurantLocation();
+  const selectedRestaurant = useSelectedRestaurantLocation();
+  const directOrderAvailable = canOrder(selectedRestaurant);
   const { containerRef, layer } = usePointerDepth(14);
-  const popular = locationId ? menuRepository.getPopularItems(locationId, 3) : [];
-  const dishes = locationId ? menuRepository.getItems(locationId) : [];
-  const showcase = [...new Set([...popular, ...dishes])].slice(0, 3);
+  const showcase = menuRepository.getPopularItems(locationId, 3);
   const topDeal = getDiscountedItems(locationId, 1)[0];
-  const itemCount = dishes.length;
+  const itemCount = menuRepository.getItems(locationId).length;
   const [starA, starB, starC] = showcase;
 
   return (
@@ -55,13 +56,11 @@ export function Hero() {
         <div className="grid gap-4 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-8">
           <div className="min-w-0">
             <p className="rise-in flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              <span>
-                {location.neighborhood} · {location.address}
-              </span>
-              {location.google.rating != null && (
+              <span>{pppBusiness.neighbourhood} · 6280 Somerled</span>
+              {pppBusiness.googleProfile.rating != null && (
                 <span className="inline-flex items-center gap-1 text-muted-foreground">
                   <Star className="h-3 w-3 fill-current text-accent" />
-                  {location.google.rating.toFixed(1)}
+                  {pppBusiness.googleProfile.rating.toFixed(1)}
                 </span>
               )}
             </p>
@@ -70,57 +69,81 @@ export function Hero() {
                 {t("Craving", "Envie de", "¿Se te antoja")}
               </span>
               <span className="line-rise block" style={{ animationDelay: "170ms" }}>
-                <span className="text-flame">{t("Mythos & Go?", "Mythos & Go?")}</span>
+                <span className="text-flame">{t("PPP?", "PPP?")}</span>
               </span>
             </h1>
             <p
               className="line-rise mt-1.5 max-w-xl text-xs text-muted-foreground sm:text-sm"
               style={{ animationDelay: "280ms" }}
             >
-              {locationId
-                ? t(
-                    `Explore the NDG menu — ${itemCount} dishes, including gyros, souvlaki and Greek salad.`,
-                    `Découvrez les ${itemCount} plats du menu de NDG, dont les gyros, le souvlaki et la salade grecque.`,
-                    `Descubre los ${itemCount} platos del menú de NDG, como gyros, souvlaki y ensalada griega.`,
-                  )
-                : t(
-                    "Call the Saint-Léonard kitchen for the menu and prices, or check Uber Eats.",
-                    "Appelez la cuisine de Saint-Léonard pour connaître le menu et les prix ou consultez Uber Eats.",
-                    "Llama a la cocina de Saint-Léonard para consultar el menú y los precios o visita Uber Eats.",
-                  )}
+              {t(
+                `Chicken · pizza · poutine, from our NDG kitchen — ${itemCount} items, pickup or delivery.`,
+                `Poulet · pizza · poutine, de notre cuisine NDG — ${itemCount} articles, cueillette ou livraison.`,
+                `Pollo, pizza y poutine de nuestra cocina en NDG. Elige entre ${itemCount} artículos para recoger o recibir a domicilio.`,
+              )}
             </p>
 
             {/* Mobile campaign strip — real product, real price, no wasted height */}
-            {topDeal && (
-              <Link
-                to="/order"
-                search={orderSearch({ item: topDeal.item.id })}
-                className="press-tap food-motion zoom-reveal mt-3 flex items-stretch gap-3 border border-primary/60 bg-card lg:hidden"
-              >
-                <MenuItemImage
-                  src={topDeal.item.image}
-                  alt={localizedName(topDeal.item, lang)}
-                  size="compact"
-                  priority
-                />
-                <span className="min-w-0 flex-1 py-2 pr-3">
-                  <span className="sale-pop inline-block origin-left bg-primary px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-widest text-primary-foreground">
-                    −{topDeal.percent}% {t("off", "de rabais")}
-                  </span>
-                  <span className="mt-1 line-clamp-1 block font-display text-lg uppercase leading-tight">
-                    {localizedName(topDeal.item, lang)}
-                  </span>
-                  <span className="mt-0.5 flex items-baseline gap-2">
-                    <span className="price-in font-display text-2xl leading-none text-flame">
-                      ${(topDeal.item.price as number).toFixed(2)}
+            {topDeal &&
+              (directOrderAvailable ? (
+                <Link
+                  to="/order"
+                  search={orderSearch({ item: topDeal.item.id })}
+                  className="press-tap food-motion zoom-reveal mt-3 flex items-stretch gap-3 border border-primary/60 bg-card lg:hidden"
+                >
+                  <MenuItemImage
+                    src={topDeal.item.image}
+                    alt={localizedName(topDeal.item, lang)}
+                    size="compact"
+                    priority
+                  />
+                  <span className="min-w-0 flex-1 py-2 pr-3">
+                    <span className="sale-pop inline-block origin-left bg-primary px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-widest text-primary-foreground">
+                      −{topDeal.percent}% {t("off", "de rabais", "de descuento")}
                     </span>
-                    <span className="text-xs text-muted-foreground line-through">
-                      ${(topDeal.item.compareAtPrice as number).toFixed(2)}
+                    <span className="mt-1 line-clamp-1 block font-display text-lg uppercase leading-tight">
+                      {localizedName(topDeal.item, lang)}
+                    </span>
+                    <span className="mt-0.5 flex items-baseline gap-2">
+                      <span className="price-in font-display text-2xl leading-none text-flame">
+                        ${(topDeal.item.price as number).toFixed(2)}
+                      </span>
+                      <span className="text-xs text-muted-foreground line-through">
+                        ${(topDeal.item.compareAtPrice as number).toFixed(2)}
+                      </span>
                     </span>
                   </span>
-                </span>
-              </Link>
-            )}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openOrderSheet}
+                  className="press-tap food-motion zoom-reveal mt-3 flex w-full items-stretch gap-3 border border-primary/60 bg-card text-left lg:hidden"
+                >
+                  <MenuItemImage
+                    src={topDeal.item.image}
+                    alt={localizedName(topDeal.item, lang)}
+                    size="compact"
+                    priority
+                  />
+                  <span className="min-w-0 flex-1 py-2 pr-3">
+                    <span className="sale-pop inline-block origin-left bg-primary px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-widest text-primary-foreground">
+                      −{topDeal.percent}% {t("off", "de rabais", "de descuento")}
+                    </span>
+                    <span className="mt-1 line-clamp-1 block font-display text-lg uppercase leading-tight">
+                      {localizedName(topDeal.item, lang)}
+                    </span>
+                    <span className="mt-0.5 flex items-baseline gap-2">
+                      <span className="price-in font-display text-2xl leading-none text-flame">
+                        ${(topDeal.item.price as number).toFixed(2)}
+                      </span>
+                      <span className="text-xs text-muted-foreground line-through">
+                        ${(topDeal.item.compareAtPrice as number).toFixed(2)}
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              ))}
 
             {/* Order terminal — search, voice, mode and location on first screen */}
             <div
@@ -132,8 +155,8 @@ export function Hero() {
                   {(["pickup", "delivery"] as const).map((m) => (
                     <button
                       key={m}
-                      aria-pressed={mode === m}
                       onClick={() => setMode(m)}
+                      aria-pressed={mode === m}
                       className={`press-tap inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[0.62rem] font-bold uppercase tracking-widest transition-colors focus-ppp ${
                         mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"
                       }`}
@@ -155,67 +178,71 @@ export function Hero() {
                 >
                   <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
                   <span className="truncate text-[0.65rem] font-bold uppercase tracking-widest">
-                    {location.neighborhood}
+                    {selectedRestaurant.neighborhood}
                   </span>
                 </button>
               </div>
 
-              {locationId && (
-                <>
-                  <button
-                    onClick={() => openSearch()}
-                    className="press-tap mt-2 flex w-full items-center gap-3 border border-border bg-card px-3 py-3 text-left transition-colors hover:border-primary focus-ppp"
-                  >
-                    <Search className="h-4.5 w-4.5 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-                      {t(
-                        "Search or say “gyros”, “poutine”…",
-                        "Cherchez ou dites « gyros », « poutine »…",
-                        "Busca o di «gyros», «poutine»…",
-                      )}
-                    </span>
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground">
-                      <Mic className="h-4 w-4" />
-                    </span>
-                  </button>
-
-                  <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto">
-                    {cravings.map((c) => (
-                      <button
-                        key={c.en}
-                        onClick={() => {
-                          track("quick_craving_selected", { craving: c.en });
-                          openSearch(c[lang]);
-                        }}
-                        className="shrink-0 border border-border px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp"
-                      >
-                        {c[lang]}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
               <button
-                onClick={openOrderSheet}
-                type="button"
-                className="cta-glow cta-motion press-tap mt-2 flex w-full items-center justify-center gap-2 bg-primary py-3 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp lg:py-3.5 lg:text-2xl"
+                onClick={() => openSearch()}
+                className="press-tap mt-2 flex w-full items-center gap-3 border border-border bg-card px-3 py-3 text-left transition-colors hover:border-primary focus-ppp"
               >
-                {mode === "delivery"
-                  ? t("Delivery options", "Options de livraison", "Opciones de entrega")
-                  : t("Pickup options", "Options de cueillette", "Opciones de recogida")}
+                <Search className="h-4.5 w-4.5 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                  {t(
+                    "Search or say “poutine”, “taouk”…",
+                    "Cherchez ou dites « poutine », « taouk »…",
+                    "Busca o di «poutine», «taouk»…",
+                  )}
+                </span>
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground">
+                  <Mic className="h-4 w-4" />
+                </span>
               </button>
+
+              <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto">
+                {cravings.map((c) => (
+                  <button
+                    key={c.en}
+                    onClick={() => {
+                      track("quick_craving_selected", { craving: c.en });
+                      openSearch(lang === "fr" ? c.fr : c.en);
+                    }}
+                    className="shrink-0 border border-border px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp"
+                  >
+                    {c[lang]}
+                  </button>
+                ))}
+              </div>
+
+              {directOrderAvailable ? (
+                <Link
+                  to="/order"
+                  search={orderSearch()}
+                  className="cta-glow cta-motion press-tap mt-2 flex w-full items-center justify-center gap-2 bg-primary py-3 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp lg:py-3.5 lg:text-2xl"
+                >
+                  {mode === "pickup"
+                    ? t("Start pickup order", "Commander en cueillette", "Pedir para recoger")
+                    : t("Start delivery order", "Commander en livraison", "Pedir a domicilio")}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openOrderSheet}
+                  className="cta-glow cta-motion press-tap mt-2 flex w-full items-center justify-center gap-2 bg-primary py-3 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp lg:py-3.5 lg:text-2xl"
+                >
+                  {t(
+                    "View this location's options",
+                    "Voir les options de cette succursale",
+                    "Ver las opciones de esta sucursal",
+                  )}
+                </button>
+              )}
             </div>
           </div>
 
           {/* Layered advertising composition — desktop only, real products */}
           <div className="relative hidden h-[30rem] lg:block">
-            {!locationId && (
-              <img
-                alt=""
-                src={photo_storefront}
-                className="absolute inset-0 h-full w-full rounded-full object-cover"
-              />
-            )}
             {starA && (
               <Link
                 to="/order"

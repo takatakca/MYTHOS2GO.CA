@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AuthShell, GuestAccountPage } from "@/components/account/auth-shell";
+import { AuthShell } from "@/components/account/auth-shell";
 import { GoogleButton } from "@/components/auth/google-button";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth-flags";
 import { Field, PasswordField } from "@/components/account/field";
@@ -15,27 +15,20 @@ export const Route = createFileRoute("/account_/sign-in")({
   }),
   head: () => ({
     meta: [
-      { title: backendEnabled ? "Sign in | Mythos & Go" : "My account | Mythos & Go" },
+      { title: "Sign in to PPP | PPP Pizzeria NDG" },
       {
         name: "description",
-        content:
-          "Check Mythos & Go account availability or find your restaurant's hours, menu and phone number.",
+        content: "Sign in to your PPP account to reorder faster from PPP Pizzeria Montreal in NDG.",
       },
-      {
-        property: "og:title",
-        content: backendEnabled ? "Sign in | Mythos & Go" : "My account | Mythos & Go",
-      },
-      {
-        property: "og:description",
-        content: "Check account availability and contact your Mythos & Go restaurant.",
-      },
+      { property: "og:title", content: "Sign in to PPP" },
+      { property: "og:description", content: "Reorder faster with your PPP account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/account/sign-in") }],
   }),
-  component: backendEnabled ? SignInPage : GuestAccountPage,
+  component: SignInPage,
 });
 
 function SignInPage() {
@@ -60,20 +53,45 @@ function SignInPage() {
     if (!result.ok) setNotice(result.message);
   }
 
+  // Accounts are not open yet (TAKATAK identity API pending). Never show a
+  // form that cannot succeed: point people to guest ordering instead.
+  if (!backendEnabled) {
+    return (
+      <AuthShell
+        eyebrow={t("PPP customer account", "Compte client PPP")}
+        title={t("Accounts open soon", "Comptes bientôt ouverts")}
+      >
+        <div className="rise-in border border-border bg-card p-5">
+          <p className="text-sm text-muted-foreground">
+            {t(
+              "You don't need an account: ordering, pickup and delivery all work right now as a guest.",
+              "Pas besoin de compte : la commande, la cueillette et la livraison fonctionnent déjà sans compte.",
+            )}
+          </p>
+          <Link
+            to="/order"
+            className="press-tap mt-4 inline-flex bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+          >
+            {t("Order now", "Commander")}
+          </Link>
+        </div>
+      </AuthShell>
+    );
+  }
+
   return (
     <AuthShell
-      eyebrow={t("Welcome back", "Content de vous revoir", "Te damos la bienvenida")}
+      eyebrow={t("Welcome back", "Content de vous revoir")}
       title={
         <>
-          {t("Sign in to", "Connectez-vous à", "Inicia sesión en")}
+          {t("Sign in to", "Connectez-vous à")}
           <br />
-          <span className="text-flame">Mythos & Go</span>
+          <span className="text-flame">PPP</span>
         </>
       }
       intro={t(
         `After signing in you'll return to ${returnTo}.`,
         `Après la connexion, vous reviendrez à ${returnTo}.`,
-        `Después de iniciar sesión volverás a ${returnTo}.`,
       )}
     >
       {GOOGLE_SIGN_IN_ENABLED && (
@@ -81,42 +99,25 @@ function SignInPage() {
           <GoogleButton className="mb-1" />
           <div className="my-3 flex items-center gap-3 text-[0.65rem] uppercase tracking-widest text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
-            {t("or", "ou", "o")}
+            {t("or", "ou")}
             <span className="h-px flex-1 bg-border" />
           </div>
         </>
       )}
       <form onSubmit={submit} className="grid gap-3" noValidate>
         <Field
-          label={t("Email", "Courriel", "Correo electrónico")}
+          label={t("Email", "Courriel")}
           type="email"
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          {...(touched && emailError(email)
-            ? {
-                error: t(
-                  "Enter a valid email address.",
-                  "Entrez une adresse courriel valide.",
-                  "Escribe un correo electrónico válido.",
-                ),
-              }
-            : {})}
+          {...(touched && emailError(email) ? { error: emailError(email) } : {})}
         />
         <PasswordField
-          label={t("Password", "Mot de passe", "Contraseña")}
+          label={t("Password", "Mot de passe")}
           value={password}
           onValueChange={setPassword}
           autoComplete="current-password"
-          {...(touched && !password
-            ? {
-                error: t(
-                  "Enter your password.",
-                  "Entrez votre mot de passe.",
-                  "Escribe tu contraseña.",
-                ),
-              }
-            : {})}
           capsHint
         />
         {notice && (
@@ -129,14 +130,14 @@ function SignInPage() {
           disabled={pending}
           className="press-tap mt-1 bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground disabled:opacity-60 focus-ppp"
         >
-          {t("Sign in", "Se connecter", "Iniciar sesión")}
+          {t("Sign in", "Se connecter")}
         </button>
         <div className="flex flex-wrap items-center justify-between gap-2 text-[0.65rem] uppercase tracking-widest text-muted-foreground">
           <Link to="/account/forgot-password" className="text-accent underline focus-ppp">
-            {t("Forgot password?", "Mot de passe oublié ?", "¿Olvidaste tu contraseña?")}
+            {t("Forgot password?", "Mot de passe oublié ?")}
           </Link>
           <Link to="/account/sign-up" className="text-accent underline focus-ppp">
-            {t("Create an account", "Créer un compte", "Crear una cuenta")}
+            {t("Create an account", "Créer un compte")}
           </Link>
         </div>
       </form>

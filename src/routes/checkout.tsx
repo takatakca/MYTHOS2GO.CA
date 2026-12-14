@@ -1,3 +1,5 @@
+import { phoneDigits } from "@/lib/orders/receipt-phone";
+import { localizedName } from "@/lib/search";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -25,16 +27,16 @@ import {
   missingClass,
 } from "@/components/checkout/styles";
 import { TipPicker } from "@/components/checkout/tip-picker";
-import { NDG_LOCATION_ID } from "@/config/locations";
 import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { useIsPPP } from "@/context/brand";
+import { canContinuePPPDirect } from "@/lib/ppp-checkout-location";
 import { placeOrder } from "@/lib/orders/orders.functions";
 import { useCustomerSession } from "@/lib/customer/session";
 import {
   getCustomerSession,
   type CustomerSessionView,
 } from "@/lib/security/takatak-auth.functions";
-import { getCheckoutOptions } from "@/lib/payments/interac.functions";
-import { localizedName } from "@/lib/search";
+import { getInteracOption } from "@/lib/payments/interac.functions";
 import { cartTotals, selectionLabels } from "@/lib/cart";
 import { menuRepository } from "@/lib/menu-repository";
 import {
@@ -52,16 +54,16 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout | Mythos & Go NDG" },
+      { title: "Checkout | PPP Pizzeria NDG" },
       {
         name: "description",
         content:
-          "Review your Mythos & Go order, check pickup options and confirm your details before finishing your order with the Notre-Dame-de-Grâce kitchen.",
+          "Review your PPP order, choose pickup or delivery and confirm your details before finishing your order with the Notre-Dame-de-Grâce kitchen.",
       },
-      { property: "og:title", content: "Checkout | Mythos & Go NDG" },
+      { property: "og:title", content: "Checkout | PPP Pizzeria NDG" },
       {
         property: "og:description",
-        content: "Review your Mythos & Go order and confirm your pickup details.",
+        content: "Review your PPP order and confirm pickup or delivery details.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -75,7 +77,6 @@ export const Route = createFileRoute("/checkout")({
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 /** Digits of a North American number, without the leading 1. */
-const phoneDigits = (v: string) => v.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
 const formatPhone = (v: string) => {
   const d = phoneDigits(v);
   return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : v;
@@ -86,6 +87,54 @@ type Problem =
   "delivery_closed" | "address" | "outside" | "name" | "phone" | "email" | "email_needed";
 
 function CheckoutPage() {
+  const { selectedLocationId, locationId, openLocationSheet, t } = usePPP();
+  const isPPP = useIsPPP();
+  const selectedRestaurant = useSelectedRestaurantLocation();
+  if (canContinuePPPDirect(isPPP, selectedLocationId, locationId)) {
+    return <CheckoutForm />;
+  }
+
+  return (
+    <div className="min-h-dvh bg-background">
+      <PPPHeader />
+      <main className="mx-auto max-w-3xl px-4 pb-24 pt-24">
+        <h1 className="font-display text-4xl uppercase">
+          {t(
+            "Online ordering is not available here yet",
+            "La commande en ligne n’est pas encore offerte ici",
+            "Los pedidos en línea aún no están disponibles aquí",
+          )}
+        </h1>
+        <p className="mt-4 text-muted-foreground" role="status">
+          {t(
+            "Your basket has not been transferred to another restaurant. Choose its original kitchen or view the other locations.",
+            "Votre panier n’a pas été transféré à une autre succursale. Choisissez sa cuisine d’origine ou consultez les autres succursales.",
+            "Tu carrito no se ha transferido a otro restaurante. Elige su cocina original o consulta las otras sucursales.",
+          )}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={openLocationSheet}
+            className="bg-primary px-5 py-3 font-display text-lg uppercase text-primary-foreground focus-ppp"
+          >
+            {t("Choose another location", "Choisir une autre succursale", "Elegir otra sucursal")}
+          </button>
+          <Link
+            to="/locations"
+            className="border border-border px-5 py-3 font-display text-lg uppercase focus-ppp"
+          >
+            {t("View locations", "Voir les succursales", "Ver sucursales")}
+          </Link>
+        </div>
+      </main>
+      <PPPFooter pageLocation={selectedRestaurant} />
+      <LocationSheet />
+    </div>
+  );
+}
+
+function CheckoutForm() {
   const {
     cart,
     mode,
@@ -98,12 +147,10 @@ function CheckoutPage() {
     clearCart,
   } = usePPP();
   const location = useSelectedLocation();
-  const selectedStore = useSelectedRestaurantLocation();
   const { accountsAvailable, customer } = useCustomerSession();
   const submitOrderFn = useServerFn(placeOrder);
   const sessionFn = useServerFn(getCustomerSession);
-  const optionsFn = useServerFn(getCheckoutOptions);
-  const [online, setOnline] = useState<boolean | null>(null);
+  const interacFn = useServerFn(getInteracOption);
   // Interac e-Transfer is offered only when the restaurant switched it on.
   const [interacAvailable, setInteracAvailable] = useState(false);
   const [payWith, setPayWith] = useState<"card" | "interac">("card");
@@ -127,14 +174,12 @@ function CheckoutPage() {
 
   const delivery = mode === "delivery";
   const deliveryOpen = websiteDeliveryAt(location?.id);
-  const ndgSelected = location?.id === NDG_LOCATION_ID && selectedStore.id === NDG_LOCATION_ID;
-  const canSubmit = ndgSelected && online === true && (!delivery || deliveryOpen);
   const area = deliveryAreaStatus(address);
   const subtotalCents = Math.round(cartTotals(cart).knownSubtotal * 100);
   const totals = checkoutTotals({
     subtotal: subtotalCents,
-    deliveryFee: delivery && deliveryOpen ? DELIVERY_FEE_CENTS : 0,
-    tip: canSubmit ? tipCents(tip, subtotalCents) : 0,
+    deliveryFee: delivery ? DELIVERY_FEE_CENTS : 0,
+    tip: tipCents(tip, subtotalCents),
   });
   const errorText = (error: OrderError) =>
     lang === "fr" ? error.messageFr : lang === "es" ? error.messageEs : error.messageEn;
@@ -154,9 +199,9 @@ function CheckoutPage() {
     switch (p) {
       case "delivery_closed":
         return t(
-          "Call to check delivery availability and fees, or choose pickup.",
-          "Appelez pour vérifier la zone et les frais de livraison ou choisissez la cueillette.",
-          "Llama para confirmar la zona y la tarifa de entrega o elige recoger.",
+          "This restaurant delivers through Uber Eats, DoorDash and Skip. Choose pickup to order here.",
+          "Ce restaurant livre par Uber Eats, DoorDash et Skip. Choisissez la cueillette pour commander ici.",
+          "Este restaurante entrega por Uber Eats, DoorDash y Skip. Elige recoger para pedir aquí.",
         );
       case "address":
         return errorText(orderError("missing_address"));
@@ -193,20 +238,10 @@ function CheckoutPage() {
     (showMissing && problems[0] ? problemText(problems[0]) : null) ?? orderMessage;
 
   useEffect(() => {
-    let active = true;
-    void optionsFn()
-      .then((r) => {
-        if (!active) return;
-        setOnline(r.online);
-        setInteracAvailable(r.interac);
-      })
-      .catch(() => {
-        if (active) setOnline(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [optionsFn]);
+    void interacFn()
+      .then((r) => setInteracAvailable(r.available))
+      .catch(() => setInteracAvailable(false));
+  }, [interacFn]);
 
   // Signed in with TAKATAK: fill the details the customer has not typed yet.
   useEffect(() => {
@@ -261,7 +296,6 @@ function CheckoutPage() {
    * delivery fee and the delivery area are decided again on the server.
    */
   const finishOrder = async () => {
-    if (!canSubmit || submitting) return;
     const first = problems[0];
     if (first) {
       setShowMissing(true);
@@ -417,9 +451,7 @@ function CheckoutPage() {
           {t("Back to menu", "Retour au menu", "Volver al menú")}
         </Link>
         <h1 className="mt-3 font-display text-4xl uppercase leading-none sm:text-5xl">
-          {canSubmit
-            ? t("Checkout", "Paiement", "Pago")
-            : t("Review your order", "Vérifier la commande", "Revisar el pedido")}
+          {t("Checkout", "Paiement", "Pago")}
         </h1>
 
         {cart.length === 0 ? (
@@ -434,90 +466,6 @@ function CheckoutPage() {
             >
               {t("Browse the menu", "Voir le menu", "Ver el menú")}
             </Link>
-          </div>
-        ) : !canSubmit ? (
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
-            <section className={cardClass}>
-              <h2 className={cardTitleClass}>{selectedStore.neighborhood}</h2>
-              <p className="mt-2 text-sm">{selectedStore.address}</p>
-              <p role="status" className="my-4 text-sm">
-                {!ndgSelected
-                  ? t(
-                      "Your basket is from the NDG menu. To order in Saint-Léonard, call the kitchen or check its listing. Your basket has not been sent.",
-                      "Votre panier provient du menu de NDG. Pour commander à Saint-Léonard, appelez la cuisine ou consultez sa fiche. Votre panier n’a pas été envoyé.",
-                      "Tu cesta corresponde al menú de NDG. Para pedir en Saint-Léonard, llama a la cocina o consulta su ficha. Tu pedido no se ha enviado.",
-                    )
-                  : delivery && !deliveryOpen
-                    ? problemText("delivery_closed")
-                    : online === null
-                      ? t(
-                          "Checking online ordering…",
-                          "Vérification de la commande en ligne…",
-                          "Comprobando pedidos en línea…",
-                        )
-                      : t(
-                          "Online payment is unavailable. Call the kitchen to order and confirm the total. Your basket has not been sent.",
-                          "Le paiement en ligne est indisponible. Appelez la cuisine pour commander et confirmer le total. Votre panier n’a pas été envoyé.",
-                          "El pago en línea no está disponible. Llama a la cocina para pedir y confirmar el total. Tu pedido no se ha enviado.",
-                        )}
-              </p>
-              <div className="grid gap-3">
-                {selectedStore.phone && (
-                  <a
-                    href={`tel:${selectedStore.phone.e164}`}
-                    className="flex items-center justify-center gap-2 bg-primary p-4 font-semibold text-primary-foreground focus-ppp"
-                  >
-                    <Phone className="h-4 w-4" />
-                    {t("Call", "Appeler", "Llamar")} {selectedStore.phone.display}
-                  </a>
-                )}
-                {selectedStore.ordering.uberEats && (
-                  <a
-                    href={selectedStore.ordering.uberEats}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                    className="p-2 text-center underline focus-ppp"
-                  >
-                    {t(
-                      "Check Uber Eats availability",
-                      "Vérifier la disponibilité sur Uber Eats",
-                      "Consultar disponibilidad en Uber Eats",
-                    )}
-                  </a>
-                )}
-                {ndgSelected && delivery && (
-                  <button
-                    type="button"
-                    onClick={() => setMode("pickup")}
-                    className="border border-border p-3 focus-ppp"
-                  >
-                    {t("Switch to pickup", "Choisir la cueillette", "Cambiar a recogida")}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={openLocationSheet}
-                  className="border border-border p-3 focus-ppp"
-                >
-                  {t("Change kitchen", "Changer de cuisine", "Cambiar de cocina")}
-                </button>
-              </div>
-            </section>
-            <OrderSummary
-              lines={lines}
-              totals={totals}
-              delivery={false}
-              subtotalOnly
-              hasUnpriced={cart.some((l) => l.unitPrice === null)}
-            >
-              <p className="text-sm text-muted-foreground">
-                {t(
-                  "NDG menu prices before tax.",
-                  "Prix du menu de NDG avant taxes.",
-                  "Precios del menú de NDG antes de impuestos.",
-                )}
-              </p>
-            </OrderSummary>
           </div>
         ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
@@ -788,14 +736,14 @@ function CheckoutPage() {
                               <Lock className="mt-px h-3.5 w-3.5 shrink-0" />
                               {m === "card"
                                 ? t(
-                                    "On Clover's secure page, then you come back here. Mythos & Go never sees your card.",
-                                    "Sur la page sécurisée de Clover, puis vous revenez ici. Mythos & Go ne voit jamais votre carte.",
-                                    "En la página segura de Clover y vuelves aquí. Mythos & Go nunca ve tu tarjeta.",
+                                    "On Clover's secure page, then you come back here. PPP never sees your card.",
+                                    "Sur la page sécurisée de Clover, puis vous revenez ici. PPP ne voit jamais votre carte.",
+                                    "En la página segura de Clover y vuelves aquí. PPP nunca ve tu tarjeta.",
                                   )
                                 : t(
-                                    "Mythos & Go sends you a money request by email for the exact total. Accept it in your bank app; we start your order when it's paid.",
-                                    "Mythos & Go vous envoie une demande de paiement par courriel pour le total exact. Acceptez-la dans votre application bancaire; nous préparons la commande dès le paiement reçu.",
-                                    "Mythos & Go te envía una solicitud de pago por correo por el total exacto. Acéptala en tu app bancaria; preparamos tu pedido al recibir el pago.",
+                                    "PPP sends you a money request by email for the exact total. Accept it in your bank app; we start your order when it's paid.",
+                                    "PPP vous envoie une demande de paiement par courriel pour le total exact. Acceptez-la dans votre application bancaire; nous préparons la commande dès le paiement reçu.",
+                                    "PPP te envía una solicitud de pago por correo por el total exacto. Acéptala en tu app bancaria; preparamos tu pedido al recibir el pago.",
                                   )}
                             </span>
                           </span>
@@ -854,7 +802,7 @@ function CheckoutPage() {
         )}
       </main>
 
-      {cart.length > 0 && canSubmit && (
+      {cart.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
           {statusMessage && (
             <p role="status" className="mb-2 text-center text-xs">

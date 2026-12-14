@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { photo_crew as crew } from "@/config/brand-photos";
-import { photo_storefront as storefront } from "@/config/brand-photos";
+import crew from "@/assets/team-crew.jpg";
+import storefront from "@/assets/storefront-night.jpg";
 import { usePPP } from "@/context/ppp-store";
 import { Reveal } from "@/components/motion/reveal";
 
@@ -24,25 +24,24 @@ export function FranchiseCareers() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/40" />
         <Reveal className="relative mx-auto flex max-w-[110rem] flex-col items-start gap-4 px-3 py-12 sm:px-6 lg:py-16">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {t("Franchise", "Franchise", "Franquicia")}
+            {t("Franchise", "Franchise")}
           </p>
           <h2 className="font-display text-4xl uppercase leading-[0.86] sm:text-6xl lg:text-7xl">
-            {t("Bring Mythos & Go to", "Amenez Mythos & Go dans", "Trae Mythos & Go a")}
+            {t("Bring PPP to", "Amenez PPP dans")}
             <br />
-            <span className="text-flame">{t("your city", "votre ville", "tu ciudad")}</span>
+            <span className="text-flame">{t("your city", "votre ville")}</span>
           </h2>
           <p className="max-w-md text-sm text-muted-foreground">
             {t(
-              "Call our team to discuss a franchise project in your area.",
-              "Appelez notre équipe pour discuter d’un projet de franchise dans votre quartier.",
-              "Llama a nuestro equipo para hablar de una franquicia en tu zona.",
+              "A proven kitchen system, a brand people already crave, and a digital ordering ecosystem built to scale — multi-location today, growing tomorrow.",
+              "Un système de cuisine éprouvé, une marque déjà désirée et un écosystème de commande numérique bâti pour croître — multi-emplacements aujourd'hui, en expansion demain.",
             )}
           </p>
           <Link
             to="/franchise"
             className="cta-motion press-tap mt-1 inline-flex items-center gap-2 bg-primary px-6 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
           >
-            {t("Explore franchising", "Explorer la franchise", "Información sobre franquicias")}
+            {t("Explore franchising", "Explorer la franchise")}
             <ArrowUpRight className="cta-arrow h-4 w-4" />
           </Link>
         </Reveal>
@@ -60,20 +59,15 @@ export function FranchiseCareers() {
           <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-5 lg:p-8">
             <div>
               <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-                {t("Careers", "Carrières", "Empleo")}
+                {t("Careers", "Carrières")}
               </p>
               <h2 className="mt-1 font-display text-4xl uppercase leading-none sm:text-6xl">
-                {t(
-                  "Work with Mythos & Go",
-                  "Travaillez chez Mythos & Go",
-                  "Trabaja con Mythos & Go",
-                )}
+                {t("Work with PPP", "Travaillez chez PPP")}
               </h2>
               <p className="mt-2 max-w-sm text-sm text-muted-foreground">
                 {t(
-                  "Ask our Montréal kitchens about work at the counter, in the kitchen or on delivery.",
-                  "Renseignez-vous sur le travail en cuisine, au comptoir ou à la livraison à Montréal.",
-                  "Pregunta por el trabajo en cocina, mostrador o reparto en Montreal.",
+                  "Kitchen, counter and delivery roles across our Montréal locations.",
+                  "Postes en cuisine, au comptoir et en livraison dans nos emplacements montréalais.",
                 )}
               </p>
             </div>
@@ -81,7 +75,7 @@ export function FranchiseCareers() {
               to="/careers"
               className="cta-motion press-tap inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
             >
-              {t("Ask about jobs", "Se renseigner sur les emplois", "Consultar vacantes")}
+              {t("See open roles", "Voir les postes")}
               <ArrowUpRight className="cta-arrow h-4 w-4" />
             </Link>
           </div>

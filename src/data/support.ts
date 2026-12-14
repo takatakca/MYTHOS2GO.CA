@@ -9,7 +9,7 @@
  * - This file only describes content. It never calls a backend or AI model.
  */
 
-import { marketplaceSupport } from "@/config/external-presence";
+import { orderingChannels } from "@/config/external-presence";
 import { comingSoonLocations, pastLocations, restaurantLocations } from "@/config/locations";
 
 export type FaqCategory =
@@ -30,71 +30,48 @@ export interface FaqEntry {
   category: FaqCategory;
   questionEn: string;
   questionFr: string;
-  questionEs: string;
   answerEn: string;
   answerFr: string;
-  answerEs: string;
   tags: string[];
   /** Optional cross-link CTA shown under the answer (e.g. open provider support). */
   ctaEn?: string;
   ctaFr?: string;
-  ctaEs?: string;
   ctaHref?: string;
   ctaExternal?: boolean;
 }
 
-export const faqCategories: {
-  id: FaqCategory;
-  labelEn: string;
-  labelFr: string;
-  labelEs: string;
-}[] = [
-  { id: "ordering", labelEn: "Ordering", labelFr: "Commander", labelEs: "Pedidos" },
-  { id: "delivery", labelEn: "Delivery", labelFr: "Livraison", labelEs: "Entrega" },
-  { id: "pickup", labelEn: "Pickup", labelFr: "Cueillette", labelEs: "Recogida" },
-  { id: "payment", labelEn: "Payment", labelFr: "Paiement", labelEs: "Pago" },
-  {
-    id: "allergens",
-    labelEn: "Allergens & nutrition",
-    labelFr: "Allergènes et nutrition",
-    labelEs: "Alérgenos y nutrición",
-  },
-  { id: "locations", labelEn: "Locations", labelFr: "Emplacements", labelEs: "Locales" },
-  {
-    id: "account",
-    labelEn: "Account & rewards",
-    labelFr: "Compte et récompenses",
-    labelEs: "Cuenta y recompensas",
-  },
-  {
-    id: "gift-cards",
-    labelEn: "Gift cards",
-    labelFr: "Cartes-cadeaux",
-    labelEs: "Tarjetas de regalo",
-  },
-  { id: "franchise", labelEn: "Franchise", labelFr: "Franchise", labelEs: "Franquicia" },
-  { id: "careers", labelEn: "Careers", labelFr: "Carrières", labelEs: "Empleo" },
-  { id: "privacy", labelEn: "Privacy", labelFr: "Confidentialité", labelEs: "Privacidad" },
+export const faqCategories: { id: FaqCategory; labelEn: string; labelFr: string }[] = [
+  { id: "ordering", labelEn: "Ordering", labelFr: "Commander" },
+  { id: "delivery", labelEn: "Delivery", labelFr: "Livraison" },
+  { id: "pickup", labelEn: "Pickup", labelFr: "Cueillette" },
+  { id: "payment", labelEn: "Payment", labelFr: "Paiement" },
+  { id: "allergens", labelEn: "Allergens & nutrition", labelFr: "Allergènes et nutrition" },
+  { id: "locations", labelEn: "Locations", labelFr: "Emplacements" },
+  { id: "account", labelEn: "Account & rewards", labelFr: "Compte et récompenses" },
+  { id: "gift-cards", labelEn: "Gift cards", labelFr: "Cartes-cadeaux" },
+  { id: "franchise", labelEn: "Franchise", labelFr: "Franchise" },
+  { id: "careers", labelEn: "Careers", labelFr: "Carrières" },
+  { id: "privacy", labelEn: "Privacy", labelFr: "Confidentialité" },
 ];
 
-const { uber_eats: uberEats, doordash: doorDash, skip } = marketplaceSupport;
+const uberEats = orderingChannels.find((c) => c.id === "uber_eats")!;
+const doorDash = orderingChannels.find((c) => c.id === "doordash")!;
+const skip = orderingChannels.find((c) => c.id === "skip")!;
 
-const comingSoonNames = comingSoonLocations.map((l) => l.neighborhood).join(", ");
+const comingSoonNamesEn = comingSoonLocations.map((l) => l.neighborhood).join(", ") || "—";
+const comingSoonNamesFr = comingSoonNamesEn;
 
 export const faqEntries: FaqEntry[] = [
   // Ordering
   {
     id: "how-to-order",
     category: "ordering",
-    questionEn: "How do I order from Mythos & Go?",
-    questionFr: "Comment commander chez Mythos & Go?",
+    questionEn: "How do I order from PPP?",
+    questionFr: "Comment commander chez PPP?",
     answerEn:
-      "Browse the NDG menu. For Saint-Léonard, call or check the Uber Eats listing. Confirm availability before ordering.",
+      "Order directly on this site for pickup or delivery from a PPP kitchen, or order through Uber Eats, DoorDash or SkipTheDishes where available. You can also call or walk in to order in person.",
     answerFr:
-      "Consultez le menu de NDG. Pour Saint-Léonard, appelez ou consultez la fiche Uber Eats. Vérifiez la disponibilité avant de commander.",
-    questionEs: "¿Cómo puedo pedir en Mythos & Go?",
-    answerEs:
-      "Consulte el menú de NDG. Para Saint-Léonard, llame o consulte la ficha de Uber Eats. Confirme la disponibilidad antes de pedir.",
+      "Commandez directement sur ce site pour la cueillette ou la livraison depuis une cuisine PPP, ou commandez via Uber Eats, DoorDash ou SkipTheDishes là où c'est offert. Vous pouvez aussi appeler ou vous présenter sur place.",
     tags: ["order", "how to order", "start order"],
   },
   {
@@ -102,10 +79,10 @@ export const faqEntries: FaqEntry[] = [
     category: "ordering",
     questionEn: "Can I order as a guest?",
     questionFr: "Puis-je commander comme invité?",
-    answerEn: "You can browse the menu and call without an account.",
-    answerFr: "Vous pouvez consulter le menu et appeler sans compte.",
-    questionEs: "¿Necesito una cuenta?",
-    answerEs: "Puede ver el menú y llamar al restaurante sin una cuenta.",
+    answerEn:
+      "Yes. Choose your restaurant and check the available ordering options. No PPP account is required.",
+    answerFr:
+      "Oui. Choisissez votre restaurant et consultez ses options de commande. Aucun compte PPP n’est requis.",
     tags: ["guest", "account required"],
   },
   {
@@ -114,11 +91,9 @@ export const faqEntries: FaqEntry[] = [
     questionEn: "How do I change my location?",
     questionFr: "Comment changer d'emplacement?",
     answerEn:
-      "Use the location selector in the header or on the order page to pick the Mythos & Go kitchen you want to order from. Only open locations can take an order.",
+      "Use the location selector in the header or on the order page to pick the PPP kitchen you want to order from. Only open locations can take an order.",
     answerFr:
-      "Utilisez le sélecteur d'emplacement dans l'en-tête ou sur la page de commande pour choisir la cuisine Mythos & Go voulue. Seuls les emplacements ouverts peuvent traiter une commande.",
-    questionEs: "¿Cómo cambio de local?",
-    answerEs: "Elija el local en el encabezado. El menú de este sitio corresponde a NDG.",
+      "Utilisez le sélecteur d'emplacement dans l'en-tête ou sur la page de commande pour choisir la cuisine PPP voulue. Seuls les emplacements ouverts peuvent traiter une commande.",
     tags: ["location", "switch store", "change store"],
   },
   {
@@ -126,10 +101,10 @@ export const faqEntries: FaqEntry[] = [
     category: "delivery",
     questionEn: "Which delivery apps can I use?",
     questionFr: "Quelles applications de livraison puis-je utiliser?",
-    answerEn: "Check Uber Eats for Saint-Léonard. For NDG, call the restaurant.",
-    answerFr: "Consultez Uber Eats pour Saint-Léonard. Pour NDG, appelez le restaurant.",
-    questionEs: "¿Qué aplicaciones de entrega puedo usar?",
-    answerEs: "Consulte la ficha de Saint-Léonard en Uber Eats. Para NDG, llame al restaurante.",
+    answerEn:
+      "PPP is listed on Uber Eats, DoorDash and SkipTheDishes where a store has an active listing. Availability varies by location — check the order page for the location you want.",
+    answerFr:
+      "PPP est présent sur Uber Eats, DoorDash et SkipTheDishes lorsqu'un restaurant y est inscrit. La disponibilité varie selon l'emplacement — vérifiez la page de commande pour l'emplacement voulu.",
     tags: ["uber eats", "doordash", "skip", "delivery app", "third party"],
   },
   {
@@ -141,9 +116,6 @@ export const faqEntries: FaqEntry[] = [
       "If you placed your order on Uber Eats, Uber Eats owns that order — including refunds, courier issues and order status. Open Uber Eats support from your Uber Eats order history for the fastest help.",
     answerFr:
       "Si votre commande a été passée sur Uber Eats, c'est Uber Eats qui gère cette commande — remboursements, problèmes de livreur et statut inclus. Ouvrez le support Uber Eats depuis l'historique de vos commandes pour une aide rapide.",
-    questionEs: "¿Cómo recibo ayuda con un pedido de Uber Eats?",
-    answerEs:
-      "Abra su pedido en Uber Eats y seleccione Ayuda para consultar el estado o solicitar un reembolso.",
     tags: ["uber eats support", "uber refund", "where is my order", "uber"],
   },
   {
@@ -155,9 +127,6 @@ export const faqEntries: FaqEntry[] = [
       "Orders placed on DoorDash are handled by DoorDash, including refunds and delivery issues. Open DoorDash support from your DoorDash order history.",
     answerFr:
       "Les commandes passées sur DoorDash sont gérées par DoorDash, y compris les remboursements et les problèmes de livraison. Ouvrez le support DoorDash depuis votre historique de commandes.",
-    questionEs: "¿Cómo recibo ayuda con un pedido de DoorDash?",
-    answerEs:
-      "Abra su pedido en DoorDash y seleccione Ayuda para consultas sobre la entrega o reembolsos.",
     tags: ["doordash support", "doordash refund", "where is my order", "doordash"],
   },
   {
@@ -169,20 +138,17 @@ export const faqEntries: FaqEntry[] = [
       "Orders placed on SkipTheDishes are handled by Skip, including refunds and delivery issues. Open Skip support from your Skip order history.",
     answerFr:
       "Les commandes passées sur SkipTheDishes sont gérées par Skip, y compris les remboursements et les problèmes de livraison. Ouvrez le support Skip depuis votre historique de commandes.",
-    questionEs: "¿Cómo recibo ayuda con un pedido de Skip?",
-    answerEs:
-      "Abra su pedido en Skip y seleccione Ayuda para consultas sobre la entrega o reembolsos.",
     tags: ["skip support", "skip refund", "where is my order", "skipthedishes"],
   },
   {
     id: "direct-order-support",
     category: "ordering",
-    questionEn: "Who do I contact about a Mythos & Go Direct order?",
-    questionFr: "Qui contacter pour une commande Mythos & Go Direct?",
-    answerEn: "Call the restaurant with your order number.",
-    answerFr: "Appelez le restaurant avec votre numéro de commande.",
-    questionEs: "¿A quién llamo por un pedido directo?",
-    answerEs: "Llame al restaurante con su número de pedido.",
+    questionEn: "Who do I contact about a PPP Direct order?",
+    questionFr: "Qui contacter pour une commande PPP Direct?",
+    answerEn:
+      "Call the restaurant that took your order. Give the restaurant name and your order number from the receipt.",
+    answerFr:
+      "Appelez le restaurant où vous avez commandé. Précisez la succursale et le numéro de commande inscrit sur votre reçu.",
     tags: ["ppp direct", "direct order", "my order"],
   },
   {
@@ -190,11 +156,10 @@ export const faqEntries: FaqEntry[] = [
     category: "pickup",
     questionEn: "How does pickup work?",
     questionFr: "Comment fonctionne la cueillette?",
-    answerEn: "Confirm the pickup time and address with the restaurant. Bring your order number.",
+    answerEn:
+      "Order online or by phone, choose pickup, and pick up your order at the restaurant counter. Pickup time estimates are shown at checkout for locations that support PPP Direct ordering.",
     answerFr:
-      "Confirmez l’heure et l’adresse de cueillette avec le restaurant. Ayez votre numéro de commande sous la main.",
-    questionEs: "¿Cómo recojo mi pedido?",
-    answerEs: "Confirme la hora y la dirección con el restaurante. Lleve su número de pedido.",
+      "Commandez en ligne ou par téléphone, choisissez la cueillette, puis récupérez votre commande au comptoir. Les délais estimés s'affichent au paiement pour les emplacements offrant la commande PPP Direct.",
     tags: ["pickup", "takeout", "counter"],
   },
   {
@@ -203,12 +168,9 @@ export const faqEntries: FaqEntry[] = [
     questionEn: "Do you deliver?",
     questionFr: "Livrez-vous?",
     answerEn:
-      "This site does not offer direct delivery. Call to ask about options or check the app for coverage and fees.",
+      "Delivery is available through the third-party apps listed on each location's order page (Uber Eats, DoorDash, SkipTheDishes) where a listing exists. Availability and delivery radius are set by each app.",
     answerFr:
-      "Ce site ne propose pas de livraison directe. Appelez pour connaître les options ou vérifiez la zone et les frais dans l’application.",
-    questionEs: "¿Hay entrega a domicilio?",
-    answerEs:
-      "Este sitio no ofrece entrega directa. Llame para consultar las opciones o verifique la cobertura y las tarifas en la aplicación.",
+      "La livraison est offerte via les applications tierces listées sur la page de commande de chaque emplacement (Uber Eats, DoorDash, SkipTheDishes) lorsqu'une fiche existe. La disponibilité et le rayon de livraison sont déterminés par chaque application.",
     tags: ["delivery", "delivery zone", "delivery radius"],
   },
   {
@@ -220,9 +182,6 @@ export const faqEntries: FaqEntry[] = [
       "Accepted payment methods are shown at checkout and can vary by location and ordering channel. If you order through a delivery app, that app's payment options apply.",
     answerFr:
       "Les modes de paiement acceptés sont indiqués au moment du paiement et peuvent varier selon l'emplacement et le mode de commande. Si vous commandez via une application de livraison, ce sont ses options de paiement qui s'appliquent.",
-    questionEs: "¿Qué métodos de pago aceptan?",
-    answerEs:
-      "Consulte los métodos de pago con el restaurante o en la aplicación donde hizo el pedido.",
     tags: ["payment", "credit card", "pay"],
   },
   {
@@ -234,27 +193,21 @@ export const faqEntries: FaqEntry[] = [
       "Detailed allergen and nutrition information is not published on the menu yet. If you have a food allergy or dietary restriction, please call the restaurant location directly before ordering.",
     answerFr:
       "L'information détaillée sur les allergènes et la valeur nutritive n'est pas encore publiée sur le menu. En cas d'allergie alimentaire ou de restriction, veuillez appeler l'emplacement directement avant de commander.",
-    questionEs: "¿Hay información sobre alérgenos o nutrición?",
-    answerEs:
-      "El menú no detalla los alérgenos ni la información nutricional. Si tiene alergias o restricciones, llame antes de pedir.",
     tags: ["allergy", "allergen", "nutrition", "gluten", "dietary"],
   },
   {
     id: "locations-list",
     category: "locations",
-    questionEn: "Where are Mythos & Go locations?",
-    questionFr: "Où se trouvent les emplacements Mythos & Go?",
-    answerEn: `Open Mythos & Go kitchens today are in ${restaurantLocations
+    questionEn: "Where are PPP locations?",
+    questionFr: "Où se trouvent les emplacements PPP?",
+    answerEn: `Open PPP kitchens today are in ${restaurantLocations
       .filter((l) => l.lifecycleStatus === "open")
       .map((l) => l.neighborhood)
       .join(" and ")}. See the Locations section for addresses, phone numbers and directions.`,
-    answerFr: `Les cuisines Mythos & Go ouvertes aujourd'hui sont à ${restaurantLocations
+    answerFr: `Les cuisines PPP ouvertes aujourd'hui sont à ${restaurantLocations
       .filter((l) => l.lifecycleStatus === "open")
       .map((l) => l.neighborhood)
       .join(" et ")}. Consultez la section Emplacements pour les adresses, numéros et itinéraires.`,
-    questionEs: "¿Dónde están los locales de Mythos & Go?",
-    answerEs:
-      "Consulte las direcciones y los horarios de Notre-Dame-de-Grâce y Saint-Léonard en la página de locales.",
     tags: ["locations", "where", "address"],
   },
   {
@@ -262,28 +215,30 @@ export const faqEntries: FaqEntry[] = [
     category: "locations",
     questionEn: "Which locations are coming soon?",
     questionFr: "Quels emplacements ouvriront bientôt?",
-    answerEn: comingSoonNames
-      ? `Planned locations: ${comingSoonNames}.`
-      : "We have no new location to announce.",
-    answerFr: comingSoonNames
-      ? `Emplacements prévus : ${comingSoonNames}.`
-      : "Nous n’avons pas de nouvel emplacement à annoncer.",
-    questionEs: "¿Habrá nuevos locales?",
-    answerEs: "No hay nuevas aperturas anunciadas.",
+    answerEn: `New PPP kitchens are planned for ${comingSoonNamesEn}. No opening dates are confirmed yet — check back on the Locations page for updates.`,
+    answerFr: `De nouvelles cuisines PPP sont prévues à ${comingSoonNamesFr}. Aucune date d'ouverture n'est confirmée pour le moment — revenez consulter la page Emplacements pour les mises à jour.`,
     tags: ["coming soon", "new location", "opening"],
+  },
+  {
+    id: "montreal-nord-closed",
+    category: "locations",
+    questionEn: "Is the Montréal-Nord location still open?",
+    questionFr: "L'emplacement de Montréal-Nord est-il toujours ouvert?",
+    answerEn:
+      "No, the original Montréal-Nord location is closed. Please order from an open PPP kitchen instead — see the Locations page for current addresses and phone numbers.",
+    answerFr:
+      "Non, l'emplacement d'origine à Montréal-Nord est fermé. Veuillez commander auprès d'une cuisine PPP ouverte — consultez la page Emplacements pour les adresses et numéros actuels.",
+    tags: ["montreal-nord", "montréal-nord", "closed", "old location"],
   },
   {
     id: "account-why",
     category: "account",
-    questionEn: "Can I create an account?",
-    questionFr: "Puis-je créer un compte?",
+    questionEn: "Do I need a PPP account?",
+    questionFr: "Ai-je besoin d’un compte PPP?",
     answerEn:
-      "Registration is unavailable on this site. For orders placed through an app, check the history in that app.",
+      "You can order as a guest. PPP account registration and password resets are unavailable.",
     answerFr:
-      "L’inscription est indisponible sur ce site. Pour une commande passée dans une application, consultez l’historique de cette application.",
-    questionEs: "¿Puedo crear una cuenta?",
-    answerEs:
-      "El registro en este sitio no está disponible. Para los pedidos hechos en una aplicación, consulte su historial en ella.",
+      "Vous pouvez commander sans compte. L’inscription aux comptes PPP et la réinitialisation du mot de passe sont indisponibles.",
     tags: ["account", "sign up", "why account"],
   },
   {
@@ -291,11 +246,8 @@ export const faqEntries: FaqEntry[] = [
     category: "account",
     questionEn: "Can I earn rewards as a guest?",
     questionFr: "Puis-je accumuler des récompenses en tant qu'invité?",
-    answerEn: "This site does not award points. Ask the restaurant about available offers.",
-    answerFr:
-      "Ce site n’accorde pas de points. Consultez le restaurant pour connaître les offres disponibles.",
-    questionEs: "¿Puedo acumular puntos como invitado?",
-    answerEs: "Este sitio no otorga puntos. Consulte con el restaurante las ofertas disponibles.",
+    answerEn: "No. PPP does not currently issue or track loyalty points.",
+    answerFr: "Non. PPP n’attribue et ne comptabilise aucun point de fidélité pour le moment.",
     tags: ["rewards", "loyalty", "points", "guest"],
   },
   {
@@ -304,36 +256,31 @@ export const faqEntries: FaqEntry[] = [
     questionEn: "How do gift cards work?",
     questionFr: "Comment fonctionnent les cartes-cadeaux?",
     answerEn:
-      "This site does not issue gift cards. Call the restaurant for availability and terms.",
+      "Call your restaurant to check gift card availability and terms. This site does not sell or issue cards.",
     answerFr:
-      "Ce site n’émet pas de cartes-cadeaux. Appelez le restaurant pour connaître les disponibilités et les conditions.",
-    questionEs: "¿Cómo funcionan las tarjetas de regalo?",
-    answerEs:
-      "Este sitio no emite tarjetas. Llame al restaurante para consultar la disponibilidad y las condiciones.",
+      "Appelez le restaurant pour connaître la disponibilité et les conditions des cartes-cadeaux. Le site ne vend et ne délivre aucune carte.",
     tags: ["gift card", "gift certificate"],
   },
   {
     id: "franchise-info",
     category: "franchise",
-    questionEn: "How do I ask about a Mythos & Go franchise?",
-    questionFr: "Comment me renseigner sur une franchise Mythos & Go?",
-    answerEn: "Call the restaurant and mention the area you have in mind.",
-    answerFr: "Appelez le restaurant et indiquez le quartier qui vous intéresse.",
-    questionEs: "¿Cómo solicito información sobre franquicias?",
-    answerEs: "Llame al restaurante e indique la zona que le interesa.",
+    questionEn: "How do I ask about a PPP franchise?",
+    questionFr: "Comment me renseigner sur une franchise PPP?",
+    answerEn:
+      "Open Contact, choose General / corporate, then Franchise. Include your city and questions.",
+    answerFr:
+      "Dans Contact, choisissez Général / corporatif puis Franchise. Précisez la ville et vos questions.",
     tags: ["franchise", "own a ppp", "franchising"],
   },
   {
     id: "careers-apply",
     category: "careers",
-    questionEn: "How do I apply for a job at Mythos & Go?",
-    questionFr: "Comment postuler pour un emploi chez Mythos & Go?",
+    questionEn: "How do I apply for a job at PPP?",
+    questionFr: "Comment postuler pour un emploi chez PPP?",
     answerEn:
       "Use the careers contact option to reach out about kitchen, counter or delivery roles. Mention the location you'd like to work at.",
     answerFr:
       "Utilisez l'option de contact carrières pour vous informer sur les postes en cuisine, au comptoir ou en livraison. Mentionnez l'emplacement souhaité.",
-    questionEs: "¿Cómo solicito empleo?",
-    answerEs: "Llame e indique el puesto y el local que le interesan.",
     tags: ["careers", "job", "apply", "hiring"],
   },
   {
@@ -341,12 +288,10 @@ export const faqEntries: FaqEntry[] = [
     category: "privacy",
     questionEn: "How is my information used?",
     questionFr: "Comment mes renseignements sont-ils utilisés?",
-    answerEn: "Read the privacy policy or call the restaurant about your personal information.",
+    answerEn:
+      "Account and order information is used to process orders, manage your account and, where applicable, track rewards. Contact PPP support with any privacy question.",
     answerFr:
-      "Consultez la politique de confidentialité ou appelez le restaurant au sujet de vos renseignements personnels.",
-    questionEs: "¿Cómo se usan mis datos?",
-    answerEs:
-      "Consulte la política de privacidad o llame al restaurante para preguntar por sus datos.",
+      "Les renseignements de compte et de commande servent à traiter les commandes, gérer votre compte et, le cas échéant, suivre vos récompenses. Contactez le support PPP pour toute question de confidentialité.",
     tags: ["privacy", "data", "personal information"],
   },
   {
@@ -358,27 +303,21 @@ export const faqEntries: FaqEntry[] = [
       "Some newer or upcoming locations don't have a published phone number yet. Once confirmed by the restaurant, it will appear on that location's page.",
     answerFr:
       "Certains emplacements récents ou à venir n'ont pas encore de numéro publié. Une fois confirmé par le restaurant, il apparaîtra sur la page de cet emplacement.",
-    questionEs: "¿Por qué no veo el teléfono de un local?",
-    answerEs: "La página de contacto indica los teléfonos de los dos locales.",
     tags: ["phone", "not published", "no number"],
   },
   {
     id: "track-ppp-order",
     category: "ordering",
-    questionEn: "How do I track my Mythos & Go order?",
-    questionFr: "Comment suivre ma commande Mythos & Go?",
+    questionEn: "How do I track my PPP order?",
+    questionFr: "Comment suivre ma commande PPP?",
     answerEn:
-      "For an order placed directly on this site (Mythos & Go Direct), use the Track Order page and choose Mythos & Go Direct. For a phone order, choose Phone order on the same page. Orders placed on Uber Eats, DoorDash or SkipTheDishes are tracked inside that app, not on this site.",
+      "For PPP Direct, open Track order in the browser or account used at checkout. For phone orders, call the restaurant. For delivery apps, open the order in the original app.",
     answerFr:
-      "Pour une commande passée directement sur ce site (Mythos & Go Direct), utilisez la page Suivi de commande et choisissez Mythos & Go Direct. Pour une commande par téléphone, choisissez Commande téléphonique sur la même page. Les commandes passées sur Uber Eats, DoorDash ou SkipTheDishes se suivent dans cette application, pas sur ce site.",
-    questionEs: "¿Cómo sigo mi pedido?",
-    answerEs:
-      "En Seguimiento, seleccione cómo hizo el pedido. Si usó una aplicación de entrega, consulte el estado en ella.",
+      "Pour PPP Direct, ouvrez Suivre votre commande avec le navigateur ou le compte utilisé lors de l’achat. Pour une commande téléphonique, appelez le restaurant. Pour une commande par application, consultez son suivi dans cette application.",
     tags: ["track", "tracking", "where is my order", "status"],
-    ctaEs: "Seguir mi pedido",
-    ctaEn: "Track my order",
-    ctaFr: "Suivre ma commande",
-    ctaHref: "/track",
+    ctaEn: "Go to Support",
+    ctaFr: "Aller au Support",
+    ctaHref: "/support",
   },
   {
     id: "phone-order-how",
@@ -386,13 +325,10 @@ export const faqEntries: FaqEntry[] = [
     questionEn: "How do I order by phone?",
     questionFr: "Comment commander par téléphone?",
     answerEn:
-      "Call the Mythos & Go location you'd like to order from and place your order with the team. Phone numbers are listed on each location's page — some newer locations don't have a published number yet.",
+      "Call the PPP location you'd like to order from and place your order with the team. Phone numbers are listed on each location's page — some newer locations don't have a published number yet.",
     answerFr:
-      "Appelez l'emplacement Mythos & Go où vous souhaitez commander et passez votre commande avec l'équipe. Les numéros sont indiqués sur la page de chaque emplacement — certains nouveaux emplacements n'ont pas encore de numéro publié.",
-    questionEs: "¿Cómo hago un pedido por teléfono?",
-    answerEs: "Llame al restaurante e indique el local, los platos y los tamaños que desea.",
+      "Appelez l'emplacement PPP où vous souhaitez commander et passez votre commande avec l'équipe. Les numéros sont indiqués sur la page de chaque emplacement — certains nouveaux emplacements n'ont pas encore de numéro publié.",
     tags: ["phone order", "call to order", "order by phone"],
-    ctaEs: "Buscar teléfono",
     ctaEn: "Find a location's number",
     ctaFr: "Trouver le numéro d'un emplacement",
     ctaHref: "/contact",
@@ -402,14 +338,11 @@ export const faqEntries: FaqEntry[] = [
     category: "ordering",
     questionEn: "Can I request a callback?",
     questionFr: "Puis-je demander un rappel?",
-    answerEn: "Call the restaurant during opening hours. The Contact page lists both kitchens.",
+    answerEn:
+      "We do not take callback requests online. Choose your restaurant on the Contact page to call PPP.",
     answerFr:
-      "Appelez le restaurant pendant les heures d’ouverture. Les coordonnées des deux cuisines figurent sur la page Contact.",
-    questionEs: "¿Puedo solicitar una llamada?",
-    answerEs:
-      "Llame al restaurante durante el horario de apertura. En Contacto encontrará los datos de los dos locales.",
+      "Le site ne prend pas de demandes de rappel. Choisissez votre restaurant sur la page Contact pour appeler PPP.",
     tags: ["callback", "call me back", "request a call"],
-    ctaEs: "Ver contacto",
     ctaEn: "Go to Contact",
     ctaFr: "Aller à Contact",
     ctaHref: "/contact",
@@ -417,31 +350,23 @@ export const faqEntries: FaqEntry[] = [
   {
     id: "marketplace-vs-direct",
     category: "ordering",
-    questionEn:
-      "What's the difference between Mythos & Go Direct and ordering through a delivery app?",
-    questionFr:
-      "Quelle est la différence entre Mythos & Go Direct et une application de livraison?",
+    questionEn: "What's the difference between PPP Direct and ordering through a delivery app?",
+    questionFr: "Quelle est la différence entre PPP Direct et une application de livraison?",
     answerEn:
-      "Mythos & Go Direct means you're ordering straight from this website or by phone — Mythos & Go handles the whole order. Uber Eats, DoorDash and SkipTheDishes are separate marketplaces: they own the order, the courier and the refund process for anything placed through them.",
+      "PPP Direct means you're ordering straight from this website or by phone — PPP handles the whole order. Uber Eats, DoorDash and SkipTheDishes are separate marketplaces: they own the order, the courier and the refund process for anything placed through them.",
     answerFr:
-      "Mythos & Go Direct signifie que vous commandez directement sur ce site ou par téléphone — Mythos & Go gère toute la commande. Uber Eats, DoorDash et SkipTheDishes sont des plateformes distinctes : elles gèrent la commande, le livreur et le remboursement pour tout ce qui y est commandé.",
-    questionEs: "¿Qué diferencia hay entre un pedido directo y uno en una aplicación?",
-    answerEs:
-      "Para un pedido directo, llame al restaurante. Para un pedido hecho en una aplicación, solicite ayuda en esa aplicación.",
+      "PPP Direct signifie que vous commandez directement sur ce site ou par téléphone — PPP gère toute la commande. Uber Eats, DoorDash et SkipTheDishes sont des plateformes distinctes : elles gèrent la commande, le livreur et le remboursement pour tout ce qui y est commandé.",
     tags: ["marketplace", "ppp direct", "difference", "third party"],
   },
   {
     id: "refund-ppp-direct",
     category: "payment",
-    questionEn: "How do I get a refund for a Mythos & Go Direct order?",
-    questionFr: "Comment obtenir un remboursement pour une commande Mythos & Go Direct?",
+    questionEn: "How do I get a refund for a PPP Direct order?",
+    questionFr: "Comment obtenir un remboursement pour une commande PPP Direct?",
     answerEn:
-      "Call the location you ordered from with your order details. For a marketplace order (Uber Eats, DoorDash, Skip), the refund must be requested in that app — Mythos & Go cannot issue a refund on an order it doesn't control.",
+      "Call the location you ordered from with your order details. For a marketplace order (Uber Eats, DoorDash, Skip), the refund must be requested in that app — PPP cannot issue a refund on an order it doesn't control.",
     answerFr:
-      "Appelez l'emplacement où vous avez commandé avec les détails de votre commande. Pour une commande sur une plateforme (Uber Eats, DoorDash, Skip), le remboursement doit être demandé dans cette application — Mythos & Go ne peut pas rembourser une commande qu'il ne contrôle pas.",
-    questionEs: "¿Cómo solicito un reembolso por un pedido directo?",
-    answerEs:
-      "Llame al restaurante con los detalles del pedido. Si usó una aplicación, solicite el reembolso en ella.",
+      "Appelez l'emplacement où vous avez commandé avec les détails de votre commande. Pour une commande sur une plateforme (Uber Eats, DoorDash, Skip), le remboursement doit être demandé dans cette application — PPP ne peut pas rembourser une commande qu'il ne contrôle pas.",
     tags: ["refund", "money back", "payment issue"],
   },
 ];

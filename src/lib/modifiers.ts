@@ -1,3 +1,4 @@
+import type { Lang } from "@/i18n/types";
 /**
  * Option (modifier) rules, shared by the item sheet, the cart and the server. Pure.
  *
@@ -5,7 +6,6 @@
  * (`"tomate,oignon"`), so older carts and every existing reader keep working. Choice ids are slugs (no commas).
  * Groups come from Clover: `min` options required, at most `max`; a price delta (dollars) per option.
  */
-import type { Lang } from "@/i18n/types";
 import type { ModifierChoice, ModifierGroup } from "@/data/catalog-types";
 
 /** Chosen option per modifier group: `{ [groupId]: "choiceId" | "choiceId,choiceId" }`. */
@@ -151,37 +151,40 @@ export function keepKnownSelections(
   return out;
 }
 
-/** Display labels only. Never replace the Clover IDs stored on the line. */
-export function modifierLabel(value: ModifierGroup | ModifierChoice, lang: Lang): string {
-  if (lang === "fr") return value.labelFr;
-  if (lang === "es") return value.labelEs ?? value.labelEn;
-  return value.labelEn;
+export function optionLabel(
+  option: Pick<ModifierChoice, "labelEn" | "labelFr" | "labelEs">,
+  lang: Lang,
+) {
+  if (lang === "fr") return option.labelFr;
+  return lang === "es" ? (option.labelEs ?? option.labelEn) : option.labelEn;
 }
 
+/** "Sauce: Ail · Trio: Frites + Pepsi (+$5.42)" pieces, in the active language. */
 export function selectionSummary(
   groups: ModifierGroup[],
   selections: LineSelections,
-  language: Lang | boolean,
+  lang: Lang,
 ): string[] {
-  const lang = typeof language === "boolean" ? (language ? "fr" : "en") : language;
   return chosenOptions(groups, selections).map(
     ({ group, choices }) =>
-      `${modifierLabel(group, lang)}: ${choices.map((c) => modifierLabel(c, lang)).join(", ")}`,
+      `${optionLabel(group, lang)}: ${choices.map((c) => optionLabel(c, lang)).join(", ")}`,
   );
 }
 
+/** Section badge on the item sheet: how many to choose, or that the group is optional. */
 export function groupRule(group: ModifierGroup, lang: Lang): string {
+  const fr = lang === "fr";
   const min = groupMin(group);
   const max = groupMax(group);
+  if (lang === "es") {
+    if (min >= 1) return min === max ? `Elige ${min}` : `Elige de ${min} a ${max}`;
+    return max > 1 && max < group.choices.length ? `Opcional · hasta ${max}` : "Opcional";
+  }
   if (min >= 1) {
-    if (lang === "es") return min === max ? `Elige ${min}` : `Elige de ${min} a ${max}`;
-    if (lang === "fr")
-      return min === max ? `Choisissez-en ${min}` : `Choisissez-en ${min} à ${max}`;
-    return min === max ? `Choose ${min}` : `Choose ${min} to ${max}`;
+    if (min === max) return fr ? `Choisissez-en ${min}` : `Choose ${min}`;
+    return fr ? `Choisissez-en ${min} à ${max}` : `Choose ${min} to ${max}`;
   }
-  if (max > 1 && max < group.choices.length) {
-    if (lang === "es") return `Opcional · hasta ${max}`;
-    return lang === "fr" ? `Optionnel · jusqu'à ${max}` : `Optional · up to ${max}`;
-  }
-  return lang === "es" ? "Opcional" : lang === "fr" ? "Optionnel" : "Optional";
+  if (max > 1 && max < group.choices.length)
+    return fr ? `Optionnel · jusqu'à ${max}` : `Optional · up to ${max}`;
+  return fr ? "Optionnel" : "Optional";
 }

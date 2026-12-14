@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import {
   DEFAULT_BRAND_ID,
-  kitchenForBrand,
+  brandKitchen,
   getBrand,
   liveLinks,
   orderLinkUrl,
@@ -30,7 +30,7 @@ export function useBrand(): Brand {
   return useContext(BrandContext);
 }
 
-/** Mythos & Go keeps its own home page and links; every other brand uses the franchise front. */
+/** PPP keeps its own home page and links; every other brand uses the franchise front. */
 export function useIsPPP(): boolean {
   return useBrand().id === DEFAULT_BRAND_ID;
 }
@@ -53,7 +53,7 @@ export interface BrandKitchenView {
 /** The brand's kitchens with their live store links in the visitor's language. */
 export function brandKitchens(brand: Brand, lang: "en" | "fr" | "es"): BrandKitchenView[] {
   return brand.kitchens.map(({ kitchen }) => ({
-    kitchen: kitchenForBrand(brand, kitchen),
+    kitchen: brandKitchen(brand, kitchen),
     links: liveLinks(brand, kitchen).map((link) => ({
       link,
       name: PLATFORM_NAMES[link.platform],
@@ -65,7 +65,7 @@ export function brandKitchens(brand: Brand, lang: "en" | "fr" | "es"): BrandKitc
 const PLATFORM_TO_CHANNEL = { ubereats: "uber_eats", doordash: "doordash", skip: "skip" } as const;
 
 /**
- * Delivery-app buttons for the order sheet and the mobile menu: Mythos & Go's own channels on Mythos & Go, the brand's live
+ * Delivery-app buttons for the order sheet and the mobile menu: PPP's own channels on PPP, the brand's live
  * store pages elsewhere (first kitchen that has one per app).
  */
 export function useOrderingChannels(lang: "en" | "fr" | "es"): OrderingChannelConfig[] {

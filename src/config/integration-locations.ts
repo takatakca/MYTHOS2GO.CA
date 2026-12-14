@@ -15,7 +15,7 @@ export interface LocationIntegrationMapping {
   orderingProvider: IntegrationProviderId;
   /** Null until explicitly verified against the active operator/provider store. */
   providerLocationId: string | null;
-  /** Food Hub store code, not necessarily the Mythos & Go display slug. */
+  /** Food Hub store code, not necessarily the PPP display slug. */
   foodhubLocationCode: string | null;
   /** Food Hub brand identity must also be verified before any order transfer. */
   foodhubBrandRef: string | null;

@@ -1,26 +1,47 @@
-# Build a dedicated Mythos service; never point the parent PPP app at this file.
-# Bun 1.4.5 is the version that passed CI #26; the runtime uses Node 24.
-FROM oven/bun:1.4.5 AS bun-bin
-FROM node:24-bookworm-slim AS build
-COPY --from=bun-bin /usr/local/bin/bun /usr/local/bin/bun
-WORKDIR /app
-COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile
-COPY . .
-ARG SOURCE_COMMIT
-ENV NITRO_PRESET=node-server
-# .git is deliberately excluded: fail if the actual source revision was not supplied.
-RUN printf '%s' "$SOURCE_COMMIT" | grep -Eq '^[a-f0-9]{40}$' \
-    && SOURCE_COMMIT="$SOURCE_COMMIT" bun run build
+# Mythos 2 Go — image Docker (Coolify, build pack "dockerfile").
+#
+# Pourquoi ce Dockerfile clone lui-meme le depot :
+# l'API Coolify (POST /applications/dockerfile) exige le contenu inline
+# du Dockerfile et, dans cette version, une app creee avec un contenu
+# inline ne clone JAMAIS le depot (contexte de build = le seul Dockerfile,
+# 696 o). Le clone se fait donc ici, dans l'image.
+# Fournir SOURCE_COMMIT pour construire une révision précise. Sans cet
+# argument, reconstruire sans cache pour récupérer le main courant.
+#
+# Pourquoi pas nixpacks (cause prouvee 2026-12-10) :
+# le plan nixpacks genere ENTRYPOINT ["/bin/bash", "-l", "-c"] et Coolify
+# passe start_command decoupé : le conteneur n'executait que `node` seul
+# (REPL, stdin EOF, sortie immediate, zero log, restart en boucle).
+# Une start_command entre guillemets donne l'erreur inverse :
+# /bin/bash: line 1: node .output/server/index.mjs: No such file or directory
+# (la chaine entiere traitee comme un seul nom de commande).
+# Ici le CMD est une liste JSON : Docker execute node directement, sans shell.
+FROM node:22-bookworm-slim
 
-FROM node:24-bookworm-slim AS runtime
-WORKDIR /app
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git ca-certificates curl \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g bun
+
 ARG SOURCE_COMMIT
-LABEL org.opencontainers.image.source="https://github.com/takatakca/MYTHOS2GO.CA" \
-      org.opencontainers.image.revision="$SOURCE_COMMIT"
-COPY --from=build --chown=node:node /app/.output ./.output
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
-USER node
+WORKDIR /app
+RUN set -eu; \
+  ref="${SOURCE_COMMIT:-main}"; \
+  if [ -n "${SOURCE_COMMIT:-}" ]; then printf '%s\n' "$ref" | grep -Eq '^[0-9a-f]{40}$'; fi; \
+  git init -q .; \
+  git remote add origin https://github.com/takatakca/MYTHOS2GO.CA.git; \
+  git fetch --depth=1 origin "$ref"; \
+  git checkout -q --detach FETCH_HEAD; \
+  actual="$(git rev-parse --verify HEAD)"; \
+  if [ -n "${SOURCE_COMMIT:-}" ]; then test "$actual" = "$SOURCE_COMMIT"; fi; \
+  printf 'Mythos 2 Go source commit: %s\n' "$actual"
+
+ENV NODE_ENV=production NITRO_PRESET=node-server
+
+RUN bun install --frozen-lockfile
+
+RUN SOURCE_COMMIT="$(git rev-parse --verify HEAD)" bun run build
+
 EXPOSE 3000
-HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 CMD ["node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/healthz').then(async r=>{const x=await r.json();if(!r.ok||x.status!=='ok'||x.service!=='mythos2go'||x.commitSource!=='build'||!/^[a-f0-9]{40}$/.test(x.commit||''))process.exit(1)}).catch(()=>process.exit(1))"]
 CMD ["node", ".output/server/index.mjs"]

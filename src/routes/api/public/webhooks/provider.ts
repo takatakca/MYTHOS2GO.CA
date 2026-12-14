@@ -1,5 +1,5 @@
 /**
- * Legacy provider webhook URL. Owner retired UrbanPiper from Mythos & Go.
+ * Legacy provider webhook URL. Owner retired UrbanPiper from PPP Pizzeria.
  *
  * Never parse or authenticate an UrbanPiper payload. This endpoint rejects it
  * before the body is read, even when old credentials are still set on a server.

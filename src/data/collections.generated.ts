@@ -48,8 +48,8 @@ export const declaredCategoryCounts: Record<string, number> = {
 
 /** Storefront identity the catalog was extracted from. Nothing else is merged in. */
 export const sourceStorefront = {
-  name: "Shared Clover catalog (menu maître v3)",
-  address: "6280 Av Somerled, Montréal, QC",
+  name: "Po Poulet NDG",
+  address: "6284 Av Somerled, Montréal, QC",
   storeSlug: "po-poulet-ndg-montréal-27982486",
   url: "https://www.doordash.com/en-CA/store/po-poulet-ndg-montr%C3%A9al-27982486/110185563/",
   note: "A separate 'PPP Pizzeria' storefront is indexed publicly with overlapping products and different prices. No item from it is imported.",

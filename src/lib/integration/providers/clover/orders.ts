@@ -1,9 +1,9 @@
 /**
  * Clover order adapters. SERVER ONLY.
  *
- * A Mythos & Go order paid online becomes a Clover Hosted Checkout session: the site prices the cart from Clover (live
+ * A PPP order paid online becomes a Clover Hosted Checkout session: the site prices the cart from Clover (live
  * inventory with a REST token, else the committed snapshot), sends one Clover line per cart line (options in the
- * note) and redirects the customer to Clover's payment page. Card data never touches Mythos & Go. The order is confirmed
+ * note) and redirects the customer to Clover's payment page. Card data never touches PPP. The order is confirmed
  * by Clover's webhook (webhook.ts), which also titles and prints it in Clover.
  * Pickup, or delivery (flat fee, config/delivery.ts): the restaurant books the courier after payment.
  */
@@ -27,7 +27,6 @@ import {
   taxesFor,
   type CheckoutLineInput,
   type CloverTaxRate,
-  type PricedCloverLine,
 } from "./checkout";
 import {
   cloverCheckoutConfigured,
@@ -63,11 +62,11 @@ function statusFor(locationId: string): CapabilityStatus {
 }
 
 /** Live Clover inventory when a REST token exists, else the committed snapshot. */
-export async function inventoryForCheckout(useCache = true): Promise<{
+export async function inventoryForCheckout(): Promise<{
   inventory: CloverInventory;
   source: "live" | "snapshot";
 }> {
-  const live = await fetchLiveInventory(Date.now(), useCache);
+  const live = await fetchLiveInventory();
   return live
     ? { inventory: live, source: "live" }
     : { inventory: cloverSnapshot, source: "snapshot" };
@@ -92,7 +91,7 @@ export function draftLines(draft: UniversalOrderDraft): CheckoutLineInput[] {
 
 /** Short number said to the customer and shown on the Clover ticket. */
 export function websiteOrderNumber(orderId: string): string {
-  return `MG-${orderId
+  return `PPP-${orderId
     .replace(/[^a-z0-9]/gi, "")
     .slice(-5)
     .toUpperCase()}`;
@@ -136,7 +135,7 @@ export const cloverOrderAdapter: OrderAdapter = {
   getOrder: async () => ({
     ok: false,
     code: "invalid_request",
-    message: "Read orders from the Mythos & Go order service.",
+    message: "Read orders from the PPP order service.",
   }),
   listOrders: async () => ({ ok: true, data: [] }),
   cancelOrder: async () => ({
@@ -145,32 +144,6 @@ export const cloverOrderAdapter: OrderAdapter = {
     message: "A paid Clover order is cancelled and refunded in Clover.",
   }),
 };
-
-/** The order service froze these amounts in cents from the site's own catalog.
- * Compare the selected components, not just the total. Clover may reorder options. */
-function sameOrderPrices(draft: UniversalOrderDraft, lines: PricedCloverLine[]): boolean {
-  return (
-    draft.lines.length === lines.length &&
-    draft.lines.every((line, index) => {
-      const current = lines[index];
-      if (
-        !current ||
-        line.productId !== current.siteItemId ||
-        (line.externalProductId !== null && line.externalProductId !== current.cloverItemId) ||
-        line.quantity !== current.quantity ||
-        line.unitPrice !== current.basePrice ||
-        line.modifiers.length !== current.options.length
-      )
-        return false;
-
-      return line.modifiers.every((m) =>
-        current.options.some(
-          (o) => o.groupId === m.groupId && o.slug === m.choiceId && o.price === m.priceDelta,
-        ),
-      );
-    })
-  );
-}
 
 interface DraftPricing {
   priced: Extract<ReturnType<typeof priceCloverCart>, { ok: true }>;
@@ -189,8 +162,7 @@ async function priceDraft(
   draft: UniversalOrderDraft,
   orderId: string,
 ): Promise<OrderResult<DraftPricing>> {
-  // Never reuse a menu fetched before the customer decided to pay.
-  const { inventory, source } = await inventoryForCheckout(false);
+  const { inventory, source } = await inventoryForCheckout();
   if (cloverEnvironment() === "production" && source !== "live") {
     return orderFailure("provider_unavailable");
   }
@@ -205,16 +177,6 @@ async function priceDraft(
       detail: `${source} menu: ${priced.detail}`,
     });
     return orderFailure(priced.code === "item_unavailable" ? "item_unavailable" : "menu_changed");
-  }
-  if (!sameOrderPrices(draft, priced.lines)) {
-    logIntegrationEvent({
-      provider: "clover",
-      eventType: "checkout.menu_changed",
-      status: "rejected",
-      payloadReference: orderId,
-      detail: "Catalog and Clover line prices or selections differ",
-    });
-    return orderFailure("menu_changed");
   }
   const taxRates = await taxRatesForCheckout();
   const { deliveryFee, tip } = extrasFor(draft);

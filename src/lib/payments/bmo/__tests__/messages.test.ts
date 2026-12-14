@@ -80,9 +80,9 @@ describe("BMO request-money messages (pain.013 / camt.005 / pain.014 / pain.002)
     createdAt: new Date("2026-11-02T15:00:00Z"),
     expiresAt: new Date("2026-11-02T16:00:00Z"),
     amountCents: 1949,
-    creditor: { name: "Mythos & Go", accountId: "00012-1234567" },
+    creditor: { name: "PPP Pizzeria", accountId: "00012-1234567" },
     debtor: { name: "Marie Tremblay", email: "marie@example.com", phone: "(514) 555-0100" },
-    description: "Mythos & Go — commande PPP-96F70",
+    description: "PPP Pizzeria — commande PPP-96F70",
     returnUrl: "https://pppmtl.com/orders/ord_x",
   };
 

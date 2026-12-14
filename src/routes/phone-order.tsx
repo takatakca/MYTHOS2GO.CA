@@ -6,25 +6,27 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
+import { canOrder } from "@/config/locations";
+import { locationHoursText, locationLabel } from "@/lib/location-hours";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
-import { locationHours } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/phone-order")({
   head: () => ({
     meta: [
-      { title: "Order by phone | Mythos & Go" },
+      { title: "Order by phone | PPP Pizzeria Montréal" },
       {
         name: "description",
         content:
-          "Call your Mythos & Go location directly to place an order. Find the phone number and what to have ready.",
+          "Find the phone number and ordering options for your PPP Pizzeria location in Montréal. Check what to have ready when you call.",
       },
       { property: "og:title", content: "Order by phone" },
       {
         property: "og:description",
-        content: "Everything you need before calling Mythos & Go to place an order.",
+        content: "Everything you need before calling PPP Pizzeria to place an order.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalUrl("/phone-order") },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/phone-order") }],
@@ -33,171 +35,152 @@ export const Route = createFileRoute("/phone-order")({
 });
 
 function PhoneOrderPage() {
-  const { t, lang } = usePPP();
+  const { t, lang, openLocationSheet } = usePPP();
   const location = useSelectedRestaurantLocation();
-  const hasPhone = Boolean(location.phone);
+  const active = location.lifecycleStatus === "open";
+  const phone = active ? location.phone : null;
+  const hours = active ? locationHoursText(location, lang) : null;
+  const direct = canOrder(location);
 
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
-      <PPPHeader />
+      <PPPHeader {...(direct ? {} : { pageLocation: location })} />
       <main className="pt-14 lg:pt-24">
         <section className="border-b border-border bg-card/40">
           <div className="mx-auto max-w-[70rem] px-3 py-6 sm:px-6 sm:py-12">
             <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              {t("Call to order", "Commander par téléphone", "Llame para pedir")}
+              {location.neighborhood}
             </p>
             <h1 className="mt-1 font-display text-4xl uppercase leading-none sm:text-7xl">
-              {t("Order by phone", "Commander par téléphone", "Pedidos por teléfono")}
+              {t("Order by phone", "Commander par téléphone", "Pedir por teléfono")}
             </h1>
-            <p className="mt-3 max-w-xl text-sm text-muted-foreground">
-              {t(
-                `Mention ${location.neighborhood} when you call to confirm availability.`,
-                `Précisez le quartier de ${location.neighborhood} lors de votre appel pour vérifier la disponibilité.`,
-                `Al llamar, indique el local de ${location.neighborhood} para consultar la disponibilidad.`,
-              )}
-            </p>
           </div>
         </section>
 
         <div className="mx-auto max-w-[70rem] px-3 py-6 sm:px-6 lg:py-12">
           <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-            <div className="border border-border p-5">
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-                {location.neighborhood}
-              </p>
-              <h2 className="mt-1 font-display text-2xl uppercase leading-none">
+            <div
+              id="location-options"
+              tabIndex={-1}
+              className="scroll-mt-28 border border-border p-5 focus-ppp"
+            >
+              <h2 className="font-display text-2xl uppercase leading-none">
                 {location.displayName}
               </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {location.address}, {location.city}, {location.province} {location.postalCode}
+              </p>
+              {hours && <p className="mt-1 text-sm">{hours}</p>}
 
-              {hasPhone ? (
-                <a
-                  href={`tel:${location.phone!.e164}`}
-                  className="press-tap mt-5 inline-flex items-center gap-3 bg-primary px-6 py-4 font-display text-2xl uppercase leading-none text-primary-foreground focus-ppp"
-                  style={{ boxShadow: "var(--shadow-glow)" }}
-                >
-                  <Phone className="h-6 w-6" />
-                  {location.phone!.display}
-                </a>
-              ) : (
-                <div className="mt-5 border border-border bg-card/50 p-4 text-sm text-muted-foreground">
-                  <p className="flex items-center gap-2 font-display text-sm uppercase leading-none text-foreground">
-                    <Info className="h-4 w-4 text-primary" />
-                    {t(
-                      "Phone number not published yet",
-                      "Numéro non publié pour le moment",
-                      "Número de teléfono no publicado",
-                    )}
-                  </p>
-                  <p className="mt-2">
-                    {t(
-                      "This location's phone number hasn't been confirmed for the site yet. Choose another location for its phone number or directions.",
-                      "Le numéro de téléphone de cet emplacement n'a pas encore été confirmé pour le site. Choisissez un autre emplacement pour obtenir ses coordonnées.",
-                      "Elija otro local para ver su teléfono o las indicaciones para llegar.",
-                    )}
-                  </p>
-                  <Link
-                    to="/locations"
-                    className="mt-3 inline-block font-display text-sm uppercase leading-none text-accent hover:underline"
+              {phone ? (
+                <>
+                  <a
+                    href={`tel:${phone.e164}`}
+                    className="press-tap mt-5 inline-flex items-center gap-3 bg-primary px-6 py-4 font-display text-2xl uppercase leading-none text-primary-foreground focus-ppp"
+                    style={{ boxShadow: "var(--shadow-glow)" }}
                   >
+                    <Phone className="h-6 w-6" />
+                    {phone.display}
+                  </a>
+                  <p className="mt-3 text-sm text-muted-foreground">
                     {t(
-                      "Browse all locations",
-                      "Voir tous les emplacements",
-                      "Ver todos los locales",
+                      `Ask for ${location.neighborhood} when you call. Confirm the pickup or delivery time with the team.`,
+                      `Demandez la succursale de ${location.neighborhood} et confirmez l’heure de cueillette ou de livraison.`,
+                      `Pide la sucursal de ${location.neighborhood} y confirma la hora de recogida o entrega.`,
                     )}
-                  </Link>
-                </div>
+                  </p>
+                </>
+              ) : (
+                <p className="mt-5 flex items-center gap-2 border border-border bg-card/50 p-4 text-sm">
+                  <Info className="h-4 w-4 shrink-0 text-primary" />
+                  {active
+                    ? t(
+                        "No published phone number.",
+                        "Aucun numéro de téléphone publié.",
+                        "No hay teléfono publicado.",
+                      )
+                    : locationLabel(location, lang)}
+                </p>
               )}
 
-              <p className="mt-4 text-sm text-muted-foreground">{locationHours(location, lang)}</p>
-
-              <div className="mt-6">
-                <p className="font-display text-sm uppercase leading-none text-foreground">
-                  {t("What to have ready", "Ce qu'il faut avoir sous la main", "Qué tener a mano")}
-                </p>
-                <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-                  <li>
-                    •{" "}
-                    {t(
-                      "Confirm the pickup address and time. Ask if delivery is available in your area.",
-                      "Confirmez l’adresse et l’heure de cueillette. Demandez si la livraison est offerte dans votre secteur.",
-                      "Confirme la dirección y la hora de recogida. Pregunte si hay entrega en su zona.",
-                    )}
-                  </li>
-                  <li>
-                    •{" "}
-                    {t(
-                      "Items, sizes and any modifications",
-                      "Articles, formats et modifications",
-                      "Platos, tamaños y cambios",
-                    )}
-                  </li>
-                  <li>
-                    •{" "}
-                    {t(
-                      "A callback number in case the order needs confirming",
-                      "Un numéro de rappel au cas où la commande doive être confirmée",
-                      "Un número de teléfono por si es necesario confirmar su pedido",
-                    )}
-                  </li>
-                  <li>
-                    •{" "}
-                    {t(
-                      "Ask about payment methods and the total before confirming.",
-                      "Vérifiez les modes de paiement et le total avant de confirmer.",
-                      "Consulte los métodos de pago y el total antes de confirmar.",
-                    )}
-                  </li>
-                </ul>
-              </div>
+              <button
+                type="button"
+                onClick={openLocationSheet}
+                className="mt-4 min-h-11 font-display text-sm uppercase underline decoration-primary underline-offset-4 focus-ppp"
+              >
+                {t(
+                  "Choose another location",
+                  "Choisir une autre succursale",
+                  "Elegir otra sucursal",
+                )}
+              </button>
             </div>
 
             <div className="border border-border p-5">
               <h2 className="font-display text-xl uppercase leading-none">
-                {location.neighborhood}
+                {t("Before you call", "Avant d’appeler", "Antes de llamar")}
               </h2>
-              <p className="mt-3 text-sm">
-                {location.address}, {location.city}
-              </p>
-              {location.menuScope === "verified" ? (
-                <Link
-                  to="/menu"
-                  className="mt-4 inline-block font-display text-sm uppercase text-accent hover:underline focus-ppp"
-                >
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+                <li>
                   {t(
-                    "View dishes and prices",
-                    "Voir les plats et les prix",
-                    "Ver platos y precios",
+                    "Choose your items, sizes and extras.",
+                    "Choisissez vos plats, leurs formats et vos extras.",
+                    "Elige tus platos, tamaños y extras.",
                   )}
-                </Link>
-              ) : (
-                <>
-                  <p className="mt-3 text-sm">
+                </li>
+                <li>
+                  {t(
+                    "For delivery, have your address and phone number ready.",
+                    "Pour la livraison, préparez votre adresse et votre numéro de téléphone.",
+                    "Para entrega a domicilio, ten a mano tu dirección y tu teléfono.",
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "Ask which payment methods are accepted.",
+                    "Vérifiez les modes de paiement acceptés.",
+                    "Pregunta qué formas de pago se aceptan.",
+                  )}
+                </li>
+              </ul>
+              <div className="mt-6 flex flex-wrap gap-3 border-t border-border pt-4">
+                {direct ? (
+                  <Link
+                    to="/order"
+                    className="press-tap border border-border px-4 py-3 font-display text-sm uppercase hover:border-primary focus-ppp"
+                  >
                     {t(
-                      "Call the kitchen for today's menu and prices.",
-                      "Appelez la cuisine pour connaître le menu et les prix du jour.",
-                      "Llame al local para consultar el menú y los precios de hoy.",
+                      "Order with PPP Direct",
+                      "Commander avec PPP Direct",
+                      "Pedir con PPP Direct",
                     )}
-                  </p>
-                  {location.ordering.uberEats && (
-                    <a
-                      href={location.ordering.uberEats}
-                      className="mt-4 inline-block text-accent underline focus-ppp"
-                    >
-                      {t(
-                        "View Uber Eats listing",
-                        "Voir la fiche Uber Eats",
-                        "Ver el local en Uber Eats",
-                      )}
-                    </a>
-                  )}
-                </>
-              )}
+                  </Link>
+                ) : active ? (
+                  <Link
+                    to="/locations/$slug"
+                    params={{ slug: location.slug }}
+                    className="press-tap border border-border px-4 py-3 font-display text-sm uppercase hover:border-primary focus-ppp"
+                  >
+                    {t(
+                      "See ordering options",
+                      "Voir les options de commande",
+                      "Ver opciones de pedido",
+                    )}
+                  </Link>
+                ) : null}
+                <Link
+                  to="/track"
+                  className="press-tap border border-border px-4 py-3 font-display text-sm uppercase hover:border-primary focus-ppp"
+                >
+                  {t("Track an order", "Suivre une commande", "Seguir un pedido")}
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </main>
       <PPPFooter />
-      <MobileOrderBar />
+      <MobileOrderBar locationDetails={!direct} />
       <SearchOverlay />
       <LocationSheet />
       <OrderSheet />

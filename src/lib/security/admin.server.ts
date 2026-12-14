@@ -1,4 +1,4 @@
-/** Mythos & Go privileged session boundary. Server-only bootstrap until TAKATAK Auth is integrated.
+/** PPP privileged session boundary. Server-only bootstrap until TAKATAK Auth is integrated.
  * Never use a public VITE_* variable for either credential.
  */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { locationHoursText, locationLabel } from "@/lib/location-hours";
 import {
   Clock,
   ExternalLink,
@@ -10,11 +10,11 @@ import {
   Tv,
   Wifi,
 } from "lucide-react";
-import { photo_storefront as storefront } from "@/config/brand-photos";
+import storefront from "@/assets/storefront-night.jpg";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { pppBusiness } from "@/config/business";
 import { externalPresence } from "@/config/external-presence";
-import { canOrder, locationHours } from "@/config/locations";
+import { canOrder } from "@/config/locations";
 import { Reveal } from "@/components/motion/reveal";
 
 const serviceIcons: Record<string, typeof Wifi> = {
@@ -32,13 +32,15 @@ const serviceIcons: Record<string, typeof Wifi> = {
 export function LocationsSection() {
   const { t, lang, openOrderSheet } = usePPP();
   const store = useSelectedRestaurantLocation();
-  const { serviceOptions } = pppBusiness;
+  const isNdg = store.id === "loc-ndg-somerled";
+  const serviceOptions = isNdg ? pppBusiness.serviceOptions : [];
   const orderable = canOrder(store);
   const google = store.google;
   const googleProfile = {
     rating: store.google.rating,
     reviewCount: store.google.reviewCount,
     lastSyncedAt: store.google.lastSyncedAt,
+    priceRange: store.id === "loc-ndg-somerled" ? pppBusiness.googleProfile.priceRange : null,
   };
 
   return (
@@ -47,19 +49,20 @@ export function LocationsSection() {
         {/* Store visual + map */}
         <Reveal className="relative">
           <div className="relative h-56 overflow-hidden lg:h-[22rem]">
-            <img
-              src={storefront}
-              alt={t(
-                "Gyros plate at Mythos & Go",
-                "Assiette gyros de Mythos & Go",
-                "Plato de gyros de Mythos & Go",
-              )}
-              loading="lazy"
-              className="ken-burns h-full w-full object-cover"
-            />
+            {isNdg && (
+              <img
+                src={storefront}
+                alt={t(
+                  "PPP Pizzeria on Avenue Somerled in Notre-Dame-de-Grâce at night",
+                  "PPP Pizzeria sur l'avenue Somerled à Notre-Dame-de-Grâce, le soir",
+                )}
+                loading="lazy"
+                className="ken-burns h-full w-full object-cover"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/25 to-transparent" />
             <p className="absolute bottom-3 left-4 font-display text-4xl uppercase leading-[0.85] lg:text-6xl">
-              {t("Your Mythos & Go", "Votre Mythos & Go", "Tu Mythos & Go")}
+              {t("Your PPP", "Votre PPP")}
               <span className="block text-flame">{store.neighborhood}</span>
             </p>
           </div>
@@ -67,9 +70,9 @@ export function LocationsSection() {
             <div className="relative hidden border-t border-border lg:block">
               <iframe
                 title={t(
-                  `Map to ${store.displayName}`,
-                  `Carte vers ${store.displayName}`,
-                  `Mapa de ${store.displayName}`,
+                  `Map to ${store.neighborhood}`,
+                  `Carte vers ${store.neighborhood}`,
+                  `Mapa de ${store.neighborhood}`,
                 )}
                 src={google.embedUrl!}
                 loading="lazy"
@@ -89,7 +92,7 @@ export function LocationsSection() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-display text-3xl uppercase leading-none lg:text-5xl">
-                {t("Mythos & Go", "Mythos & Go")}
+                {t("PPP Pizzeria", "PPP Pizzeria")}
               </h2>
               <p className="mt-1 font-display text-lg uppercase tracking-[0.2em] text-accent">
                 {store.neighborhood}
@@ -97,11 +100,7 @@ export function LocationsSection() {
             </div>
             {googleProfile.rating != null && (
               <a
-                href={
-                  store.google.reviewsUrl ??
-                  externalPresence.discovery.google ??
-                  pppBusiness.google.directionsUrl
-                }
+                href={store.google.reviewsUrl ?? externalPresence.discovery.google}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 border border-border px-3 py-2 text-right focus-ppp hover:border-primary"
@@ -114,11 +113,10 @@ export function LocationsSection() {
                   <Star className="h-4 w-4 fill-accent text-accent" />
                 </span>
                 <span className="block text-[0.6rem] uppercase tracking-widest text-muted-foreground">
-                  {googleProfile.reviewCount}{" "}
-                  {t("Google reviews", "avis Google", "reseñas en Google")}
+                  {googleProfile.reviewCount} {t("Google reviews", "avis Google")}
                 </span>
-                <span className="block text-[0.5rem] uppercase tracking-widest text-muted-foreground/60">
-                  {t("synced", "màj", "actualizado")} {googleProfile.lastSyncedAt}
+                <span className="block text-[0.5rem] uppercase tracking-widest text-muted-foreground">
+                  {t("synced", "màj")} {googleProfile.lastSyncedAt}
                 </span>
               </a>
             )}
@@ -144,19 +142,22 @@ export function LocationsSection() {
             ) : (
               <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                 <Phone className="h-4 w-4 shrink-0 text-primary" />
-                {t(
-                  "Phone line not published yet",
-                  "Ligne téléphonique pas encore publiée",
-                  "Teléfono no publicado",
-                )}
+                {t("Phone line not published yet", "Ligne téléphonique pas encore publiée")}
               </p>
             )}
           </address>
 
           <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="h-4 w-4 shrink-0 text-primary" />
-            {locationHours(store, lang)}
+            {locationHoursText(store, lang) ?? locationLabel(store, lang)}
           </p>
+          {googleProfile.priceRange && (
+            <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
+              {t("Typically", "Environ")} {googleProfile.priceRange}{" "}
+              {t("per person", "par personne")} · {t("Google", "Google")}
+            </p>
+          )}
+
           <ul className="mt-5 flex flex-wrap gap-2">
             {serviceOptions.map((s) => {
               const Icon = serviceIcons[s.id] ?? Wifi;
@@ -166,13 +167,7 @@ export function LocationsSection() {
                   className="inline-flex items-center gap-1.5 border border-border px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-widest text-muted-foreground"
                 >
                   <Icon className="h-3.5 w-3.5 text-primary" />
-                  {s.id === "delivery"
-                    ? t(
-                        "Call about delivery",
-                        "Livraison sur appel",
-                        "Consulta la entrega por teléfono",
-                      )
-                    : t(s.en, s.fr, "Para recoger")}
+                  {lang === "fr" ? s.fr : s.en}
                 </li>
               );
             })}
@@ -185,25 +180,11 @@ export function LocationsSection() {
                 className="cta-motion bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
                 style={{ boxShadow: "var(--shadow-glow)" }}
               >
-                {t("Order", "Commander", "Pedir")}
+                {t("Order", "Commander")}
               </button>
-            ) : store.lifecycleStatus === "open" ? (
-              <Link
-                to="/locations/$slug"
-                params={{ slug: store.slug }}
-                className="flex items-center justify-center bg-primary px-5 py-3.5 text-center font-display text-lg uppercase text-primary-foreground focus-ppp"
-              >
-                {t("Ordering options", "Options de commande", "Opciones de pedido")}
-              </Link>
             ) : (
               <p className="flex items-center justify-center border border-dashed border-border px-5 py-3.5 text-center text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">
-                {store.lifecycleStatus === "coming_soon"
-                  ? t("Opening soon", "Ouverture bientôt", "Próxima apertura")
-                  : t(
-                      "This location is closed",
-                      "Cet emplacement est fermé",
-                      "Este local está cerrado",
-                    )}
+                {locationLabel(store, lang)}
               </p>
             )}
             <a
@@ -212,7 +193,7 @@ export function LocationsSection() {
               rel="noreferrer"
               className="flex items-center justify-center gap-2 border border-border px-5 py-3.5 font-display text-lg uppercase leading-none focus-ppp hover:border-primary"
             >
-              {t("Directions", "Itinéraire", "Cómo llegar")}
+              {t("Directions", "Itinéraire")}
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
             {store.phone && (
@@ -221,7 +202,7 @@ export function LocationsSection() {
                 className="flex items-center justify-center gap-2 border border-border px-5 py-3.5 font-display text-lg uppercase leading-none focus-ppp hover:border-primary"
               >
                 <Phone className="h-4 w-4 text-primary" />
-                {t("Call", "Appeler", "Llamar")}
+                {t("Call", "Appeler")}
               </a>
             )}
           </div>
@@ -230,13 +211,13 @@ export function LocationsSection() {
           {google.embedUrl && (
             <details className="mt-4 border border-border lg:hidden">
               <summary className="cursor-pointer list-none px-4 py-3 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-muted-foreground focus-ppp">
-                {t("Show map", "Voir la carte", "Ver mapa")}
+                {t("Show map", "Voir la carte")}
               </summary>
               <iframe
                 title={t(
-                  `Map to ${store.displayName}`,
-                  `Carte vers ${store.displayName}`,
-                  `Mapa de ${store.displayName}`,
+                  `Map to ${store.neighborhood}`,
+                  `Carte vers ${store.neighborhood}`,
+                  `Mapa de ${store.neighborhood}`,
                 )}
                 src={google.embedUrl!}
                 loading="lazy"

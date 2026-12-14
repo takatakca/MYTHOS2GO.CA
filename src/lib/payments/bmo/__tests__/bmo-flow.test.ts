@@ -26,7 +26,7 @@ const pem = () =>
 const bmoKeys = pem(); // BMO's pair: we encrypt requests with its public half
 const ourKeys = pem(); // ours: BMO encrypts answers and pushes with our public half
 
-const PITA = "pita-wrap-gyros";
+const PITA = "pita-wrap-mixte-shish-taouk-shawarma";
 function pitaCombo() {
   const groups = menuItems.find((i) => i.id === PITA)!.modifierGroups!;
   const group = (label: RegExp) => groups.find((g) => label.test(g.labelFr))!;
@@ -259,7 +259,7 @@ describe("Interac through BMO Instant Payments (request money)", () => {
       "https://open-api.bmofg.com/open-banking/commercial-sb/oauth20/authorize",
     );
     expect(to.searchParams.get("client_id")).toBe("bmo-client");
-    expect(to.searchParams.get("redirect_uri")).toBe("https://mythos.pppmtl.com/auth/bmo/callback");
+    expect(to.searchParams.get("redirect_uri")).toBe("https://pppmtl.com/auth/bmo/callback");
     expect(to.searchParams.get("scope")).toContain("bmo.tppinterac.payment-initiation.create");
     const flow = start.headers.get("set-cookie")!.split(";")[0]!;
     const wrong = await finishBmoConnect(

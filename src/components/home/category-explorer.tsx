@@ -1,4 +1,3 @@
-import { KitchenOptions } from "@/components/menu/kitchen-options";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { usePPP } from "@/context/ppp-store";
@@ -17,12 +16,6 @@ export function CategoryExplorer() {
   const categories = menuRepository.getCategories(locationId);
   const [catId, setCatId] = useState(categories[0]?.id ?? "");
   const [active, setActive] = useState<MenuItem | null>(null);
-  if (!locationId)
-    return (
-      <section id="menu">
-        <KitchenOptions />
-      </section>
-    );
   if (categories.length === 0) return null;
 
   const current = categories.find((c) => c.id === catId) ?? categories[0]!;
@@ -34,21 +27,17 @@ export function CategoryExplorer() {
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
           <div className="min-w-0">
             <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              {t(
-                "Browse the whole kitchen",
-                "Parcourir toute la cuisine",
-                "Explora toda la cocina",
-              )}
+              {t("Browse the whole kitchen", "Parcourir toute la cuisine")}
             </p>
             <h2 className="mt-0.5 truncate font-display text-2xl uppercase leading-none sm:text-5xl">
-              {t("Every category", "Toutes les catégories", "Todas las categorías")}
+              {t("Every category", "Toutes les catégories")}
             </h2>
           </div>
           <Link
             to="/menu"
             className="shrink-0 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-ppp"
           >
-            {t("Full menu", "Menu complet", "Menú completo")}
+            {t("Full menu", "Menu complet")}
           </Link>
         </div>
 
@@ -76,9 +65,7 @@ export function CategoryExplorer() {
             {localizedName(current, lang)}
           </h3>
           <span className="hidden text-[0.6rem] font-bold uppercase tracking-[0.25em] text-muted-foreground sm:inline">
-            {items.length === 1
-              ? t("1 dish", "1 plat", "1 plato")
-              : t(`${items.length} dishes`, `${items.length} plats`, `${items.length} platos`)}
+            {t(`${items.length} products`, `${items.length} produits`)}
           </span>
         </div>
         <ul className="mt-2 grid grid-cols-2 gap-2 pb-2 pt-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
