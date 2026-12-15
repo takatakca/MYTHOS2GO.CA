@@ -79,7 +79,7 @@ export const en = {
     invalidEmail: "Enter a valid email address.",
   },
   help: {
-    title: "PPP Help centre",
+    title: "Mythos & Go Help centre",
     subtitle: "Tell us what you need and we'll send you straight to the right place.",
     pickTopic: "What do you need help with?",
     myOrder: "My order",
