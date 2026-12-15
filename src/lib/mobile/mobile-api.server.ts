@@ -24,7 +24,9 @@ import {
   brandPhone,
   liveLinks,
   orderLinkUrl,
-  type Brand, DEFAULT_BRAND_ID } from "@/config/brands";
+  type Brand,
+  DEFAULT_BRAND_ID,
+} from "@/config/brands";
 import { directoryBrand, directoryKitchens } from "@/lib/brand/directory";
 import { itemForClover, kitchenAddress } from "@/lib/brand/facts";
 import { brandMarkSvg } from "@/components/brand/brand-mark";

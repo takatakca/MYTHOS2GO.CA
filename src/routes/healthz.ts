@@ -25,9 +25,14 @@ export const Route = createFileRoute("/healthz")({
         const deep = new URL(request.url).searchParams.get("deep") === "1";
         if (!deep) {
           return Response.json(
-          { status: "ok", service: "mythos2go", commit, commitSource: __PPP_BUILD_COMMIT__ ? "build" : "runtime" },
-          { headers },
-        );
+            {
+              status: "ok",
+              service: "mythos2go",
+              commit,
+              commitSource: __PPP_BUILD_COMMIT__ ? "build" : "runtime",
+            },
+            { headers },
+          );
         }
 
         const { productionDatabaseReadiness } =
