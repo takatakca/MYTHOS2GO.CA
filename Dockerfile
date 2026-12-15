@@ -43,5 +43,9 @@ RUN bun install --frozen-lockfile
 
 RUN SOURCE_COMMIT="$(git rev-parse --verify HEAD)" bun run build
 
+LABEL org.opencontainers.image.revision=$SOURCE_COMMIT
+RUN chown -R node:node /app
+USER node
 EXPOSE 3000
+HEALTHCHECK --interval=10s --timeout=3s --retries=6 CMD curl -fsS http://127.0.0.1:3000/healthz || exit 1
 CMD ["node", ".output/server/index.mjs"]

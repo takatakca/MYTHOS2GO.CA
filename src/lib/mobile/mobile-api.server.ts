@@ -24,8 +24,7 @@ import {
   brandPhone,
   liveLinks,
   orderLinkUrl,
-  type Brand,
-} from "@/config/brands";
+  type Brand, DEFAULT_BRAND_ID } from "@/config/brands";
 import { directoryBrand, directoryKitchens } from "@/lib/brand/directory";
 import { itemForClover, kitchenAddress } from "@/lib/brand/facts";
 import { brandMarkSvg } from "@/components/brand/brand-mark";
@@ -224,7 +223,7 @@ export function mobileCatalog(
       })),
     brands: [...BRANDS]
       .sort((a, b) =>
-        a.id === "ppp" ? -1 : b.id === "ppp" ? 1 : a.name.localeCompare(b.name, "fr"),
+        a.id === DEFAULT_BRAND_ID ? -1 : b.id === DEFAULT_BRAND_ID ? 1 : a.name.localeCompare(b.name, "fr"),
       )
       .map((b) => brandView(directoryBrand(directory, b), origin))
       .map((b) => ({
