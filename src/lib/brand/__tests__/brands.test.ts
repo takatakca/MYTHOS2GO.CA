@@ -173,10 +173,10 @@ describe("domain → brand", () => {
     expect(isPreviewHost("ooeuf.ca")).toBe(false);
   });
 
-  it("falls back to PPP for any other host", () => {
-    expect(resolveBrandId("")).toBe("ppp");
-    expect(resolveBrandId("evil.example.com")).toBe("ppp");
-    expect(resolveBrandId("ooeuf.ca.evil.example.com")).toBe("ppp");
+  it("falls back to the default brand (mythos) for any other host", () => {
+    expect(resolveBrandId("")).toBe("mythos");
+    expect(resolveBrandId("evil.example.com")).toBe("mythos");
+    expect(resolveBrandId("ooeuf.ca.evil.example.com")).toBe("mythos");
   });
 });
 
