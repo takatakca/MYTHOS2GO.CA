@@ -132,7 +132,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
   // Franchise domains start in French (Québec); PPP keeps English. A saved choice still wins.
   const brand = useBrand();
   const [state, setState] = useState<Persisted>(() =>
-    brand.id === "ppp" ? defaults : { ...defaults, lang: "fr" },
+    brand.id === "ppp" || brand.id === "mythos" ? defaults : { ...defaults, lang: "fr" },
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchSeed, setSearchSeed] = useState("");
