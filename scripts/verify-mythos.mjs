@@ -116,9 +116,25 @@ const routes = [
   "/franchise",
   "/careers",
 ];
+// These pages sell Mythos & Go only. A refreshed copy of the parent site must never bring back
+// its brand name, its 16 h–3 h NDG hours, its closed kitchens or a non-canonical telephone.
+const parentCopyLeaks = [
+  [/\bPPP\b/, "parent brand name"],
+  [/3583|Sainte-Catherine|Hochelaga/i, "closed Sainte-Catherine E / Hochelaga kitchen"],
+  [/Montr[eé]al-Nord/i, "parent brand's closed origin kitchen"],
+  [
+    /4:00\s?PM\s*(?:–|-|to)\s*3:00\s?AM|16\s?h\s*(?:–|-|à)\s*3\s?h/i,
+    "parent brand's 16 h–3 h hours",
+  ],
+  [/\bboissons?\b/i, "word « boisson » (the brand says « breuvage »)"],
+  [/\(?514\)?[ .-]?\d{3}[ .-]?\d{4}/, "non-canonical 514 telephone"],
+];
 for (const path of routes) {
   const markup = await read(path, "text/html");
   const body = markup.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  for (const [pattern, label] of parentCopyLeaks) {
+    assert.doesNotMatch(body, pattern, `${path}: ${label}`);
+  }
   assert.match(body, /<h1[ >]/i, path);
   assert.doesNotMatch(body, /<footer\b[^>]*>(?:(?!<\/footer>)[\s\S])*?<form\b/i, path);
   assert.doesNotMatch(body, />\s*uber_eats\s*</i, path);
