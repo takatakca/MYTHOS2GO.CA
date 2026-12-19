@@ -1,0 +1,11 @@
+# Dedicated Mythos resource only; never apply to Coolify's existing pppmtl app.
+# The Bun package manager comes from bun.lock and Node version from .nvmrc.
+[variables]
+NITRO_PRESET = "node-server"
+NIXPACKS_SPA_CADDY = "false"
+[phases.install]
+cmds = ["bun install --frozen-lockfile"]
+[phases.build]
+cmds = ["bun run build"]
+[start]
+cmd = "node .output/server/index.mjs"
