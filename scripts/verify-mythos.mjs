@@ -229,6 +229,24 @@ for (const path of routes) {
       assert.match(body, /href="\/menu"/, path);
     }
   }
+  if (path === "/phone-order") {
+    assert.match(body, /<h1[^>]*>Order by phone<\/h1>/, path);
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    assert.match(body, /6280 Av\.? Somerled/, path);
+    assert.match(body, /5839 Rue Jean-Talon E/, path);
+    assert.deepEqual(
+      [...body.matchAll(/data-mythos-kitchen="([^"]+)"/g)].map(([, id]) => id),
+      ["ndg", "st-leonard"],
+    );
+    assert.equal((body.match(/Every day, 11:00 AM to 11:00 PM/g) ?? []).length, 2);
+    assert.match(body, /href="\/menu"/, path);
+    assert.match(body, /href="\/support"/, path);
+    assert.doesNotMatch(
+      body,
+      /<(?:form|input|textarea|select)\b|href="(?:\/contact|\/checkout|https?:\/\/[^"]*(?:clover\.com|ubereats\.com|doordash\.com|skipthedishes\.com))/i,
+      "/phone-order: a form or merchant destination was rendered",
+    );
+  }
   if (path === "/track") {
     assert.match(body, /<h1[^>]*>Track your order<\/h1>/, path);
     assert.match(body, /href="tel:\+14509994999"/, path);

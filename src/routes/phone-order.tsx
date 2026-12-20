@@ -10,29 +10,115 @@ import { canOrder } from "@/config/locations";
 import { locationHoursText, locationLabel } from "@/lib/location-hours";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { canonicalUrl } from "@/config/site";
+import { PPPLogo } from "@/components/brand/ppp-logo";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { brandKitchen, brandPhone, hoursText } from "@/config/brands";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 
 export const Route = createFileRoute("/phone-order")({
   head: () => ({
-    meta: [
-      { title: "Order by phone | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Find the phone number and ordering options for your PPP Pizzeria location in Montréal. Check what to have ready when you call.",
-      },
-      { property: "og:title", content: "Order by phone" },
-      {
-        property: "og:description",
-        content: "Everything you need before calling PPP Pizzeria to place an order.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/phone-order") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "Order by phone | Mythos & Go" },
+            {
+              name: "description",
+              content:
+                "Call Mythos & Go and confirm your kitchen, the pickup time or delivery availability.",
+            },
+            { property: "og:title", content: "Order by phone | Mythos & Go" },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/phone-order") },
+            { name: "twitter:card", content: "summary_large_image" },
+          ]
+        : [
+            { title: "Order by phone | PPP Pizzeria Montréal" },
+            {
+              name: "description",
+              content:
+                "Find the phone number and ordering options for your PPP Pizzeria location in Montréal. Check what to have ready when you call.",
+            },
+            { property: "og:title", content: "Order by phone" },
+            {
+              property: "og:description",
+              content: "Everything you need before calling PPP Pizzeria to place an order.",
+            },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/phone-order") },
+            { name: "twitter:card", content: "summary_large_image" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/phone-order") }],
   }),
-  component: PhoneOrderPage,
+  component: StorefrontPhoneOrderPage,
 });
+
+function StorefrontPhoneOrderPage() {
+  return useBrand().id === "mythos" ? <MythosPhoneOrderPage /> : <PhoneOrderPage />;
+}
+
+function MythosPhoneOrderPage() {
+  const brand = useBrand();
+  const { t, lang } = usePPP();
+  const phone = brandPhone(brand);
+
+  return (
+    <main className="mx-auto min-h-screen max-w-3xl px-4 py-10 sm:py-12">
+      <div className="flex items-center justify-between gap-3">
+        <Link to="/" aria-label={brand.name} className="rounded-sm focus-ppp">
+          <PPPLogo withWordmark />
+        </Link>
+        <LanguageSwitcher />
+      </div>
+      <h1 className="mt-8 font-display text-4xl uppercase leading-none sm:text-6xl">
+        {t("Order by phone", "Commander par téléphone", "Pedir por teléfono")}
+      </h1>
+      <p className="mt-4 text-muted-foreground">
+        {t(
+          "Mention the kitchen when you call. Confirm the pickup time or ask if delivery is available.",
+          "Précisez la cuisine lorsque vous appelez. Confirmez l’heure de cueillette ou vérifiez si la livraison est offerte.",
+          "Indique el local al llamar. Confirme la hora de recogida o pregunte si hay entrega disponible.",
+        )}
+      </p>
+      <a
+        href={`tel:${phone.e164}`}
+        className="mt-5 inline-flex rounded bg-primary px-4 py-2 font-semibold text-primary-foreground focus-ppp"
+      >
+        {t("Call Mythos & Go", "Appeler Mythos & Go", "Llamar a Mythos & Go")} · {phone.display}
+      </a>
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+        {(["ndg", "st-leonard"] as const).map((id) => {
+          const kitchen = brandKitchen(brand, id);
+          const hours =
+            lang === "es" && kitchen.hours
+              ? `Todos los días, de ${kitchen.hours.opens} a ${kitchen.hours.closes}`
+              : hoursText(kitchen, lang);
+          return (
+            <li
+              key={id}
+              data-mythos-kitchen={id}
+              className="rounded-lg border border-border bg-card p-4"
+            >
+              <h2 className="text-lg font-semibold">{kitchen.area}</h2>
+              <address className="mt-1 text-sm not-italic">
+                {kitchen.street}, {kitchen.city}
+              </address>
+              <p className="mt-1 text-sm text-muted-foreground">{hours}</p>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-6 flex flex-wrap gap-4">
+        <Link to="/menu" preload={false} className="underline focus-ppp">
+          {t("Browse the menu", "Voir le menu", "Ver el menú")}
+        </Link>
+        <Link to="/support" preload={false} className="underline focus-ppp">
+          {t("Get help", "Obtenir de l’aide", "Obtener ayuda")}
+        </Link>
+      </div>
+    </main>
+  );
+}
 
 function PhoneOrderPage() {
   const { t, lang, openLocationSheet } = usePPP();
