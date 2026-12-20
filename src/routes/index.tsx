@@ -92,7 +92,11 @@ function Index() {
   if (brand.id !== "ppp") {
     return (
       <FranchiseShell>
-        <BrandStorePage brand={brand} origin={currentOrigin()} />
+        <BrandStorePage
+          brand={brand}
+          origin={currentOrigin()}
+          showRelatedRestaurants={brand.id !== "mythos"}
+        />
       </FranchiseShell>
     );
   }

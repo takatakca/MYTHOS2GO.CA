@@ -203,7 +203,15 @@ function OrderButtons({
  * A brand's store page, like a delivery app's: banner, logo, name, one line of facts, order buttons, a sticky row
  * of menu sections, then the dishes. "À propos" and the addresses stay folded until opened.
  */
-export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string }) {
+export function BrandStorePage({
+  brand,
+  origin,
+  showRelatedRestaurants = true,
+}: {
+  brand: Brand;
+  origin: string;
+  showRelatedRestaurants?: boolean;
+}) {
   const { t, lang } = usePPP();
   const [active, setActive] = useState<MenuItem | null>(null);
   const l = lang === "fr" ? "fr" : "en";
@@ -430,7 +438,7 @@ export function BrandStorePage({ brand, origin }: { brand: Brand; origin: string
         </section>
       </div>
 
-      <SameKitchen brand={brand} />
+      {showRelatedRestaurants && <SameKitchen brand={brand} />}
 
       <ItemSheet
         item={active}
