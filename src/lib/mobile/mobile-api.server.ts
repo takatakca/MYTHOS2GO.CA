@@ -19,7 +19,7 @@ import {
   GROUP_PHONE,
   getBrand,
   mobileBrandDescription,
-  KITCHENS,
+  brandKitchen,
   PLATFORM_NAMES,
   brandPhone,
   liveLinks,
@@ -151,6 +151,7 @@ export function mobileCatalog(
   flags: { onlineOrdering: boolean; interac: boolean },
 ) {
   const directory = getBrand("ppp");
+  const defaultBrand = getBrand(DEFAULT_BRAND_ID);
   const items = menuRepository
     .getItems(null)
     .filter((i) => i.isAvailable)
@@ -214,8 +215,8 @@ export function mobileCatalog(
       compareAtPrice: o.compareAtPrice ?? null,
     })),
     locations,
-    kitchens: directoryKitchens(directory)
-      .map((id) => KITCHENS[id])
+    kitchens: directoryKitchens(defaultBrand)
+      .map((id) => brandKitchen(defaultBrand, id))
       .map((k) => ({
         id: k.id,
         label: { en: k.labelEn, fr: k.labelFr },

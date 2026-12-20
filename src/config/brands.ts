@@ -849,7 +849,7 @@ export const BRANDS: Brand[] = [
           note: "Delivery unavailable in LIVE audit 2026-12-10; keep hidden until reverified.",
         },
       ],
-    ),
+    ).map((entry) => ({ ...entry, hours: { opens: "11:00", closes: "23:00" } })),
     phone: null,
     email: null,
   },
