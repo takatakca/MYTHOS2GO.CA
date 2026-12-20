@@ -152,6 +152,13 @@ export function h1Line(brand: Brand, lang: "fr" | "en"): string {
  * Saint-Léonard alone closes at 23 h: never "ouvert tard" there.
  */
 export function brandSeo(brand: Brand): { title: string; description: string } {
+  if (brand.id === "mythos") {
+    return {
+      title: "Mythos & Go | Gyros et souvlaki à Montréal",
+      description:
+        "Gyros et souvlaki à Notre-Dame-de-Grâce et à Saint-Léonard. Ouvert de 11 h à 23 h. Consultez le menu et appelez la cuisine pour commander.",
+    };
+  }
   if (brand.id === "pitalibanais") {
     return {
       title: "Pita Libanais | Shish taouk et shawarma à Montréal",

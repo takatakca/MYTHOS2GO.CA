@@ -1,3 +1,4 @@
+import { BrandProvider } from "@/context/brand";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -38,8 +39,16 @@ describe("guest help when PPP accounts are disabled", () => {
       const Password = PasswordRoute.options.component!;
       const Help = HelpRoute.options.component!;
       await Promise.all([Password.preload?.(), Help.preload?.()]);
-      const fallback = renderToStaticMarkup(<Password />);
-      const help = renderToStaticMarkup(<Help />);
+      const fallback = renderToStaticMarkup(
+        <BrandProvider brandId="ppp">
+          <Password />
+        </BrandProvider>,
+      );
+      const help = renderToStaticMarkup(
+        <BrandProvider brandId="ppp">
+          <Help />
+        </BrandProvider>,
+      );
       for (const page of [fallback, help]) {
         expect(page).toContain('href="/order"');
         expect(page).toContain(order);

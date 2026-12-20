@@ -1,3 +1,4 @@
+import { BrandProvider } from "@/context/brand";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -11,6 +12,7 @@ vi.mock("@/components/layout/mobile-order-bar", () => ({ MobileOrderBar: () => n
 vi.mock("@/components/search/search-overlay", () => ({ SearchOverlay: () => null }));
 vi.mock("@/components/layout/location-sheet", () => ({ LocationSheet: () => null }));
 vi.mock("@/components/layout/order-sheet", () => ({ OrderSheet: () => null }));
+vi.mock("@/lib/brand/current", () => ({ currentBrandId: () => "ppp" }));
 vi.mock("@/config/site", () => ({ canonicalUrl: (path: string) => path }));
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-router")>()),
@@ -56,7 +58,11 @@ describe("PPP location directory", () => {
     "distinguishes every store and contact in locale %i",
     (index, paused, closed, planned) => {
       locale.index = index;
-      const html = renderToStaticMarkup(<Page />);
+      const html = renderToStaticMarkup(
+        <BrandProvider brandId="ppp">
+          <Page />
+        </BrandProvider>,
+      );
       const cards = html.match(/<li\b.*?<\/li>/g) ?? [];
       expect(cards).toHaveLength(restaurantLocations.length + confirmedCentres.length);
       expect(html).toContain(["the next day", "le lendemain", "del día siguiente"][index]);
