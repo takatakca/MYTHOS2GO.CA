@@ -14,7 +14,8 @@ export const Route = createFileRoute("/support")({
 function SupportLayout() {
   const brand = useBrand();
   const pathname = useLocation({ select: (location) => location.pathname });
-  if (brand.id === "mythos" && (pathname === "/support" || pathname === "/support/")) {
+  const supportPath = pathname.replace(/\/$/, "");
+  if (brand.id === "mythos" && (supportPath === "/support" || supportPath === "/support/order")) {
     return <Outlet />;
   }
 

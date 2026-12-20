@@ -253,6 +253,18 @@ for (const path of routes) {
       "/help: a provider, checkout, account, lookup or data entry control was rendered",
     );
   }
+  if (path === "/support/order") {
+    assert.match(body, /<h1[^>]*>Help with a Mythos &amp; Go order<\/h1>/, path);
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    for (const destination of ["/locations", "/track", "/support"]) {
+      assert.ok(body.includes('href="' + destination + '"'), path + ": missing " + destination);
+    }
+    assert.doesNotMatch(
+      body,
+      /<(?:iframe|form|input|textarea|select)\b|<a\b[^>]*\bhref="(?:https?:\/\/|mailto:|\/checkout|\/account)/i,
+      "/support/order: a legacy receipt, provider, checkout, account or input was rendered",
+    );
+  }
   if (path === "/contact") {
     assert.match(body, /<h1[^>]*>Contact Mythos &amp; Go<\/h1>/, path);
     assert.equal((body.match(/href="tel:\+14509994999"/g) ?? []).length, 1, path);

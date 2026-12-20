@@ -273,3 +273,65 @@ export function MythosHelpCentrePage() {
     </MythosHelpLayout>
   );
 }
+
+export function MythosOrderSupportPage() {
+  const { t } = usePPP();
+
+  return (
+    <MythosHelpLayout
+      heading={t(
+        "Help with a Mythos & Go order",
+        "Aide pour une commande Mythos & Go",
+        "Ayuda con un pedido de Mythos & Go",
+      )}
+    >
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <section className="rounded-lg border border-border bg-card p-4">
+          <h2 className="font-semibold">
+            {t("Phone order", "Commande par téléphone", "Pedido por teléfono")}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Call the kitchen where you ordered. Have the pickup location and time handy.",
+              "Appelez la cuisine où vous avez commandé. Gardez le lieu et l’heure de cueillette à portée de main.",
+              "Llame al local donde hizo el pedido. Tenga a mano el local y la hora de recogida.",
+            )}
+          </p>
+          <Link
+            to="/locations"
+            preload={false}
+            className="mt-3 inline-block text-sm font-semibold underline focus-ppp"
+          >
+            {t("Find your kitchen", "Trouver votre cuisine", "Encontrar su local")}
+          </Link>
+        </section>
+        <section className="rounded-lg border border-border bg-card p-4">
+          <h2 className="font-semibold">
+            {t(
+              "Delivery app order",
+              "Commande dans une application de livraison",
+              "Pedido en una aplicación de reparto",
+            )}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Open your receipt in the app where you ordered for tracking, cancellation or refund help.",
+              "Ouvrez votre reçu dans l’application où vous avez commandé pour le suivi, l’annulation ou le remboursement.",
+              "Abra el recibo en la aplicación en la que hizo el pedido para ver el seguimiento, cancelarlo o solicitar un reembolso.",
+            )}
+          </p>
+          <Link
+            to="/track"
+            preload={false}
+            className="mt-3 inline-block text-sm font-semibold underline focus-ppp"
+          >
+            {t("Order tracking help", "Aide au suivi de commande", "Ayuda para seguir un pedido")}
+          </Link>
+        </section>
+      </div>
+      <Link to="/support" preload={false} className="mt-4 block w-fit underline focus-ppp">
+        {t("Other help topics", "Autres sujets d’aide", "Otros temas de ayuda")}
+      </Link>
+    </MythosHelpLayout>
+  );
+}
