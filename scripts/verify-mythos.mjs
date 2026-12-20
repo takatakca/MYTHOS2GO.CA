@@ -37,12 +37,32 @@ assert.equal(catalog.checkout.deliveryFeeCents, 500, "Delivery 5.00 $");
 assert.deepEqual(catalog.checkout.deliveryLocationSlugs, ["ndg"]);
 assert.ok(catalog.kitchens.some((k) => k.id === "ndg"));
 assert.ok(catalog.locations.some((l) => /6280.*Somerled/.test(l.address)));
-const routes = ["/", "/menu", "/order", "/checkout", "/locations", "/support", "/faq", "/track", "/help", "/about", "/offers", "/franchise", "/careers"];
+const routes = [
+  "/",
+  "/menu",
+  "/order",
+  "/checkout",
+  "/locations",
+  "/support",
+  "/faq",
+  "/track",
+  "/help",
+  "/about",
+  "/offers",
+  "/franchise",
+  "/careers",
+];
 for (const path of routes) {
   const markup = await read(path, "text/html");
   assert.match(markup, /Mythos &amp; Go|Mythos & Go/i, path);
-  assert.doesNotMatch(markup, /Something went wrong|Cannot read properties of (undefined|null)/i, path);
+  assert.doesNotMatch(
+    markup,
+    /Something went wrong|Cannot read properties of (undefined|null)/i,
+    path,
+  );
 }
 const locations = await read("/locations", "text/html");
 assert.match(locations, /Centre Eaton/, "locations-72 shown");
-console.log(JSON.stringify({ origin: site.origin, commit: expected, items: catalog.items.length, pages: routes.length }));
+console.log(
+  JSON.stringify({ origin: site.origin, commit: expected, items: catalog.items.length, pages: routes.length }),
+);
