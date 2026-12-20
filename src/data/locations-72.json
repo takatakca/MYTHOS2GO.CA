@@ -1,35 +1,13 @@
 {
   "meta": {
-    "title": "72 emplacements centres d'achat — adresses partagées pour les clones de marques (ordre de Matt 2026-12-14 18:22 EST)",
+    "title": "72 emplacements centres d'achat — Montréal, Laval, Laurentides",
     "generated": "2026-12-14",
-    "commercial_name_rq": "Restaurant Montréal Hub",
     "counts": {
       "total": 72,
       "confirmed": 67,
-      "pending": 5,
-      "rq_reference_individual": 59,
-      "rq_reference_range_only": 8,
-      "regions": {
-        "Montréal": 51,
-        "Laval": 12,
-        "Laurentides": 9
-      }
+      "pending": 5
     },
-    "status_meaning": "status=confirmed : demande TPS/TVQ transmise et confirmée à l'administration fiscale (67/72 au 2026-12-13 18:31 EST, aucun numéro TPS/TVQ émis, aucun paiement). status=pending : non transmis, adresse non établie — address/city/postal_code sont null à dessein; ne jamais inventer ni publier candidate_in_source comme adresse du centre.",
-    "usage_clones": "Fichier partagé unique à copier dans chaque dépôt de marque. Afficher seulement les emplacements confirmed avec adresse; masquer ou marquer « à venir » les 5 pending jusqu'à résolution par Matt.",
-    "sources": [
-      "~/workspace/revenu-quebec-etablissements-72/etablissements-72.csv (+ .md) — liste des 72, adresses vérifiées 59/72 et 13 partielles au 2026-12-11",
-      "~/workspace/revenu-quebec-reponse-2026-12-14/00-INVENTAIRE-PREUVES-2026-12-14.md, 01-LETTRE-REPONSE-REVENU-QUEBEC-2026-12-14.md, 02-REFERENCES-72-PREAVIS-2026-12-14.md — lus en entier; aucun envoi fait",
-      "~/memory/topics/besoinavocat-juridique-dossiers.md (ligne l'administration fiscale 72) — 67/72 confirmés 2026-12-13, 5 restants nommés",
-      "~/memory/2026-12-11.md et ~/memory/2026-12-13.md — références de transmission par lot (voir rq_reference)",
-      "~/workspace/your_files/registre-travail-fait.md — même état 67/72 consigné"
-    ],
-    "mapping_gaps": [
-      "Centres nº 11 à 18 : références individuelles non consignées, seulement la plage 000669981 à 000739989 du lot confirmé du 2026-12-11. rq_reference=null pour ces 8, avec note.",
-      "Les 72 références de préavis d'annulation du 2026-12-14 (RT0001–RT0036, TQ0002–TQ0037, fichier 02-REFERENCES) sont des comptes TPS/TVQ existants, PAS des centres : aucun appariement centre↔RT/TQ n'existe dans les sources, donc aucun n'est inventé ici.",
-      "5 pending sans adresse publiable : nº 6 Place Ville-Marie, nº 32 Plaza Saint-Hubert, nº 60 Centre commercial Val-des-Brises, nº 63 Les Promenades Saint-François (conflit Laval/Rivière-du-Loup), nº 68 Faubourg Boisbriand (sans numéro civique).",
-      "Adresses partielles mais transmises et confirmées (garder la note avec l'adresse) : nº 40 (2 centres comptés comme 1), 41 et 59 (code postal divergent), 55, 61 et 62 (adresse de locataire, power centre sans adresse unique), 70, 71, 72 (variantes d'adresse/code au CSV)."
-    ]
+    "display_rule": "Afficher les 67 confirmed avec adresse; les 5 pending sont « à venir » sans adresse (jamais inventée)."
   },
   "locations": [
     {
@@ -40,12 +18,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3B 4G5",
-      "status": "confirmed",
-      "rq_reference": "000569986",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.centreeatondemontreal.com/stores/b2/?lang=fr",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 2,
@@ -55,12 +28,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3A 3J5",
-      "status": "confirmed",
-      "rq_reference": "000589987",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://storelocator.bell.ca/bellca/en/QC/Montreal/Best-Buy-Express/BX286",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 3,
@@ -70,12 +38,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H2X 3Y2",
-      "status": "confirmed",
-      "rq_reference": "000599982",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://complexedesjardins.com/fr/events/view/99/",
-      "notes": "Partie commerciale; tours H5B"
+      "status": "confirmed"
     },
     {
       "id": 4,
@@ -85,12 +48,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3A 1T5",
-      "status": "confirmed",
-      "rq_reference": "000609988",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.coursmontroyal.com/fr/index.html",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 5,
@@ -100,12 +58,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3B 1B7",
-      "status": "confirmed",
-      "rq_reference": "000619983",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.pagesjaunes.ca/bus/Quebec/Montreal/Promenades-Cathedrale/101152239.html",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 6,
@@ -115,17 +68,7 @@
       "city": null,
       "province": "Québec",
       "postal_code": null,
-      "status": "pending",
-      "rq_reference": null,
-      "rq_reference_note": "Non transmis : aucune adresse unique fournie (complexe multi-tours, codes multiples). Adresse candidate du CSV conservée dans candidate_in_source seulement — ne pas publier.",
-      "address_verification": "Non vérifié - adresse unique",
-      "source_url": "https://placevillemarie.com/en/discover-pvm/1-pvm",
-      "notes": "Complexe multi-tours, codes multiples",
-      "candidate_in_source": {
-        "address": "1, Place Ville-Marie",
-        "city": "Montréal",
-        "postal_code": "H3B 2B6"
-      }
+      "status": "pending"
     },
     {
       "id": 7,
@@ -135,12 +78,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3B 4W5",
-      "status": "confirmed",
-      "rq_reference": "000629989",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://le1000.com/fr/le1000/location-espaces",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 8,
@@ -150,12 +88,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3B 4W3",
-      "status": "confirmed",
-      "rq_reference": "000639984",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.pagesjaunes.ca/bus/Quebec/Montreal/Bell-Carrefour-Industrielle-Alliance/7922580.html",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 9,
@@ -165,12 +98,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H5A 1K6",
-      "status": "confirmed",
-      "rq_reference": "000649980",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://placebonaventure.com/fr/faq/",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 10,
@@ -180,12 +108,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H2L 2E4",
-      "status": "confirmed",
-      "rq_reference": "000659985",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "http://www.ccmm.ca/fr/j-aime-travailler-au-centre-ville/programmation-re-creationmtl/projet-la-MUe-de-la-Place-Dupuis/",
-      "notes": "Partie commerciale; autres adresses bureaux"
+      "status": "confirmed"
     },
     {
       "id": 11,
@@ -195,12 +118,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H2Z 1X4",
-      "status": "confirmed",
-      "rq_reference": null,
-      "rq_reference_note": "Référence individuelle non consignée; lot de 8 confirmé le 2026-12-11, références 000669981 à 000739989 (total porté à 17/72). Ne pas reconstruire la référence par centre.",
-      "address_verification": "Vérifié",
-      "source_url": "https://www.scc-csc.ca/fr/cases-dossiers/search-recherche/38623/#summary",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 12,
@@ -210,12 +128,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3Z 1X5",
-      "status": "confirmed",
-      "rq_reference": null,
-      "rq_reference_note": "Référence individuelle non consignée; lot de 8 confirmé le 2026-12-11, références 000669981 à 000739989 (total porté à 17/72). Ne pas reconstruire la référence par centre.",
-      "address_verification": "Vérifié",
-      "source_url": "https://alexisnihon.com/information",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 13,
@@ -225,12 +138,7 @@
       "city": "Westmount",
       "province": "Québec",
       "postal_code": "H3Z 2P9",
-      "status": "confirmed",
-      "rq_reference": null,
-      "rq_reference_note": "Référence individuelle non consignée; lot de 8 confirmé le 2026-12-11, références 000669981 à 000739989 (total porté à 17/72). Ne pas reconstruire la référence par centre.",
-      "address_verification": "Vérifié",
-      "source_url": "https://restaurants.subway.com/fr_ca/canada/qc/westmount/1-westmount-square",
-      "notes": "Partie commerciale"
+      "status": "confirmed"
     },
     {
       "id": 14,
@@ -240,12 +148,7 @@
       "city": "Mont-Royal",
       "province": "Québec",
       "postal_code": "H4P 0C9",
-      "status": "confirmed",
-      "rq_reference": null,
-      "rq_reference_note": "Référence individuelle non consignée; lot de 8 confirmé le 2026-12-11, références 000669981 à 000739989 (total porté à 17/72). Ne pas reconstruire la référence par centre.",
-      "address_verification": "Vérifié",
-      "source_url": "https://www.royalmount.com/en",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 15,
@@ -255,12 +158,7 @@
       "city": "Mont-Royal",
       "province": "Québec",
       "postal_code": "H3P 3E9",
-      "status": "confirmed",
-      "rq_reference": null,
-      "rq_reference_note": "Référence individuelle non consignée; lot de 8 confirmé le 2026-12-11, références 000669981 à 000739989 (total porté à 17/72). Ne pas reconstruire la référence par centre.",
-      "address_verification": "Vérifié",
-      "source_url": "https://centrerockland.com/terms-of-use/",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 16,
@@ -270,12 +168,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1M 1W9",
-      "status": "confirmed",
-      "rq_reference": null,
-      "rq_reference_note": "Référence individuelle non consignée; lot de 8 confirmé le 2026-12-11, références 000669981 à 000739989 (total porté à 17/72). Ne pas reconstruire la référence par centre.",
-      "address_verification": "Vérifié",
-      "source_url": "https://www.pagesjaunes.ca/bus/Quebec/Montreal/Galeries-d-Anjou/100995655.html",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 17,
@@ -285,12 +178,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1M 3M4",
-      "status": "confirmed",
-      "rq_reference": null,
-      "rq_reference_note": "Référence individuelle non consignée; lot de 8 confirmé le 2026-12-11, références 000669981 à 000739989 (total porté à 17/72). Ne pas reconstruire la référence par centre.",
-      "address_verification": "Vérifié",
-      "source_url": "https://www.archambault.ca/Localisateur/Archambault-Anjou",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 18,
@@ -300,12 +188,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1N 1E9",
-      "status": "confirmed",
-      "rq_reference": null,
-      "rq_reference_note": "Référence individuelle non consignée; lot de 8 confirmé le 2026-12-11, références 000669981 à 000739989 (total porté à 17/72). Ne pas reconstruire la référence par centre.",
-      "address_verification": "Vérifié",
-      "source_url": "https://www.pagesjaunes.ca/bus/Quebec/Montreal/Place-Versailles/7968033.html",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 19,
@@ -315,12 +198,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H8N 1X1",
-      "status": "confirmed",
-      "rq_reference": "000749984",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://westcliff.ca/immeuble/carrefour-angrignon/",
-      "notes": "LaSalle Adresse soumise à l'administration fiscale : 7077 PORTE 1 (ville résolue LASALLE)."
+      "status": "confirmed"
     },
     {
       "id": 20,
@@ -330,12 +208,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H8N 1S2",
-      "status": "confirmed",
-      "rq_reference": "000759980",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.loopnet.ca/Listing/2101-Av-Dollard-Montreal-QC/31623281/",
-      "notes": "LaSalle Ville résolue à l'administration fiscale : LASALLE."
+      "status": "confirmed"
     },
     {
       "id": 21,
@@ -345,12 +218,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1S 1V7",
-      "status": "confirmed",
-      "rq_reference": "000769985",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://carrefourlangelier.com/",
-      "notes": "Saint-Léonard Ville résolue à l'administration fiscale : SAINT-LEONARD."
+      "status": "confirmed"
     },
     {
       "id": 22,
@@ -360,12 +228,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1S 1J7",
-      "status": "confirmed",
-      "rq_reference": "000779981",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://centreleboulevard.com/fr/nous-joindre/",
-      "notes": "Adresse soumise à l'administration fiscale : 4270 PORTE 1 (ville résolue SAINT-LEONARD)."
+      "status": "confirmed"
     },
     {
       "id": 23,
@@ -375,12 +238,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1S 2P3",
-      "status": "confirmed",
-      "rq_reference": "000789986",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://fcr.ca/properties/quebec/montreal/place-viau-2/",
-      "notes": "Saint-Léonard Ville résolue à l'administration fiscale : SAINT-LEONARD."
+      "status": "confirmed"
     },
     {
       "id": 24,
@@ -390,12 +248,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1G 2T6",
-      "status": "confirmed",
-      "rq_reference": "000799981",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://magasins.videotron.com/qc/montreal/montreal-nord/6000-boulevard-henri-bourassa-est",
-      "notes": "Montréal-Nord Ville résolue à l'administration fiscale : MONTREAL-NORD."
+      "status": "confirmed"
     },
     {
       "id": 25,
@@ -405,12 +258,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1H 4A3",
-      "status": "confirmed",
-      "rq_reference": "000809987",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://magasins.bell.ca/bellca/fr/QC/Montreal-Nord/Bell-Centre-Forest/BE062",
-      "notes": "Montréal-Nord; plage 10495-10707 Ville résolue à l'administration fiscale : MONTREAL-NORD."
+      "status": "confirmed"
     },
     {
       "id": 26,
@@ -420,12 +268,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1G 5X3",
-      "status": "confirmed",
-      "rq_reference": "000819982",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://smartcentres.com/fr/propriete/1276/",
-      "notes": "SmartCentres Montréal-Nord Ville résolue à l'administration fiscale : MONTREAL-NORD."
+      "status": "confirmed"
     },
     {
       "id": 27,
@@ -435,12 +278,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1A 3W7",
-      "status": "confirmed",
-      "rq_reference": "000829988",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.lecircuitelectrique.com/nouvelles/bornes-ajoutees/4-points-de-recharge-rapide-ajoutes-a-montreal",
-      "notes": "Pointe-aux-Trembles"
+      "status": "confirmed"
     },
     {
       "id": 28,
@@ -450,12 +288,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1B 4A4",
-      "status": "confirmed",
-      "rq_reference": "000839983",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié avec réserve",
-      "source_url": "https://restaurants.subway.com/fr_ca/canada/qc/pointe-aux-trembles/1400-saint-jean-baptiste-blvd",
-      "notes": "Variante H1B 4A5 vue Adresse soumise à l'administration fiscale : 1400, boul. Saint-Jean-Baptiste (ville résolue POINTE-AUX-TREMBLES)."
+      "status": "confirmed"
     },
     {
       "id": 29,
@@ -465,12 +298,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1E 0A2",
-      "status": "confirmed",
-      "rq_reference": "000849989",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://a2-ws-realtor-pr.realtor.ca/real-estate/28192143/12285-12421-boul-rodolphe-forget-montreal-riviere-des-prairiespointe-aux-trembles-riviere-des-prairies",
-      "notes": "Rivière-des-Prairies Adresse soumise à l'administration fiscale : 12285, boul. Rodolphe-Forget."
+      "status": "confirmed"
     },
     {
       "id": 30,
@@ -480,12 +308,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1N 2Z7",
-      "status": "confirmed",
-      "rq_reference": "000859984",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.shopping-canada.com/shopping-malls-centers/quebec/montreal/centre-commercial-domaine",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 31,
@@ -495,12 +318,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H1W 1B2",
-      "status": "confirmed",
-      "rq_reference": "000869980",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://fcr.ca/fr/properties/quebec/montreal-area/centre-commercial-maisonneuve/",
-      "notes": "Adresse soumise à l'administration fiscale : 2925, rue Sherbrooke E."
+      "status": "confirmed"
     },
     {
       "id": 32,
@@ -510,17 +328,7 @@
       "city": null,
       "province": "Québec",
       "postal_code": null,
-      "status": "pending",
-      "rq_reference": null,
-      "rq_reference_note": "Non transmis : aucune adresse unique fournie (artère commerciale/SDC, adresses multiples). Ne pas publier d'adresse.",
-      "address_verification": "Non vérifié - adresse unique",
-      "source_url": "https://www.plazasthubert.com/",
-      "notes": "Artère commerciale/SDC, pas d'adresse unique",
-      "candidate_in_source": {
-        "address": "rue Saint-Hubert, adresses multiples",
-        "city": "Montréal",
-        "postal_code": null
-      }
+      "status": "pending"
     },
     {
       "id": 33,
@@ -530,12 +338,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H4N 3K1",
-      "status": "confirmed",
-      "rq_reference": "000879985",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://marchecentral.com/en/plan-your-visit/",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 34,
@@ -545,12 +348,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3M 1L3",
-      "status": "confirmed",
-      "rq_reference": "000889981",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.loopnet.ca/Listing/2510-2886-Rue-de-Salaberry-Montreal-QC/42616046/",
-      "notes": "Repère 2620 Adresse soumise à l'administration fiscale : 2620, rue de Salaberry."
+      "status": "confirmed"
     },
     {
       "id": 35,
@@ -560,12 +358,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H2C 1T3",
-      "status": "confirmed",
-      "rq_reference": "000899986",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://fcr.propertycapsule.com/p/commercial-real-estate-listings/Montreal-QC-H2C+1T3/20110placefleury",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 36,
@@ -575,12 +368,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3S 2B2",
-      "status": "confirmed",
-      "rq_reference": "000909981",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://plazacdn.com/",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 37,
@@ -590,12 +378,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3W 1J2",
-      "status": "confirmed",
-      "rq_reference": "000919987",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://fcr.ca/fr/properties/quebec/montreal-area/centre-commercial-van-horne/",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 38,
@@ -605,12 +388,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H3S 1P7",
-      "status": "confirmed",
-      "rq_reference": "000929982",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://fcr.ca/fr/properties/quebec/montreal-area/wilderton-centre/",
-      "notes": "Variante locataires H3S 1P6"
+      "status": "confirmed"
     },
     {
       "id": 39,
@@ -620,12 +398,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H4R 1Y8",
-      "status": "confirmed",
-      "rq_reference": "000939988",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://magasins.videotron.com/qc/montreal/saint-laurent/3131-boulevard-de-la-cote-vertu",
-      "notes": "Saint-Laurent"
+      "status": "confirmed"
     },
     {
       "id": 40,
@@ -635,17 +408,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H4R 1K4",
-      "status": "confirmed",
-      "rq_reference": "001199988",
-      "rq_reference_note": null,
-      "address_verification": "Non vérifié - deux centres distincts",
-      "source_url": "https://maps.apple.com/place?place-id=I346EDD039FC9DF81",
-      "notes": "Comptés comme 1 dans la liste source; en réalité 2 centres Adresse utilisée pour la transmission du 2026-12-13 : 2103, boul. Marcel-Laurin, Montréal, H4R 1K4. Le CSV comptait Galeries Saint-Laurent et Norgate comme 1 (2 centres distincts en réalité).",
-      "candidate_in_source": {
-        "address": "2103, boul. Marcel-Laurin (Saint-Laurent) / 1051-1191, rue Décarie (Norgate)",
-        "city": "Montréal",
-        "postal_code": "H4R 1K4 / H4L 3M8"
-      }
+      "status": "confirmed"
     },
     {
       "id": 41,
@@ -655,12 +418,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H4R 1P8 / H4R 2X7",
-      "status": "confirmed",
-      "rq_reference": "001209983",
-      "rq_reference_note": null,
-      "address_verification": "Non vérifié - code postal",
-      "source_url": "https://aubaine.ca/repertoires/magasins-centres-commerciaux-marches/montreal/saint-laurent?vue=liste",
-      "notes": "Saint-Laurent; code divergent"
+      "status": "confirmed"
     },
     {
       "id": 42,
@@ -670,12 +428,7 @@
       "city": "Montréal",
       "province": "Québec",
       "postal_code": "H8S 1X8",
-      "status": "confirmed",
-      "rq_reference": "000949983",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.shopping-canada.com/shopping-malls-centers/quebec/lachine/les-galeries-lachine",
-      "notes": "Lachine; plage RioCan 2760-3510"
+      "status": "confirmed"
     },
     {
       "id": 43,
@@ -685,12 +438,7 @@
       "city": "Pointe-Claire",
       "province": "Québec",
       "postal_code": "H9R 5J2",
-      "status": "confirmed",
-      "rq_reference": "000959989",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://shops.cadillacfairview.com/fr-CA/property/cf-fairview-pointe-claire/visitor-info",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 44,
@@ -700,12 +448,7 @@
       "city": "Pointe-Claire",
       "province": "Québec",
       "postal_code": "H9R 3J1",
-      "status": "confirmed",
-      "rq_reference": "000969984",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.saq.com/fr/store/23170",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 45,
@@ -715,12 +458,7 @@
       "city": "Dollard-des-Ormeaux",
       "province": "Québec",
       "postal_code": "H9B 1Z6",
-      "status": "confirmed",
-      "rq_reference": "000979980",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.bonjourquebec.com/en/listing/transportation-and-service/les-galeries-des-sources/0q8d",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 46,
@@ -730,12 +468,7 @@
       "city": "Dorval",
       "province": "Québec",
       "postal_code": "H9S 3H8",
-      "status": "confirmed",
-      "rq_reference": "000989985",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.lesjardinsdorval.com/visit/",
-      "notes": "Variante H9S 3H7"
+      "status": "confirmed"
     },
     {
       "id": 47,
@@ -745,12 +478,7 @@
       "city": "Kirkland",
       "province": "Québec",
       "postal_code": "H9H 3B5",
-      "status": "confirmed",
-      "rq_reference": "000999981",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://fcr.ca/fr/properties/quebec/montreal-west-island/kirkland/centre-kirkland/",
-      "notes": "Adresse soumise à l'administration fiscale : 2867, boulevard Saint-Charles."
+      "status": "confirmed"
     },
     {
       "id": 48,
@@ -760,12 +488,7 @@
       "city": "Beaconsfield",
       "province": "Québec",
       "postal_code": "H9W 2X3",
-      "status": "confirmed",
-      "rq_reference": "001009984",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.yellowpages.ca/bus/Quebec/Beaconsfield/RBC-Royal-Bank/7541982.html",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 49,
@@ -775,12 +498,7 @@
       "city": "Côte Saint-Luc",
       "province": "Québec",
       "postal_code": "H4V 1J2",
-      "status": "confirmed",
-      "rq_reference": "001019980",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://fcr.ca/fr/properties/quebec/montreal-area/centre-commercial-cote-st-luc/",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 50,
@@ -790,12 +508,7 @@
       "city": "Côte Saint-Luc",
       "province": "Québec",
       "postal_code": "H4W 2T5",
-      "status": "confirmed",
-      "rq_reference": "001029985",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.kumon.com/Montreal-Quartier-Cavendish-Mall/scheduler",
-      "notes": "Adresse affichée à l'administration fiscale : 5800 PORTE 1 (appartement/bureau 1 exigé)."
+      "status": "confirmed"
     },
     {
       "id": 51,
@@ -805,12 +518,7 @@
       "city": "Côte Saint-Luc",
       "province": "Québec",
       "postal_code": "H3X 2T8",
-      "status": "confirmed",
-      "rq_reference": "001039981",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://mapcarta.com/W47332087",
-      "notes": "Ville résolue à l'administration fiscale : COTE SAINT-LUC."
+      "status": "confirmed"
     },
     {
       "id": 52,
@@ -820,12 +528,7 @@
       "city": "Laval",
       "province": "Québec",
       "postal_code": "H7T 1C8",
-      "status": "confirmed",
-      "rq_reference": "001049986",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://shops.cadillacfairview.com/fr-CA/property/cf-carrefour-laval/visitor-info",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 53,
@@ -835,12 +538,7 @@
       "city": "Laval",
       "province": "Québec",
       "postal_code": "H7S 1Y9",
-      "status": "confirmed",
-      "rq_reference": "001059981",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.tourismelaval.com/explorer-possibilites/attraits/duo-centre-laval-et-quartier-laval",
-      "notes": "Rapport source donnait H7S 1Z2; tourisme/site H7S 1Y9"
+      "status": "confirmed"
     },
     {
       "id": 54,
@@ -850,12 +548,7 @@
       "city": "Laval",
       "province": "Québec",
       "postal_code": "H7T 2Y5",
-      "status": "confirmed",
-      "rq_reference": "001279981",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://centropolis.ca/en/news/january-28-2022-update-reopening-of-our-dining-rooms",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 55,
@@ -865,12 +558,7 @@
       "city": "Laval",
       "province": "Québec",
       "postal_code": "H7N 0A9",
-      "status": "confirmed",
-      "rq_reference": "001219989",
-      "rq_reference_note": null,
-      "address_verification": "Partiel - non vérifié",
-      "source_url": "https://www.shopping-canada.com/shopping-malls-centers/quebec/laval/le-quartier-laval/jysk",
-      "notes": "Ensemble DUO 1600 H7S 1Y9; code à confirmer"
+      "status": "confirmed"
     },
     {
       "id": 56,
@@ -880,12 +568,7 @@
       "city": "Laval",
       "province": "Québec",
       "postal_code": "H7S 2K6",
-      "status": "confirmed",
-      "rq_reference": "001289987",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://saaq.gouv.qc.ca/prendre-un-rendez-vous/details/51",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 57,
@@ -895,12 +578,7 @@
       "city": "Laval",
       "province": "Québec",
       "postal_code": "H7A 3V6",
-      "status": "confirmed",
-      "rq_reference": "001299982",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.loopnet.com/Listing/1235-Montee-Du-Moulin-Laval-QC/35994319/",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 58,
@@ -910,12 +588,7 @@
       "city": "Laval",
       "province": "Québec",
       "postal_code": "H7E 2B8",
-      "status": "confirmed",
-      "rq_reference": "001309988",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.pagesjaunes.ca/bus/Quebec/Laval/Centre-Duvernay/7228412.html",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 59,
@@ -925,12 +598,7 @@
       "city": "Laval",
       "province": "Québec",
       "postal_code": "H7V 2V7 / H7V 2V6",
-      "status": "confirmed",
-      "rq_reference": "001229984",
-      "rq_reference_note": null,
-      "address_verification": "Partiel - non vérifié",
-      "source_url": "https://renaissancequebec.ca/fr/magasins-renaissance/fripe/",
-      "notes": "Code divergent centre vs locataire"
+      "status": "confirmed"
     },
     {
       "id": 60,
@@ -940,17 +608,7 @@
       "city": null,
       "province": "Québec",
       "postal_code": null,
-      "status": "pending",
-      "rq_reference": null,
-      "rq_reference_note": "Non transmis : aucune adresse; doublon fantôme possible (distinct du Méga-Centre Val-des-Brises nº 62, confirmé). Ne pas publier d'adresse.",
-      "address_verification": "Non vérifié",
-      "source_url": "https://en.wikipedia.org/wiki/List_of_shopping_centres_in_Greater_Montreal",
-      "notes": "Aucun annuaire distinct; doublon fantôme possible",
-      "candidate_in_source": {
-        "address": null,
-        "city": "Laval",
-        "postal_code": null
-      }
+      "status": "pending"
     },
     {
       "id": 61,
@@ -960,12 +618,7 @@
       "city": "Laval",
       "province": "Québec",
       "postal_code": "H7X 3S9",
-      "status": "confirmed",
-      "rq_reference": "001189982",
-      "rq_reference_note": null,
-      "address_verification": "Partiel - non vérifié",
-      "source_url": "https://www.bouclair.com/pages/locations",
-      "notes": "Power centre sans adresse unique"
+      "status": "confirmed"
     },
     {
       "id": 62,
@@ -975,12 +628,7 @@
       "city": "Laval",
       "province": "Québec",
       "postal_code": "H7E 0A4",
-      "status": "confirmed",
-      "rq_reference": "001239980",
-      "rq_reference_note": null,
-      "address_verification": "Partiel - non vérifié",
-      "source_url": "https://www.canadiantire.ca/en/store-details/qc/laval-vimont-qc-231.html",
-      "notes": "Power centre sans adresse unique"
+      "status": "confirmed"
     },
     {
       "id": 63,
@@ -990,17 +638,7 @@
       "city": null,
       "province": "Québec",
       "postal_code": null,
-      "status": "pending",
-      "rq_reference": null,
-      "rq_reference_note": "Non transmis : adresse à trancher. Le CSV donne 600, montée du Moulin, Laval H7A 1Z6, mais la note du 2026-12-13 signale un code G5R 4P5 résolvant Charles-Eugène-Dubé, Rivière-du-Loup (pas boul. de l'Hôtel-de-Ville). Conflit non résolu — ne pas publier l'adresse candidate.",
-      "address_verification": "Vérifié",
-      "source_url": "https://www.yellowpages.ca/search/si/1/Doyle/Terrebonne+QC",
-      "notes": null,
-      "candidate_in_source": {
-        "address": "600, montée du Moulin",
-        "city": "Laval",
-        "postal_code": "H7A 1Z6"
-      }
+      "status": "pending"
     },
     {
       "id": 64,
@@ -1010,12 +648,7 @@
       "city": "Rosemère",
       "province": "Québec",
       "postal_code": "J7A 3T2",
-      "status": "confirmed",
-      "rq_reference": "001319983",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.laurentides.com/evenement/direction-pole-nord-a-la-place-rosemere/",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 65,
@@ -1025,12 +658,7 @@
       "city": "Saint-Jérôme",
       "province": "Québec",
       "postal_code": "J7Y 3S7",
-      "status": "confirmed",
-      "rq_reference": "001329989",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.carrefourdunord.com/en/jobs/",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 66,
@@ -1040,12 +668,7 @@
       "city": "Sainte-Marthe-sur-le-Lac",
       "province": "Québec",
       "postal_code": "J0N 1P0",
-      "status": "confirmed",
-      "rq_reference": "001339984",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.pagesjaunes.ca/bus/Quebec/Sainte-Marthe-Sur-Le-Lac/Centre-Commercial-Les-Promenades-Deux-Montagnes/3367042.html",
-      "notes": "Ville réelle Sainte-Marthe-sur-le-Lac"
+      "status": "confirmed"
     },
     {
       "id": 67,
@@ -1055,12 +678,7 @@
       "city": "Mirabel",
       "province": "Québec",
       "postal_code": "J7J 0T1",
-      "status": "confirmed",
-      "rq_reference": "001169981",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://www.premiumoutlets.com/montrealpremiumoutlets/about",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 68,
@@ -1070,17 +688,7 @@
       "city": null,
       "province": "Québec",
       "postal_code": null,
-      "status": "pending",
-      "rq_reference": null,
-      "rq_reference_note": "Non transmis : aucun numéro civique officiel (avenue des Grandes Tourelles, Boisbriand J7H 0E7 au CSV). Ne pas publier d'adresse sans numéro civique confirmé.",
-      "address_verification": "Partiel - non vérifié",
-      "source_url": "https://www.icifaubourgboisbriand.com/en/contact-us/",
-      "notes": "Numéro civique non vérifié",
-      "candidate_in_source": {
-        "address": "avenue des Grandes Tourelles (sans numéro officiel)",
-        "city": "Boisbriand",
-        "postal_code": "J7H 0E7"
-      }
+      "status": "pending"
     },
     {
       "id": 69,
@@ -1090,12 +698,7 @@
       "city": "Saint-Eustache",
       "province": "Québec",
       "postal_code": "J7P 2B1",
-      "status": "confirmed",
-      "rq_reference": "001179987",
-      "rq_reference_note": null,
-      "address_verification": "Vérifié",
-      "source_url": "https://placesteustache.ca/",
-      "notes": null
+      "status": "confirmed"
     },
     {
       "id": 70,
@@ -1105,12 +708,7 @@
       "city": "Sainte-Thérèse",
       "province": "Québec",
       "postal_code": "J7E 3X4",
-      "status": "confirmed",
-      "rq_reference": "001249985",
-      "rq_reference_note": null,
-      "address_verification": "Partiel - non vérifié",
-      "source_url": "https://www.pagesjaunes.ca/search/si/1/Complexe-Plaza-Sainte-Therese-Inc/Sainte-Th%C3%A9r%C3%A8se%2BQC?mrchnd=1",
-      "notes": "Adresses 260/270/300, codes J7E 3X4/3X5"
+      "status": "confirmed"
     },
     {
       "id": 71,
@@ -1120,12 +718,7 @@
       "city": "Saint-Sauveur",
       "province": "Québec",
       "postal_code": "J0R 1R6",
-      "status": "confirmed",
-      "rq_reference": "001259981",
-      "rq_reference_note": null,
-      "address_verification": "Partiel - non vérifié",
-      "source_url": "https://www.reservations.com/Hotel/quality-inn-and-suites-le-versailles",
-      "notes": "Locataires aussi 160-180 ch. du Lac-Millette"
+      "status": "confirmed"
     },
     {
       "id": 72,
@@ -1135,12 +728,7 @@
       "city": "Mirabel",
       "province": "Québec",
       "postal_code": "J7J 2V3",
-      "status": "confirmed",
-      "rq_reference": "001269986",
-      "rq_reference_note": null,
-      "address_verification": "Partiel - non vérifié",
-      "source_url": "https://www.circulaire-en-ligne.ca/annuaire/dollarama",
-      "notes": "Autre partie 11500 montée Sainte-Marianne J7J 2A9"
+      "status": "confirmed"
     }
   ]
 }
