@@ -1,4 +1,9 @@
-import { locationLabel, locationHoursSchema, locationHoursText } from "@/lib/location-hours";
+import {
+  locationLabel,
+  locationHoursSchema,
+  locationHoursText,
+  locationSlug,
+} from "@/lib/location-hours";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ExternalLink, MapPin, Phone } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
@@ -8,18 +13,31 @@ import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePPP } from "@/context/ppp-store";
-import { canOrder, locationBySlug, locationSocial, restaurantLocations } from "@/config/locations";
-import { getBrand, orderLinkUrl } from "@/config/brands";
+import {
+  canOrder,
+  locationBySlug,
+  locationSocial,
+  NDG_LOCATION_ID,
+  restaurantLocations,
+  type RestaurantLocation,
+} from "@/config/locations";
+import { brandKitchen, brandPhone, getBrand, hoursText, orderLinkUrl } from "@/config/brands";
 import { orderingChannels } from "@/config/external-presence";
 import { canonicalUrl } from "@/config/site";
+import { currentBrandId } from "@/lib/brand/current";
+import { PPPLogo } from "@/components/brand/ppp-logo";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 export const Route = createFileRoute("/locations/$slug")({
   loader: ({ params }) => {
+    if (currentBrandId() === "mythos") return mythosLocation(params.slug);
     const loc = locationBySlug(params.slug);
     if (!loc) throw notFound();
     return loc;
   },
   head: ({ loaderData }) => {
+    if (loaderData && "storefront" in loaderData) return mythosLocationHead(loaderData);
+    if (!loaderData && currentBrandId() === "mythos") return {};
     const loc = loaderData ?? restaurantLocations[0]!;
     return {
       meta: [
@@ -58,11 +76,189 @@ export const Route = createFileRoute("/locations/$slug")({
           : [],
     };
   },
-  component: LocationDetailPage,
+  component: StorefrontLocationDetailPage,
 });
 
-function LocationDetailPage() {
+const mythosBrand = getBrand("mythos");
+const publicMythosKitchens = ["ndg", "st-leonard"] as const;
+
+function mythosLocation(slug: string) {
+  const id = publicMythosKitchens.find((kitchen) => locationSlug(kitchen) === slug);
+  if (!id) throw notFound();
+
+  const kitchen = brandKitchen(mythosBrand, id);
+  const phone = brandPhone(mythosBrand);
+  const listing = mythosBrand.kitchens
+    .find((entry) => entry.kitchen === id)
+    ?.orderLinks.find((link) => link.platform === "ubereats" && !link.live && link.menuOnly);
+  const directions = new URL("https://www.google.com/maps/dir/");
+  directions.searchParams.set("api", "1");
+  directions.searchParams.set(
+    "destination",
+    `${kitchen.street}, ${kitchen.city}, ${kitchen.region} ${kitchen.postalCode}`,
+  );
+  return {
+    storefront: "mythos" as const,
+    slug,
+    kitchen,
+    phone,
+    directions: directions.href,
+    menuListing: listing
+      ? { en: orderLinkUrl(listing, "en"), fr: orderLinkUrl(listing, "fr") }
+      : null,
+  };
+}
+
+type MythosLocation = ReturnType<typeof mythosLocation>;
+
+function mythosLocationHead({ slug, kitchen, phone, directions }: MythosLocation) {
+  const url = canonicalUrl(`/locations/${slug}`);
+  const name = `${mythosBrand.name} — ${kitchen.area}`;
+  const title = `${name} | ${kitchen.street}`;
+  const description = `Hours, directions and kitchen contact for ${name} at ${kitchen.street}, ${kitchen.city}.`;
+
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "restaurant.restaurant" },
+      { property: "og:url", content: url },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: url }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Restaurant",
+          name,
+          url,
+          telephone: phone.e164,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: kitchen.street,
+            addressLocality: kitchen.city,
+            addressRegion: kitchen.region,
+            postalCode: kitchen.postalCode,
+            addressCountry: "CA",
+          },
+          hasMap: directions,
+          openingHoursSpecification: kitchen.hours
+            ? [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  dayOfWeek: [
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday",
+                    "Sunday",
+                  ],
+                  ...kitchen.hours,
+                },
+              ]
+            : undefined,
+        }),
+      },
+    ],
+  };
+}
+
+function StorefrontLocationDetailPage() {
   const loc = Route.useLoaderData();
+  return "storefront" in loc ? <MythosLocationPage loc={loc} /> : <LocationDetailPage loc={loc} />;
+}
+
+function MythosLocationPage({ loc }: { loc: MythosLocation }) {
+  const { kitchen, phone, directions, menuListing } = loc;
+  const { t, lang, setSelectedLocationId } = usePPP();
+  const hours =
+    lang === "es" && kitchen.hours
+      ? `Todos los días, de ${kitchen.hours.opens} a ${kitchen.hours.closes}`
+      : hoursText(kitchen, lang);
+  const sibling = locationSlug(kitchen.id === "ndg" ? "st-leonard" : "ndg");
+
+  return (
+    <main className="mx-auto min-h-dvh max-w-6xl px-4 py-8 sm:py-12">
+      <div className="flex items-center justify-between gap-3">
+        <Link to="/" aria-label={mythosBrand.name} className="rounded-sm focus-ppp">
+          <PPPLogo withWordmark />
+        </Link>
+        <LanguageSwitcher />
+      </div>
+      <h1 className="mt-8 font-display text-4xl uppercase leading-none sm:text-6xl">
+        {kitchen.area}
+      </h1>
+      <address className="mt-4 not-italic">
+        {kitchen.street}
+        <br />
+        {kitchen.city}, {kitchen.region} {kitchen.postalCode}
+      </address>
+      <p className="mt-3 text-muted-foreground">{hours}</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <a
+          href={`tel:${phone.e164}`}
+          className="rounded bg-primary px-4 py-2 font-semibold text-primary-foreground focus-ppp"
+        >
+          {t("Call", "Appeler", "Llamar")} {phone.display}
+        </a>
+        <a
+          href={directions}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded border border-border px-4 py-2 font-semibold focus-ppp"
+        >
+          {t("Directions", "Itinéraire", "Cómo llegar")}
+        </a>
+        {kitchen.id === "ndg" && (
+          <Link
+            to="/menu"
+            onClick={() => setSelectedLocationId(NDG_LOCATION_ID)}
+            className="rounded border border-border px-4 py-2 font-semibold focus-ppp"
+          >
+            {t("View the NDG menu", "Voir le menu de NDG", "Ver el menú de NDG")}
+          </Link>
+        )}
+        <Link
+          to="/order"
+          className="rounded border border-border px-4 py-2 font-semibold focus-ppp"
+        >
+          {t("Kitchen contact details", "Coordonnées des cuisines", "Contacto de los locales")}
+        </Link>
+      </div>
+      {menuListing && (
+        <p className="mt-5 text-sm">
+          <a
+            href={lang === "fr" ? menuListing.fr : menuListing.en}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-accent underline focus-ppp"
+          >
+            {t(
+              "View the menu listing on Uber Eats",
+              "Consulter la fiche du menu sur Uber Eats",
+              "Ver la ficha del menú en Uber Eats",
+            )}
+          </a>
+        </p>
+      )}
+      <Link
+        to="/locations/$slug"
+        params={{ slug: sibling }}
+        className="mt-8 inline-block underline focus-ppp"
+      >
+        {t("See the other kitchen", "Voir l’autre cuisine", "Ver el otro local")}
+      </Link>
+    </main>
+  );
+}
+
+function LocationDetailPage({ loc }: { loc: RestaurantLocation }) {
   const { t, lang } = usePPP();
   const hours = locationHoursText(loc, lang);
   const social = locationSocial(loc);

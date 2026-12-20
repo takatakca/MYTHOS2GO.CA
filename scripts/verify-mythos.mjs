@@ -178,6 +178,25 @@ for (const path of routes) {
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.doesNotMatch(body, /Accounts open soon|all work right now as a guest/i, path);
   }
+  if (path === "/locations/ndg" || path === "/locations/saint-leonard") {
+    const ndg = path.endsWith("/ndg");
+    assert.match(body, ndg ? /6280 Av\.? Somerled/ : /5839 Rue Jean-Talon E/, path);
+    assert.match(body, /Every day, 11:00 AM to 11:00 PM/, path);
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    assert.match(body, /href="\/order"/, path);
+    assert.match(markup, /"opens":"11:00","closes":"23:00"/, path);
+    assert.equal(/href="\/menu"/.test(body), ndg, path + ": the published menu belongs to NDG");
+    assert.doesNotMatch(body, /<iframe\b|href="(?:\/checkout|https?:\/\/[^"]*(?:clover\.com|doordash\.com|skipthedishes\.com))/i, path);
+    if (ndg) assert.doesNotMatch(body, /ubereats\.com/i, path);
+    if (!ndg) {
+      const formerParentLocation = await fetch(new URL("/locations/sainte-catherine", site), {
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+      });
+      assert.equal(formerParentLocation.status, 404, "This former PPP location is not a Mythos kitchen");
+    }
+  }
   if (path === "/locations/saint-leonard" || path === "/around-the-web") {
     assert.match(body, /href="https:\/\/www\.ubereats\.com\/[^"]*IDyClIHmT96tBOcVimb0tA/, path);
   }
