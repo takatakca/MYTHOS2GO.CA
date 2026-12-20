@@ -190,6 +190,16 @@ for (const path of routes) {
       assert.match(body, /href="\/menu"/, path);
     }
   }
+  if (path === "/track") {
+    assert.match(body, /<h1[^>]*>Track your order<\/h1>/, path);
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    assert.match(body, /href="\/support"/, path);
+    assert.doesNotMatch(
+      body,
+      /<(?:form|input|textarea|select)\b|href="(?:\/account(?:[/?#"]|$)|\/support\/order|\/checkout|https?:\/\/[^"]*(?:clover\.com|ubereats\.com|doordash\.com|skipthedishes\.com))/i,
+      "/track: a receipt lookup or account or merchant action was rendered",
+    );
+  }
   if (path.startsWith("/account")) {
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.doesNotMatch(body, /Accounts open soon|all work right now as a guest/i, path);

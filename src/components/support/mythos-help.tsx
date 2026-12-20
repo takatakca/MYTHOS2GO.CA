@@ -165,3 +165,51 @@ export function MythosFaqPage() {
     </MythosHelpLayout>
   );
 }
+
+export function MythosTrackingPage() {
+  const { t } = usePPP();
+
+  return (
+    <MythosHelpLayout
+      heading={t("Track your order", "Suivre votre commande", "Consultar su pedido")}
+    >
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <section className="rounded-lg border border-border bg-card p-4">
+          <h2 className="font-semibold">
+            {t("Phone order", "Commande par téléphone", "Pedido por teléfono")}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Call the kitchen where you placed the order. Mention the location and when you called.",
+              "Appelez la cuisine où vous avez commandé. Précisez la succursale et l’heure de votre appel.",
+              "Llame al local donde hizo su pedido. Indique el local y la hora en que llamó.",
+            )}
+          </p>
+        </section>
+        <section className="rounded-lg border border-border bg-card p-4">
+          <h2 className="font-semibold">
+            {t(
+              "Delivery app order",
+              "Commande dans une application de livraison",
+              "Pedido en una aplicación de reparto",
+            )}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Open the receipt in the app where you ordered to check the status.",
+              "Ouvrez le reçu dans l’application où vous avez commandé pour vérifier l’état de la commande.",
+              "Abra el recibo en la aplicación en la que hizo el pedido para consultar el estado.",
+            )}
+          </p>
+        </section>
+      </div>
+      <Link to="/support" preload={false} className="mt-4 block w-fit underline focus-ppp">
+        {t(
+          "Get help with an order",
+          "Obtenir de l’aide pour une commande",
+          "Obtener ayuda con un pedido",
+        )}
+      </Link>
+    </MythosHelpLayout>
+  );
+}

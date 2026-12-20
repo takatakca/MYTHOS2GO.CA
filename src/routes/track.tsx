@@ -12,29 +12,50 @@ import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { trackExternalOrder, trackProviderSelected } from "@/lib/analytics";
 import { orderingChannels } from "@/config/external-presence";
 import { canonicalUrl } from "@/config/site";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
+import { MythosTrackingPage } from "@/components/support/mythos-help";
 
 export const Route = createFileRoute("/track")({
   head: () => ({
-    meta: [
-      { title: "Track your order | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Find out where to track a PPP Pizzeria order — PPP Direct, phone orders, Uber Eats, DoorDash or Skip the Dishes.",
-      },
-      { property: "og:title", content: "Track your PPP order" },
-      {
-        property: "og:description",
-        content: "Pick the way you ordered to find the right place to check its status.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/track") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "Track your order | Mythos & Go" },
+            {
+              name: "description",
+              content:
+                "For a Mythos & Go phone order, call the kitchen. For an order placed in a delivery app, check the receipt in that app.",
+            },
+            { property: "og:title", content: "Track your order | Mythos & Go" },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/track") },
+            { name: "twitter:card", content: "summary_large_image" },
+          ]
+        : [
+            { title: "Track your order | PPP Pizzeria Montréal" },
+            {
+              name: "description",
+              content:
+                "Find out where to track a PPP Pizzeria order — PPP Direct, phone orders, Uber Eats, DoorDash or Skip the Dishes.",
+            },
+            { property: "og:title", content: "Track your PPP order" },
+            {
+              property: "og:description",
+              content: "Pick the way you ordered to find the right place to check its status.",
+            },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/track") },
+            { name: "twitter:card", content: "summary_large_image" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/track") }],
   }),
-  component: TrackPage,
+  component: StorefrontTrackPage,
 });
+
+function StorefrontTrackPage() {
+  return useBrand().id === "mythos" ? <MythosTrackingPage /> : <TrackPage />;
+}
 
 type Provider = "ppp_direct" | "phone" | "uber_eats" | "doordash" | "skip" | null;
 
