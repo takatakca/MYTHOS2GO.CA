@@ -29,7 +29,8 @@ import {
   DEFAULT_BRAND_ID,
 } from "@/config/brands";
 import { directoryBrand, directoryKitchens } from "@/lib/brand/directory";
-import { brandItems, itemForClover, kitchenAddress } from "@/lib/brand/facts";
+import { itemForClover, kitchenAddress } from "@/lib/brand/facts";
+import { mythosPublicMenu } from "@/lib/brand/mythos-catalog";
 import { brandMarkSvg } from "@/components/brand/brand-mark";
 import {
   DELIVERY_FEE_CENTS,
@@ -40,7 +41,6 @@ import {
 } from "@/config/delivery";
 import { DEFAULT_TIP_PERCENT, MAX_TIP_CENTS, QUEBEC_TAX_RATES, TIP_PERCENTS } from "@/lib/pricing";
 import { NDG_LOCATION_ID, restaurantLocations } from "@/config/locations";
-import { mythosCategory, mythosDish } from "@/data/mythos-menu";
 import type { MenuItem } from "@/data/menu";
 import type { OrderError } from "@/lib/orders/errors";
 import type { InternalOrder } from "@/lib/orders/types";
@@ -156,23 +156,21 @@ export function mobileCatalog(
   const mythos = catalog === "mythos";
   const directory = getBrand("ppp");
   const defaultBrand = getBrand(DEFAULT_BRAND_ID);
-  const available = menuRepository.getItems(null).filter((item) => item.isAvailable);
-  const mythosIds = new Set(brandItems(defaultBrand).map((item) => item.id));
-  const menuItems = mythos
-    ? available.filter((item) => mythosIds.has(item.id)).map(mythosDish)
-    : available;
+  const { items: menuItems, categories: menuCategories } = mythos
+    ? mythosPublicMenu()
+    : {
+        items: menuRepository.getItems(null).filter((item) => item.isAvailable),
+        categories: menuRepository.getCategories(null),
+      };
   const items = menuItems.map((item) => {
     const view = toMobileItem(item, origin);
     return mythos ? { ...view, orderable: false } : view;
   });
   const known = new Set(items.map((item) => item.id));
-  const categories = menuRepository
-    .getCategories(null)
-    .flatMap((category) => {
-      const dishes = menuItems.filter((item) => item.categoryId === category.id);
-      const firstDish = dishes[0];
-      if (!firstDish) return [];
-      const c = mythos ? mythosCategory(category, firstDish) : category;
+  const categories = menuCategories
+    .flatMap((c) => {
+      const dishes = menuItems.filter((item) => item.categoryId === c.id);
+      if (dishes.length === 0) return [];
       return {
         id: c.id,
         slug: c.slug,

@@ -143,6 +143,16 @@ for (const path of routes) {
   assert.match(body, /<h1[ >]/i, path);
   assert.doesNotMatch(body, /<footer\b[^>]*>(?:(?!<\/footer>)[\s\S])*?<form\b/i, path);
   assert.doesNotMatch(body, />\s*uber_eats\s*</i, path);
+  if (path === "/menu") {
+    for (const { id } of [...catalog.items, ...catalog.categories]) {
+      assert.ok(body.includes('id="' + id + '"'), "/menu: missing " + id);
+    }
+    assert.doesNotMatch(
+      body,
+      /href="(?:\/order(?:[/?#"]|$)|\/checkout(?:[/?#"]|$)|https?:\/\/[^"]*(?:clover\.com|ubereats\.com|doordash\.com|skipthedishes\.com))/i,
+      "/menu: an order destination was rendered in the read-only menu",
+    );
+  }
   if (path.startsWith("/account")) {
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.doesNotMatch(body, /Accounts open soon|all work right now as a guest/i, path);

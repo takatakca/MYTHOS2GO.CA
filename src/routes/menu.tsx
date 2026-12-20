@@ -10,8 +10,11 @@ import { SearchOverlay } from "@/components/search/search-overlay";
 import { CartPanel } from "@/components/order/cart-panel";
 import { ItemSheet } from "@/components/order/item-sheet";
 import { MenuRail } from "@/components/menu/menu-rail";
+import { MythosMenuPage } from "@/components/menu/mythos-menu-page";
 import { ProductCard } from "@/components/menu/product-card";
 import { usePPP } from "@/context/ppp-store";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedName } from "@/lib/search";
 import type { MenuItem } from "@/data/menu";
@@ -19,25 +22,48 @@ import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/menu")({
   head: () => ({
-    meta: [
-      { title: "Full Menu — PPP Pizzeria NDG | Chicken, Pizza, Poutine" },
-      {
-        name: "description",
-        content:
-          "Browse every PPP Pizzeria NDG category in one clean grid: fried chicken, trios, pizza, subs, poutine, pita plates, mexicain, desserts and drinks.",
-      },
-      { property: "og:title", content: "Full Menu — PPP Pizzeria NDG" },
-      {
-        property: "og:description",
-        content: "One grid per category. Every product, every option, ready to order.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "Full Menu — Mythos & Go NDG | Gyros, Souvlaki & Pitas" },
+            {
+              name: "description",
+              content:
+                "Browse gyros and souvlaki plates, pita wraps, Greek salad and gyros poutine at Mythos & Go in Notre-Dame-de-Grâce.",
+            },
+            { property: "og:title", content: "Full Menu — Mythos & Go NDG" },
+            {
+              property: "og:description",
+              content:
+                "Explore the Greek menu at Mythos & Go on Somerled, with dishes and prices by category.",
+            },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary_large_image" },
+          ]
+        : [
+            { title: "Full Menu — PPP Pizzeria NDG | Chicken, Pizza, Poutine" },
+            {
+              name: "description",
+              content:
+                "Browse every PPP Pizzeria NDG category in one clean grid: fried chicken, trios, pizza, subs, poutine, pita plates, mexicain, desserts and drinks.",
+            },
+            { property: "og:title", content: "Full Menu — PPP Pizzeria NDG" },
+            {
+              property: "og:description",
+              content:
+                "One grid per category. Every product, every option, ready to order.",
+            },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary_large_image" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/menu") }],
   }),
-  component: MenuPage,
+  component: StorefrontMenu,
 });
+
+function StorefrontMenu() {
+  return useBrand().id === "mythos" ? <MythosMenuPage /> : <MenuPage />;
+}
 
 function MenuPage() {
   const { lang, locationId, t, openSearch } = usePPP();
