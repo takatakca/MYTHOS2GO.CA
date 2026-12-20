@@ -229,6 +229,28 @@ for (const path of routes) {
       assert.match(body, /href="\/menu"/, path);
     }
   }
+  if (path === "/contact") {
+    assert.match(body, /<h1[^>]*>Contact Mythos &amp; Go<\/h1>/, path);
+    assert.equal((body.match(/href="tel:\+14509994999"/g) ?? []).length, 1, path);
+    assert.deepEqual(
+      [...body.matchAll(/data-mythos-kitchen="([^"]+)"/g)].map(([, id]) => id),
+      ["ndg", "st-leonard"],
+    );
+    const directions = [...body.matchAll(/href="(https:\/\/www\.google\.com\/maps\/dir\/[^"]+)"/g)]
+      .map(([, href]) => new URL(href.replaceAll("&amp;", "&")).searchParams.get("destination"));
+    assert.deepEqual(directions, [
+      "6280 Av Somerled, Montréal, QC H3X 2B6",
+      "5839 Rue Jean-Talon E, Montréal, QC H1S 1M4",
+    ]);
+    for (const destination of ["/locations/ndg", "/locations/saint-leonard", "/menu", "/support"]) {
+      assert.ok(body.includes('href="' + destination + '"'), path + ": missing " + destination);
+    }
+    assert.doesNotMatch(
+      body,
+      /<(?:iframe|form|input|textarea|select)\b|href="(?:mailto:|\/account|\/checkout|https?:\/\/[^"]*(?:clover\.com|ubereats\.com|doordash\.com|skipthedishes\.com))/i,
+      "/contact: a form, account, email or merchant destination was rendered",
+    );
+  }
   if (path === "/phone-order") {
     assert.match(body, /<h1[^>]*>Order by phone<\/h1>/, path);
     assert.match(body, /href="tel:\+14509994999"/, path);

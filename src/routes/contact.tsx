@@ -10,30 +10,134 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { locationSocial, restaurantLocations } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
-import { locationHoursText, locationLabel } from "@/lib/location-hours";
+import { locationHoursText, locationLabel, locationSlug } from "@/lib/location-hours";
+import { PPPLogo } from "@/components/brand/ppp-logo";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { brandKitchen, brandPhone, hoursText } from "@/config/brands";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
-    meta: [
-      { title: "Contact | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Find restaurant phone numbers and directions or contact PPP Pizzeria about careers, franchises and general enquiries.",
-      },
-      { property: "og:title", content: "PPP Contact" },
-      {
-        property: "og:description",
-        content: "Per-location contact info plus general brand, franchise and careers contact.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/contact") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "Contact | Mythos & Go" },
+            {
+              name: "description",
+              content:
+                "Find the Mythos & Go phone number, hours and directions for NDG and Saint-Léonard.",
+            },
+            { property: "og:title", content: "Contact | Mythos & Go" },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/contact") },
+            { name: "twitter:card", content: "summary_large_image" },
+          ]
+        : [
+            { title: "Contact | PPP Pizzeria Montréal" },
+            {
+              name: "description",
+              content:
+                "Find restaurant phone numbers and directions or contact PPP Pizzeria about careers, franchises and general enquiries.",
+            },
+            { property: "og:title", content: "PPP Contact" },
+            {
+              property: "og:description",
+              content:
+                "Per-location contact info plus general brand, franchise and careers contact.",
+            },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/contact") },
+            { name: "twitter:card", content: "summary_large_image" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/contact") }],
   }),
-  component: ContactPage,
+  component: StorefrontContactPage,
 });
+
+function StorefrontContactPage() {
+  return useBrand().id === "mythos" ? <MythosContactPage /> : <ContactPage />;
+}
+
+function MythosContactPage() {
+  const brand = useBrand();
+  const { t, lang } = usePPP();
+  const phone = brandPhone(brand);
+
+  return (
+    <main className="mx-auto min-h-screen max-w-3xl px-4 py-10 sm:py-12">
+      <div className="flex items-center justify-between gap-3">
+        <Link to="/" preload={false} aria-label={brand.name} className="rounded-sm focus-ppp">
+          <PPPLogo withWordmark />
+        </Link>
+        <LanguageSwitcher />
+      </div>
+      <h1 className="mt-8 font-display text-4xl uppercase leading-none sm:text-6xl">
+        {t("Contact Mythos & Go", "Contacter Mythos & Go", "Contactar con Mythos & Go")}
+      </h1>
+      <a
+        href={`tel:${phone.e164}`}
+        className="mt-5 inline-flex rounded bg-primary px-4 py-2 font-semibold text-primary-foreground focus-ppp"
+      >
+        {t("Call", "Appeler", "Llamar")} · {phone.display}
+      </a>
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+        {(["ndg", "st-leonard"] as const).map((id) => {
+          const kitchen = brandKitchen(brand, id);
+          const fullAddress = `${kitchen.street}, ${kitchen.city}, ${kitchen.region} ${kitchen.postalCode}`;
+          const directions = new URL("https://www.google.com/maps/dir/");
+          directions.searchParams.set("api", "1");
+          directions.searchParams.set("destination", fullAddress);
+          const hours =
+            lang === "es" && kitchen.hours
+              ? `Todos los días, de ${kitchen.hours.opens} a ${kitchen.hours.closes}`
+              : hoursText(kitchen, lang);
+          return (
+            <li
+              key={id}
+              data-mythos-kitchen={id}
+              className="rounded-lg border border-border bg-card p-4"
+            >
+              <h2 className="text-lg font-semibold">
+                <Link
+                  to="/locations/$slug"
+                  params={{ slug: locationSlug(id) }}
+                  preload={false}
+                  className="underline focus-ppp"
+                >
+                  {kitchen.area}
+                </Link>
+              </h2>
+              <address className="mt-1 text-sm not-italic">{fullAddress}</address>
+              <p className="mt-1 text-sm text-muted-foreground">{hours}</p>
+              <a
+                href={directions.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-block font-semibold underline focus-ppp"
+              >
+                {t("Directions", "Itinéraire", "Cómo llegar")}
+                <span className="sr-only"> — {kitchen.area}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-6 flex flex-wrap gap-4">
+        <Link to="/menu" preload={false} className="underline focus-ppp">
+          {t("Browse the menu", "Voir le menu", "Ver el menú")}
+        </Link>
+        <Link to="/support" preload={false} className="underline focus-ppp">
+          {t(
+            "Get help with an order",
+            "Obtenir de l’aide pour une commande",
+            "Obtener ayuda con un pedido",
+          )}
+        </Link>
+      </div>
+    </main>
+  );
+}
 
 type Topic = "location" | "general";
 type GeneralTopic = "brand" | "franchise" | "careers" | "press";
