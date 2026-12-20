@@ -28,7 +28,11 @@ export const Route = createFileRoute("/around-the-web")({
       return {
         meta: [
           { title: "Around the web | Mythos & Go" },
-          { name: "description", content: "View the Saint-Léonard menu listing. For current availability, call the kitchen." },
+          {
+            name: "description",
+            content:
+              "View the Saint-Léonard menu listing. For current availability, call the kitchen.",
+          },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/around-the-web") }],
       };
@@ -44,7 +48,8 @@ export const Route = createFileRoute("/around-the-web")({
         { property: "og:title", content: "Talking About PPP — Around the Web" },
         {
           property: "og:description",
-          content: "A single directory of PPP Pizzeria's real online presence, current and historic.",
+          content:
+            "A single directory of PPP Pizzeria's real online presence, current and historic.",
         },
         { property: "og:type", content: "website" },
         { property: "og:url", content: canonicalUrl("/around-the-web") },

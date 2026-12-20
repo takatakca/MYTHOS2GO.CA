@@ -39,7 +39,11 @@ export const Route = createFileRoute("/about")({
       return {
         meta: [
           { title: "About Mythos & Go" },
-          { name: "description", content: "Our Greek street food includes gyros and souvlaki, served in pitas or on plates." },
+          {
+            name: "description",
+            content:
+              "Our Greek street food includes gyros and souvlaki, served in pitas or on plates.",
+          },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/about") }],
       };

@@ -21,7 +21,10 @@ export const Route = createFileRoute("/franchise")({
       return {
         meta: [
           { title: "Franchise inquiries | Mythos & Go" },
-          { name: "description", content: "Call Mythos & Go to ask who handles franchise inquiries." },
+          {
+            name: "description",
+            content: "Call Mythos & Go to ask who handles franchise inquiries.",
+          },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/franchise") }],
       };

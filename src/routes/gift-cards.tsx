@@ -21,7 +21,11 @@ export const Route = createFileRoute("/gift-cards")({
       return {
         meta: [
           { title: "Gift cards | Mythos & Go" },
-          { name: "description", content: "Call before visiting to check whether your kitchen sells or accepts gift cards." },
+          {
+            name: "description",
+            content:
+              "Call before visiting to check whether your kitchen sells or accepts gift cards.",
+          },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/gift-cards") }],
       };

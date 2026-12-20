@@ -20,7 +20,11 @@ export const Route = createFileRoute("/careers")({
       return {
         meta: [
           { title: "Careers | Mythos & Go" },
-          { name: "description", content: "Call the kitchen where you want to work to ask about openings and how to apply." },
+          {
+            name: "description",
+            content:
+              "Call the kitchen where you want to work to ask about openings and how to apply.",
+          },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/careers") }],
       };

@@ -133,7 +133,9 @@ function verifyConfirmedDirectory(body) {
   );
   assert.equal(locations.length, 72);
   const approved = locations
-    .filter((entry) => entry.status === "confirmed" && entry.address && entry.city && entry.postal_code)
+    .filter(
+      (entry) => entry.status === "confirmed" && entry.address && entry.city && entry.postal_code,
+    )
     .map((entry) => [
       String(entry.id),
       escapeHtml(entry.name),
@@ -145,10 +147,19 @@ function verifyConfirmedDirectory(body) {
   assert.equal(lists.length, 1, "/locations: expected one approved address directory");
   const [markup, entries] = lists[0];
   const rows = [
-    ...entries.matchAll(/<li\b[^>]*\bdata-centre-id="(\d+)"[^>]*><h3\b[^>]*>([^<]*)<\/h3><p\b[^>]*>([^<]*)<\/p><\/li>/g),
+    ...entries.matchAll(
+      /<li\b[^>]*\bdata-centre-id="(\d+)"[^>]*><h3\b[^>]*>([^<]*)<\/h3><p\b[^>]*>([^<]*)<\/p><\/li>/g,
+    ),
   ];
-  assert.equal(rows.map(([row]) => row).join(""), entries, "/locations: unverified directory markup");
-  assert.deepEqual(rows.map(([, id, name, address]) => [id, name, address]), approved);
+  assert.equal(
+    rows.map(([row]) => row).join(""),
+    entries,
+    "/locations: unverified directory markup",
+  );
+  assert.deepEqual(
+    rows.map(([, id, name, address]) => [id, name, address]),
+    approved,
+  );
   return body.replace(markup, "");
 }
 
@@ -272,8 +283,9 @@ for (const path of routes) {
       [...body.matchAll(/data-mythos-kitchen="([^"]+)"/g)].map(([, id]) => id),
       ["ndg", "st-leonard"],
     );
-    const directions = [...body.matchAll(/href="(https:\/\/www\.google\.com\/maps\/dir\/[^"]+)"/g)]
-      .map(([, href]) => new URL(href.replaceAll("&amp;", "&")).searchParams.get("destination"));
+    const directions = [
+      ...body.matchAll(/href="(https:\/\/www\.google\.com\/maps\/dir\/[^"]+)"/g),
+    ].map(([, href]) => new URL(href.replaceAll("&amp;", "&")).searchParams.get("destination"));
     assert.deepEqual(directions, [
       "6280 Av Somerled, Montréal, QC H3X 2B6",
       "5839 Rue Jean-Talon E, Montréal, QC H1S 1M4",
@@ -353,7 +365,11 @@ for (const path of routes) {
     assert.match(body, /href="\/order"/, path);
     assert.match(markup, /"opens":"11:00","closes":"23:00"/, path);
     assert.equal(/href="\/menu"/.test(body), ndg, path + ": the published menu belongs to NDG");
-    assert.doesNotMatch(body, /<iframe\b|href="(?:\/checkout|https?:\/\/[^"]*(?:clover\.com|doordash\.com|skipthedishes\.com))/i, path);
+    assert.doesNotMatch(
+      body,
+      /<iframe\b|href="(?:\/checkout|https?:\/\/[^"]*(?:clover\.com|doordash\.com|skipthedishes\.com))/i,
+      path,
+    );
     if (ndg) assert.doesNotMatch(body, /ubereats\.com/i, path);
     if (!ndg) {
       const formerParentLocation = await fetch(new URL("/locations/sainte-catherine", site), {
@@ -361,7 +377,11 @@ for (const path of routes) {
         cache: "no-store",
         signal: AbortSignal.timeout(12000),
       });
-      assert.equal(formerParentLocation.status, 404, "This former PPP location is not a Mythos kitchen");
+      assert.equal(
+        formerParentLocation.status,
+        404,
+        "This former PPP location is not a Mythos kitchen",
+      );
     }
   }
   if (path === "/locations/saint-leonard" || path === "/around-the-web") {

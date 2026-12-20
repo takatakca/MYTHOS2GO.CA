@@ -50,8 +50,7 @@ export const Route = createFileRoute("/menu")({
             { property: "og:title", content: "Full Menu — PPP Pizzeria NDG" },
             {
               property: "og:description",
-              content:
-                "One grid per category. Every product, every option, ready to order.",
+              content: "One grid per category. Every product, every option, ready to order.",
             },
             { property: "og:type", content: "website" },
             { name: "twitter:card", content: "summary_large_image" },
