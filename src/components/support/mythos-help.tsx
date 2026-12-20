@@ -1,0 +1,167 @@
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { PPPLogo } from "@/components/brand/ppp-logo";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { brandKitchen, brandPhone } from "@/config/brands";
+import { useBrand } from "@/context/brand";
+import { usePPP } from "@/context/ppp-store";
+
+function MythosHelpLayout({ heading, children }: { heading: string; children: ReactNode }) {
+  const brand = useBrand();
+  const phone = brandPhone(brand);
+  const { t } = usePPP();
+
+  return (
+    <main className="mx-auto min-h-dvh max-w-3xl px-4 py-10 sm:py-12">
+      <div className="flex items-center justify-between gap-3">
+        <Link to="/" aria-label={brand.name} className="rounded-sm focus-ppp">
+          <PPPLogo withWordmark />
+        </Link>
+        <LanguageSwitcher />
+      </div>
+      <h1 className="mt-8 font-display text-4xl uppercase leading-none sm:text-6xl">{heading}</h1>
+      {children}
+      <a
+        href={`tel:${phone.e164}`}
+        className="mt-6 inline-flex rounded bg-primary px-4 py-2 font-semibold text-primary-foreground focus-ppp"
+      >
+        {t("Call Mythos & Go", "Appeler Mythos & Go", "Llamar a Mythos & Go")} · {phone.display}
+      </a>
+    </main>
+  );
+}
+
+export function MythosSupportPage() {
+  const { t } = usePPP();
+
+  return (
+    <MythosHelpLayout
+      heading={t("How can we help?", "Comment pouvons-nous vous aider?", "¿Cómo podemos ayudarte?")}
+    >
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <section className="rounded-lg border border-border bg-card p-4">
+          <h2 className="font-semibold">
+            {t(
+              "Phone orders and kitchen questions",
+              "Commandes par téléphone et questions sur les cuisines",
+              "Pedidos por teléfono y consultas sobre los locales",
+            )}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Call the kitchen for a phone order, pickup questions or menu and opening hours.",
+              "Appelez la cuisine pour une commande par téléphone ou une question sur la cueillette, le menu ou les horaires.",
+              "Llame al local para pedidos por teléfono, consultas sobre la recogida, el menú o los horarios.",
+            )}
+          </p>
+          <Link to="/order" className="mt-3 inline-block text-sm font-semibold underline focus-ppp">
+            {t("Kitchen contact details", "Coordonnées des cuisines", "Contacto de los locales")}
+          </Link>
+        </section>
+        <section className="rounded-lg border border-border bg-card p-4">
+          <h2 className="font-semibold">
+            {t(
+              "Orders placed in a delivery app",
+              "Commandes passées dans une application de livraison",
+              "Pedidos hechos en una aplicación de reparto",
+            )}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Open your receipt in the app where you ordered for tracking, cancellation or refund help.",
+              "Ouvrez votre reçu dans l’application où vous avez commandé pour le suivi, l’annulation ou le remboursement.",
+              "Abra el recibo en la aplicación en la que hizo el pedido para ver el seguimiento, cancelarlo o solicitar un reembolso.",
+            )}
+          </p>
+        </section>
+      </div>
+      <Link to="/faq" className="mt-4 block w-fit underline focus-ppp">
+        {t("Browse FAQ", "Voir la FAQ", "Consultar preguntas frecuentes")}
+      </Link>
+    </MythosHelpLayout>
+  );
+}
+
+export function MythosFaqPage() {
+  const brand = useBrand();
+  const { t } = usePPP();
+  const ndg = brandKitchen(brand, "ndg");
+  const saintLeonard = brandKitchen(brand, "st-leonard");
+
+  return (
+    <MythosHelpLayout heading={t("FAQ", "FAQ", "Preguntas frecuentes")}>
+      <div className="mt-5 divide-y divide-border rounded-lg border border-border bg-card">
+        <details className="p-4">
+          <summary className="cursor-pointer font-semibold focus-ppp">
+            {t(
+              "Where are the kitchens?",
+              "Où se trouvent les cuisines?",
+              "¿Dónde están los locales?",
+            )}
+          </summary>
+          <ul className="mt-2 space-y-2 text-sm">
+            <li>
+              <Link to="/locations/$slug" params={{ slug: "ndg" }} className="underline focus-ppp">
+                {ndg.street}
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/locations/$slug"
+                params={{ slug: "saint-leonard" }}
+                className="underline focus-ppp"
+              >
+                {saintLeonard.street}
+              </Link>
+            </li>
+          </ul>
+        </details>
+        <details className="p-4">
+          <summary className="cursor-pointer font-semibold focus-ppp">
+            {t(
+              "How do I order or ask about delivery?",
+              "Comment commander ou vérifier la livraison?",
+              "¿Cómo hago un pedido o consulto sobre el reparto?",
+            )}
+          </summary>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Call to confirm your kitchen, the pickup time or delivery availability. Online checkout is unavailable.",
+              "Appelez pour confirmer la cuisine, l’heure de cueillette ou la disponibilité de la livraison. La caisse en ligne est indisponible.",
+              "Llame para confirmar el local, la hora de recogida o la disponibilidad de entrega. El pago en línea no está disponible.",
+            )}
+          </p>
+          <Link to="/order" className="mt-2 inline-block text-sm underline focus-ppp">
+            {t("Kitchen contact details", "Coordonnées des cuisines", "Contacto de los locales")}
+          </Link>
+        </details>
+        <details className="p-4">
+          <summary className="cursor-pointer font-semibold focus-ppp">
+            {t(
+              "Which kitchen's menu is published?",
+              "Le menu publié correspond à quelle cuisine?",
+              "¿De qué local es el menú publicado?",
+            )}
+          </summary>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "The published dishes and prices are for NDG. Call the Saint-Léonard kitchen for its current menu and prices.",
+              "Les plats et les prix publiés sont ceux de NDG. Appelez la cuisine de Saint-Léonard pour connaître son menu et ses prix.",
+              "Los platos y precios publicados son los de NDG. Llame al local de Saint-Léonard para conocer su menú y precios.",
+            )}
+          </p>
+          <Link to="/menu" className="mt-2 inline-block text-sm underline focus-ppp">
+            {t("Browse the menu", "Voir le menu", "Ver el menú")}
+          </Link>
+        </details>
+      </div>
+      <Link to="/support" className="mt-4 block w-fit underline focus-ppp">
+        {t(
+          "Get help with an order",
+          "Obtenir de l’aide pour une commande",
+          "Obtener ayuda con un pedido",
+        )}
+      </Link>
+    </MythosHelpLayout>
+  );
+}

@@ -9,28 +9,48 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { FaqList } from "@/components/support/faq-list";
 import { usePPP } from "@/context/ppp-store";
 import { canonicalUrl } from "@/config/site";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
+import { MythosFaqPage } from "@/components/support/mythos-help";
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
-    meta: [
-      { title: "FAQ | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Answers about ordering, pickup, delivery, third-party apps, accounts, rewards, gift cards, locations and careers at PPP Pizzeria.",
-      },
-      { property: "og:title", content: "PPP FAQ" },
-      {
-        property: "og:description",
-        content: "Searchable answers about ordering, delivery, accounts and PPP locations.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "FAQ | Mythos & Go" },
+            {
+              name: "description",
+              content:
+                "Find answers about the Mythos & Go kitchens, the NDG menu, pickup and delivery inquiries.",
+            },
+            { property: "og:title", content: "FAQ | Mythos & Go" },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary_large_image" },
+          ]
+        : [
+            { title: "FAQ | PPP Pizzeria Montréal" },
+            {
+              name: "description",
+              content:
+                "Answers about ordering, pickup, delivery, third-party apps, accounts, rewards, gift cards, locations and careers at PPP Pizzeria.",
+            },
+            { property: "og:title", content: "PPP FAQ" },
+            {
+              property: "og:description",
+              content: "Searchable answers about ordering, delivery, accounts and PPP locations.",
+            },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary_large_image" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/faq") }],
   }),
-  component: FaqPage,
+  component: StorefrontPage,
 });
+
+function StorefrontPage() {
+  return useBrand().id === "mythos" ? <MythosFaqPage /> : <FaqPage />;
+}
 
 function FaqPage() {
   const { t } = usePPP();

@@ -5,29 +5,49 @@ import { AskPPP } from "@/components/support/ask-ppp";
 import { SupportRouter } from "@/components/support/support-router";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { canonicalUrl } from "@/config/site";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
+import { MythosSupportPage } from "@/components/support/mythos-help";
 
 export const Route = createFileRoute("/support/")({
   head: () => ({
-    meta: [
-      { title: "Support | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Get help with a PPP order — routed to the right place whether you ordered directly, by phone, or through Uber Eats, DoorDash or SkipTheDishes.",
-      },
-      { property: "og:title", content: "PPP Support" },
-      {
-        property: "og:description",
-        content: "Find help for PPP Direct, phone and delivery app orders.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/support") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "Support | Mythos & Go" },
+            {
+              name: "description",
+              content:
+                "Contact a Mythos & Go kitchen for help with a phone order, pickup or menu questions.",
+            },
+            { property: "og:title", content: "Support | Mythos & Go" },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary_large_image" },
+          ]
+        : [
+            { title: "Support | PPP Pizzeria Montréal" },
+            {
+              name: "description",
+              content:
+                "Get help with a PPP order — routed to the right place whether you ordered directly, by phone, or through Uber Eats, DoorDash or SkipTheDishes.",
+            },
+            { property: "og:title", content: "PPP Support" },
+            {
+              property: "og:description",
+              content: "Find help for PPP Direct, phone and delivery app orders.",
+            },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/support") },
+            { name: "twitter:card", content: "summary_large_image" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/support") }],
   }),
-  component: SupportIndexPage,
+  component: StorefrontPage,
 });
+
+function StorefrontPage() {
+  return useBrand().id === "mythos" ? <MythosSupportPage /> : <SupportIndexPage />;
+}
 
 function SupportIndexPage() {
   const { t } = usePPP();

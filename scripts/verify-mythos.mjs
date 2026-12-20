@@ -174,6 +174,22 @@ for (const path of routes) {
       "/checkout: a checkout, identity, or payment control was rendered",
     );
   }
+  if (path === "/support" || path === "/faq") {
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    assert.doesNotMatch(
+      body,
+      /<(?:form|input|textarea)\b|href="(?:\/account\/sign-in|\/support\/order|\/checkout|https?:\/\/[^"]*(?:clover\.com|ubereats\.com|doordash\.com|skipthedishes\.com))/i,
+      path + ": an account, lookup or merchant action was rendered",
+    );
+    if (path === "/support") {
+      assert.match(body, /href="\/order"/, path);
+      assert.match(body, /href="\/faq"/, path);
+    } else {
+      assert.match(body, /href="\/locations\/ndg"/, path);
+      assert.match(body, /href="\/locations\/saint-leonard"/, path);
+      assert.match(body, /href="\/menu"/, path);
+    }
+  }
   if (path.startsWith("/account")) {
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.doesNotMatch(body, /Accounts open soon|all work right now as a guest/i, path);
