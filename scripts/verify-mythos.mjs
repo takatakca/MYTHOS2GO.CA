@@ -315,6 +315,18 @@ for (const path of routes) {
       "/track: a receipt lookup or account or merchant action was rendered",
     );
   }
+  if (path === "/account") {
+    assert.match(body, /<h1[^>]*>Mythos &amp; Go account help<\/h1>/, path);
+    assert.match(body, /<meta name="robots" content="noindex"/, path);
+    for (const destination of ["/support/order", "/locations"]) {
+      assert.ok(body.includes('href="' + destination + '"'), path + ": missing " + destination);
+    }
+    assert.doesNotMatch(
+      body,
+      /<(?:iframe|form|input|textarea|select)\b|<a\b[^>]*\bhref="(?:(?:https?:)?\/\/|mailto:|\/account\/|\/auth\/|\/checkout)/i,
+      "/account: a sign-in, provider, checkout or data entry control was rendered",
+    );
+  }
   if (path.startsWith("/account")) {
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.doesNotMatch(body, /Accounts open soon|all work right now as a guest/i, path);

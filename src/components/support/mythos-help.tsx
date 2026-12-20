@@ -335,3 +335,33 @@ export function MythosOrderSupportPage() {
     </MythosHelpLayout>
   );
 }
+
+export function MythosAccountHelpPage() {
+  const { t } = usePPP();
+
+  return (
+    <MythosHelpLayout
+      heading={t(
+        "Mythos & Go account help",
+        "Aide pour les comptes Mythos & Go",
+        "Ayuda con las cuentas de Mythos & Go",
+      )}
+    >
+      <p className="mt-5 text-muted-foreground">
+        {t(
+          "Direct customer accounts are unavailable. For help with a phone or delivery app order, visit order help or call the kitchen.",
+          "Les comptes clients directs sont indisponibles. Pour une commande passée par téléphone ou dans une application de livraison, consultez l’aide aux commandes ou appelez la cuisine.",
+          "Las cuentas directas de clientes no están disponibles. Para pedidos por teléfono o en una aplicación de reparto, consulte la ayuda con pedidos o llame al local.",
+        )}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+        <Link to="/support/order" preload={false} className="font-semibold underline focus-ppp">
+          {t("Order help", "Aide aux commandes", "Ayuda con pedidos")}
+        </Link>
+        <Link to="/locations" preload={false} className="font-semibold underline focus-ppp">
+          {t("Find a kitchen", "Trouver une cuisine", "Encontrar un local")}
+        </Link>
+      </div>
+    </MythosHelpLayout>
+  );
+}
