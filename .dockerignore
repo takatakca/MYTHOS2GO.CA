@@ -5,6 +5,8 @@
 node_modules
 **/node_modules
 .output
+.wrangler
+**/.wrangler
 dist
 dist-ssr
 .vinxi
