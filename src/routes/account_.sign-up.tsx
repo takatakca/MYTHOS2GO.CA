@@ -15,30 +15,52 @@ import {
   passwordStrength,
   usernameError,
 } from "@/lib/customer/validation";
+import { MythosAccountHelpPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/account_/sign-up")({
   head: () => ({
-    meta: [
-      { title: "Create your PPP account | PPP Pizzeria NDG" },
-      {
-        name: "description",
-        content:
-          "Create a PPP account to order faster, save favourites, reorder past meals and keep your rewards at PPP Pizzeria Montreal in Notre-Dame-de-Grâce.",
-      },
-      { property: "og:title", content: "Create your PPP account" },
-      {
-        property: "og:description",
-        content: "Order faster, save favourites and keep your PPP rewards.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta:
+      currentBrandId() === "mythos" && !backendEnabled
+        ? [
+            { title: "Account help | Mythos & Go" },
+            { name: "robots", content: "noindex" },
+            {
+              name: "description",
+              content: "Find Mythos & Go order help and kitchen contact information.",
+            },
+            { property: "og:title", content: "Mythos & Go account help" },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary" },
+          ]
+        : [
+            { title: "Create your PPP account | PPP Pizzeria NDG" },
+            {
+              name: "description",
+              content:
+                "Create a PPP account to order faster, save favourites, reorder past meals and keep your rewards at PPP Pizzeria Montreal in Notre-Dame-de-Grâce.",
+            },
+            { property: "og:title", content: "Create your PPP account" },
+            {
+              property: "og:description",
+              content: "Order faster, save favourites and keep your PPP rewards.",
+            },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary" },
+            { name: "robots", content: "noindex" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/account/sign-up") }],
   }),
-  component: SignUpPage,
+  component: StorefrontAccountPage,
 });
+
+function StorefrontAccountPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos" && !backendEnabled) return <MythosAccountHelpPage />;
+  return <SignUpPage />;
+}
 
 function SignUpPage() {
   const { t } = usePPP();

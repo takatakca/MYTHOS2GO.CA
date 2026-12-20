@@ -11,6 +11,9 @@ import { SearchOverlay } from "@/components/search/search-overlay";
 import { usePPP } from "@/context/ppp-store";
 import { authRepository, backendEnabled } from "@/lib/customer/repositories";
 import { emailError, maskEmail } from "@/lib/customer/validation";
+import { MythosAccountHelpPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { canonicalUrl } from "@/config/site";
 
 const pageTitle = backendEnabled ? "Reset your PPP password" : "PPP account help";
@@ -20,19 +23,38 @@ const description = backendEnabled
 
 export const Route = createFileRoute("/account_/forgot-password")({
   head: () => ({
-    meta: [
-      { title: `${pageTitle} | PPP Pizzeria NDG` },
-      { name: "description", content: description },
-      { property: "og:title", content: pageTitle },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta:
+      currentBrandId() === "mythos" && !backendEnabled
+        ? [
+            { title: "Account help | Mythos & Go" },
+            { name: "robots", content: "noindex" },
+            {
+              name: "description",
+              content: "Find Mythos & Go order help and kitchen contact information.",
+            },
+            { property: "og:title", content: "Mythos & Go account help" },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary" },
+          ]
+        : [
+            { title: `${pageTitle} | PPP Pizzeria NDG` },
+            { name: "description", content: description },
+            { property: "og:title", content: pageTitle },
+            { property: "og:description", content: description },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary" },
+            { name: "robots", content: "noindex" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/account/forgot-password") }],
   }),
-  component: backendEnabled ? ForgotPasswordPage : GuestHelp,
+  component: StorefrontAccountPage,
 });
+
+function StorefrontAccountPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos" && !backendEnabled) return <MythosAccountHelpPage />;
+  return backendEnabled ? <ForgotPasswordPage /> : <GuestHelp />;
+}
 
 // Old bookmarks still work without collecting an email or advertising account benefits.
 function GuestHelp() {
