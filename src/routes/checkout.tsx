@@ -28,7 +28,9 @@ import {
 } from "@/components/checkout/styles";
 import { TipPicker } from "@/components/checkout/tip-picker";
 import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
-import { useIsPPP } from "@/context/brand";
+import { useBrand, useIsPPP } from "@/context/brand";
+import { brandPhone } from "@/config/brands";
+import { currentBrandId } from "@/lib/brand/current";
 import { canContinuePPPDirect } from "@/lib/ppp-checkout-location";
 import { placeOrder } from "@/lib/orders/orders.functions";
 import { useCustomerSession } from "@/lib/customer/session";
@@ -53,27 +55,92 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
-    meta: [
-      { title: "Checkout | PPP Pizzeria NDG" },
-      {
-        name: "description",
-        content:
-          "Review your PPP order, choose pickup or delivery and confirm your details before finishing your order with the Notre-Dame-de-Grâce kitchen.",
-      },
-      { property: "og:title", content: "Checkout | PPP Pizzeria NDG" },
-      {
-        property: "og:description",
-        content: "Review your PPP order and confirm pickup or delivery details.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
-      { property: "og:url", content: canonicalUrl("/checkout") },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "Checkout unavailable | Mythos & Go" },
+            {
+              name: "description",
+              content:
+                "Online checkout is unavailable for Mythos & Go. Browse the menu or find the contact details for your kitchen.",
+            },
+            { property: "og:title", content: "Checkout unavailable | Mythos & Go" },
+            { property: "og:type", content: "website" },
+            { name: "robots", content: "noindex" },
+            { property: "og:url", content: canonicalUrl("/checkout") },
+          ]
+        : [
+            { title: "Checkout | PPP Pizzeria NDG" },
+            {
+              name: "description",
+              content:
+                "Review your PPP order, choose pickup or delivery and confirm your details before finishing your order with the Notre-Dame-de-Grâce kitchen.",
+            },
+            { property: "og:title", content: "Checkout | PPP Pizzeria NDG" },
+            {
+              property: "og:description",
+              content: "Review your PPP order and confirm pickup or delivery details.",
+            },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary_large_image" },
+            { name: "robots", content: "noindex" },
+            { property: "og:url", content: canonicalUrl("/checkout") },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/checkout") }],
   }),
-  component: CheckoutPage,
+  component: StorefrontCheckoutPage,
 });
+
+function StorefrontCheckoutPage() {
+  return useBrand().id === "mythos" ? <MythosCheckoutUnavailable /> : <CheckoutPage />;
+}
+
+function MythosCheckoutUnavailable() {
+  const brand = useBrand();
+  const phone = brandPhone(brand);
+  const { t } = usePPP();
+
+  return (
+    <main className="mx-auto min-h-dvh max-w-3xl px-4 py-12">
+      <h1 className="font-display text-4xl uppercase leading-none sm:text-5xl">
+        {t(
+          "Online checkout is unavailable",
+          "La caisse en ligne est indisponible",
+          "El pago en línea no está disponible",
+        )}
+      </h1>
+      <p className="mt-4 text-muted-foreground">
+        {t(
+          "Call Mythos & Go to confirm your kitchen, pickup time or delivery availability.",
+          "Appelez Mythos & Go pour confirmer la cuisine, l’heure de cueillette ou la disponibilité de la livraison.",
+          "Llame a Mythos & Go para confirmar el local, la hora de recogida o si hay entrega disponible.",
+        )}
+      </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <a
+          href={`tel:${phone.e164}`}
+          className="rounded bg-primary px-4 py-2 font-semibold text-primary-foreground focus-ppp"
+        >
+          {t("Call", "Appeler", "Llamar")} {phone.display}
+        </a>
+        <Link
+          to="/order"
+          preload={false}
+          className="rounded border border-border px-4 py-2 font-semibold focus-ppp"
+        >
+          {t("Kitchen contact details", "Coordonnées des cuisines", "Contacto de los locales")}
+        </Link>
+        <Link
+          to="/menu"
+          preload={false}
+          className="rounded border border-border px-4 py-2 font-semibold focus-ppp"
+        >
+          {t("Browse the menu", "Voir le menu", "Ver el menú")}
+        </Link>
+      </div>
+    </main>
+  );
+}
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 /** Digits of a North American number, without the leading 1. */

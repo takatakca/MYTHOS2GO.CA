@@ -162,6 +162,18 @@ for (const path of routes) {
       "/order: a checkout destination or data entry control was rendered",
     );
   }
+  if (path === "/checkout") {
+    assert.match(body, /<h1[^>]*>Online checkout is unavailable<\/h1>/, path);
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    assert.match(body, /href="\/order"/, path);
+    assert.match(body, /href="\/menu"/, path);
+    assert.match(body, /<meta name="robots" content="noindex"/, path);
+    assert.doesNotMatch(
+      body,
+      /<(?:form|input|textarea|select)\b|href="(?:\/account\/sign-in|https?:\/\/[^"]*(?:clover\.com|interac\.ca))/i,
+      "/checkout: a checkout, identity, or payment control was rendered",
+    );
+  }
   if (path.startsWith("/account")) {
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.doesNotMatch(body, /Accounts open soon|all work right now as a guest/i, path);
