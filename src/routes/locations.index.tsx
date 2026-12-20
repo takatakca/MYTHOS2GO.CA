@@ -11,6 +11,12 @@ import { usePPP } from "@/context/ppp-store";
 import { openLocations, restaurantLocations, type LocationLifecycle } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
 import { confirmedCentres } from "@/config/locations-72";
+import { PPPLogo } from "@/components/brand/ppp-logo";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { brandKitchen, brandPhone, hoursText } from "@/config/brands";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
+import { locationSlug } from "@/lib/location-hours";
 
 const neighborhoods = new Intl.ListFormat("en-CA").format(openLocations.map((l) => l.neighborhood));
 const description = neighborhoods
@@ -19,19 +25,116 @@ const description = neighborhoods
 
 export const Route = createFileRoute("/locations/")({
   head: () => ({
-    meta: [
-      { title: "PPP Pizzeria Locations | Montréal & Area" },
-      { name: "description", content: description },
-      { property: "og:title", content: "PPP Pizzeria Locations" },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/locations") },
-      { name: "twitter:card", content: "summary" },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "Our Kitchens | Mythos & Go" },
+            {
+              name: "description",
+              content:
+                "Find the two Mythos & Go kitchens and browse the public shopping centre address directory.",
+            },
+            { property: "og:title", content: "Our Kitchens | Mythos & Go" },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/locations") },
+            { name: "twitter:card", content: "summary" },
+          ]
+        : [
+            { title: "PPP Pizzeria Locations | Montréal & Area" },
+            { name: "description", content: description },
+            { property: "og:title", content: "PPP Pizzeria Locations" },
+            { property: "og:description", content: description },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/locations") },
+            { name: "twitter:card", content: "summary" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/locations") }],
   }),
-  component: LocationsPage,
+  component: StorefrontLocationDirectory,
 });
+
+function StorefrontLocationDirectory() {
+  return useBrand().id === "mythos" ? <MythosLocationDirectory /> : <LocationsPage />;
+}
+
+function MythosLocationDirectory() {
+  const brand = useBrand();
+  const { lang, t } = usePPP();
+  const phone = brandPhone(brand);
+
+  return (
+    <main className="mx-auto min-h-screen max-w-6xl px-4 py-8 sm:py-12">
+      <div className="flex items-center justify-between gap-3">
+        <Link to="/" aria-label={brand.name} className="rounded-sm focus-ppp">
+          <PPPLogo withWordmark />
+        </Link>
+        <LanguageSwitcher />
+      </div>
+      <h1 className="mt-8 font-display text-4xl uppercase leading-none sm:text-6xl">
+        {t("Our kitchens", "Nos cuisines", "Nuestros locales")}
+      </h1>
+      <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        {(["ndg", "st-leonard"] as const).map((id) => {
+          const kitchen = brandKitchen(brand, id);
+          const hours =
+            lang === "es" && kitchen.hours
+              ? `Todos los días, de ${kitchen.hours.opens} a ${kitchen.hours.closes}`
+              : hoursText(kitchen, lang);
+
+          return (
+            <li
+              key={id}
+              data-mythos-kitchen={id}
+              className="rounded-lg border border-border bg-card p-4"
+            >
+              <h2 className="font-display text-2xl uppercase">{kitchen.area}</h2>
+              <address className="mt-2 text-sm not-italic">
+                {kitchen.street}, {kitchen.city} ({kitchen.region}) {kitchen.postalCode}
+              </address>
+              <p className="mt-1 text-sm text-muted-foreground">{hours}</p>
+              <div className="mt-3 flex flex-wrap gap-3 text-sm">
+                <Link
+                  to="/locations/$slug"
+                  params={{ slug: locationSlug(id) }}
+                  className="font-semibold underline focus-ppp"
+                >
+                  {t("Kitchen details", "Détails de la cuisine", "Detalles del local")}
+                  <span className="sr-only"> — {kitchen.area}</span>
+                </Link>
+                <a href={`tel:${phone.e164}`} className="underline focus-ppp">
+                  {phone.display}
+                </a>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <section className="mt-10" aria-labelledby="confirmed-centres-title">
+        <h2 id="confirmed-centres-title" className="font-display text-2xl uppercase">
+          {t(
+            "Shopping centre addresses",
+            "Adresses des centres commerciaux",
+            "Direcciones de centros comerciales",
+          )}
+        </h2>
+        <ul data-confirmed-centres="" className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {confirmedCentres.map((centre) => (
+            <li
+              key={centre.id}
+              data-centre-id={centre.id}
+              className="rounded-lg border border-border p-4"
+            >
+              <h3 className="font-semibold">{centre.name}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {`${centre.address}, ${centre.city} (${centre.province}) ${centre.postalCode}`}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  );
+}
 
 function LocationsPage() {
   const { t } = usePPP();

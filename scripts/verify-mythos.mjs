@@ -1,5 +1,6 @@
 // Read-only verification. No cookies, secrets, redirects, orders or form submissions.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 const [, , address, expected] = process.argv;
 assert.match(expected ?? "", /^[a-f0-9]{40}$/, "Supply the full deployed Git commit.");
@@ -121,12 +122,40 @@ const routes = [
   "/franchise",
   "/careers",
 ];
+function escapeHtml(value) {
+  const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" };
+  return value.replace(/[&<>"']/g, (character) => escapes[character]);
+}
+
+function verifyConfirmedDirectory(body) {
+  const { locations } = JSON.parse(
+    readFileSync(new URL("../src/data/locations-72.json", import.meta.url), "utf8"),
+  );
+  assert.equal(locations.length, 72);
+  const approved = locations
+    .filter((entry) => entry.status === "confirmed" && entry.address && entry.city && entry.postal_code)
+    .map((entry) => [
+      String(entry.id),
+      escapeHtml(entry.name),
+      escapeHtml(`${entry.address}, ${entry.city} (${entry.province}) ${entry.postal_code}`),
+    ]);
+  assert.equal(approved.length, 67);
+
+  const lists = [...body.matchAll(/<ul\b[^>]*\bdata-confirmed-centres=""[^>]*>([\s\S]*?)<\/ul>/g)];
+  assert.equal(lists.length, 1, "/locations: expected one approved address directory");
+  const [markup, entries] = lists[0];
+  const rows = [
+    ...entries.matchAll(/<li\b[^>]*\bdata-centre-id="(\d+)"[^>]*><h3\b[^>]*>([^<]*)<\/h3><p\b[^>]*>([^<]*)<\/p><\/li>/g),
+  ];
+  assert.equal(rows.map(([row]) => row).join(""), entries, "/locations: unverified directory markup");
+  assert.deepEqual(rows.map(([, id, name, address]) => [id, name, address]), approved);
+  return body.replace(markup, "");
+}
+
 // These pages sell Mythos & Go only. A refreshed copy of the parent site must never bring back
 // its brand name, its 16 h–3 h NDG hours, its closed kitchens or a non-canonical telephone.
 const parentCopyLeaks = [
   [/\bPPP\b/, "parent brand name"],
-  [/3583|Sainte-Catherine|Hochelaga/i, "closed Sainte-Catherine E / Hochelaga kitchen"],
-  [/Montr[eé]al-Nord/i, "parent brand's closed origin kitchen"],
   [
     /4:00\s?PM\s*(?:–|-|to)\s*3:00\s?AM|16\s?h\s*(?:–|-|à)\s*3\s?h/i,
     "parent brand's 16 h–3 h hours",
@@ -134,11 +163,21 @@ const parentCopyLeaks = [
   [/\bboissons?\b/i, "word « boisson » (the brand says « breuvage »)"],
   [/\(?514\)?[ .-]?\d{3}[ .-]?\d{4}/, "non-canonical 514 telephone"],
 ];
+const parentLocationLeaks = [
+  [/3583|Sainte-Catherine|Hochelaga/i, "closed Sainte-Catherine E / Hochelaga kitchen"],
+  [/Montr[eé]al-Nord/i, "parent brand's closed origin kitchen"],
+];
 for (const path of routes) {
   const markup = await read(path, "text/html");
   const body = markup.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   for (const [pattern, label] of parentCopyLeaks) {
     assert.doesNotMatch(body, pattern, `${path}: ${label}`);
+  }
+  // The approved address directory can contain the same street or neighbourhood
+  // names as former kitchens. Only the separately verified list is excluded here.
+  const locationCopy = path === "/locations" ? verifyConfirmedDirectory(body) : body;
+  for (const [pattern, label] of parentLocationLeaks) {
+    assert.doesNotMatch(locationCopy, pattern, `${path}: ${label}`);
   }
   assert.match(body, /<h1[ >]/i, path);
   assert.doesNotMatch(body, /<footer\b[^>]*>(?:(?!<\/footer>)[\s\S])*?<form\b/i, path);
@@ -203,6 +242,20 @@ for (const path of routes) {
   if (path.startsWith("/account")) {
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.doesNotMatch(body, /Accounts open soon|all work right now as a guest/i, path);
+  }
+  if (path === "/locations") {
+    assert.deepEqual(
+      [...locationCopy.matchAll(/data-mythos-kitchen="([^"]+)"/g)].map(([, id]) => id),
+      ["ndg", "st-leonard"],
+    );
+    assert.match(locationCopy, /href="\/locations\/ndg"/, path);
+    assert.match(locationCopy, /href="\/locations\/saint-leonard"/, path);
+    assert.equal((locationCopy.match(/Every day, 11:00 AM to 11:00 PM/g) ?? []).length, 2);
+    assert.doesNotMatch(
+      locationCopy,
+      /<iframe\b|href="(?:\/checkout|https?:\/\/[^"]*(?:clover\.com|ubereats\.com|doordash\.com|skipthedishes\.com))/i,
+      "/locations: unexpected merchant or checkout destination",
+    );
   }
   if (path === "/locations/ndg" || path === "/locations/saint-leonard") {
     const ndg = path.endsWith("/ndg");
