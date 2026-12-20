@@ -1,3 +1,6 @@
+import { MythosInfoPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, MapPin, Navigation } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
@@ -31,50 +34,67 @@ const DESC_EN =
   "PPP Pizzeria started as one kitchen in Montréal-Nord and now serves Montréal from NDG and Sainte-Catherine E, with more neighbourhoods on the way.";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: TITLE_EN },
-      { name: "description", content: DESC_EN },
-      { property: "og:title", content: TITLE_EN },
-      { property: "og:description", content: DESC_EN },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/about") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/about") }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "AboutPage",
-              "@id": canonicalUrl("/about"),
-              url: canonicalUrl("/about"),
-              name: TITLE_EN,
-              description: DESC_EN,
-              about: { "@type": "Organization", name: "PPP Pizzeria", url: SITE_URL },
-            },
-            {
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
-                {
-                  "@type": "ListItem",
-                  position: 2,
-                  name: "Our Story",
-                  item: canonicalUrl("/about"),
-                },
-              ],
-            },
-          ],
-        }),
-      },
-    ],
-  }),
-  component: AboutPage,
+  head: () => {
+    if (currentBrandId() === "mythos") {
+      return {
+        meta: [
+          { title: "About Mythos & Go" },
+          { name: "description", content: "Our Greek street food includes gyros and souvlaki, served in pitas or on plates." },
+        ],
+        links: [{ rel: "canonical", href: canonicalUrl("/about") }],
+      };
+    }
+    return {
+      meta: [
+        { title: TITLE_EN },
+        { name: "description", content: DESC_EN },
+        { property: "og:title", content: TITLE_EN },
+        { property: "og:description", content: DESC_EN },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/about") },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/about") }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "AboutPage",
+                "@id": canonicalUrl("/about"),
+                url: canonicalUrl("/about"),
+                name: TITLE_EN,
+                description: DESC_EN,
+                about: { "@type": "Organization", name: "PPP Pizzeria", url: SITE_URL },
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: "Our Story",
+                    item: canonicalUrl("/about"),
+                  },
+                ],
+              },
+            ],
+          }),
+        },
+      ],
+    };
+  },
+  component: StorefrontInfoPage,
 });
+
+function StorefrontInfoPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos") return <MythosInfoPage topic="about" />;
+  return <AboutPage />;
+}
 
 /* ------------------------------- helpers -------------------------------- */
 

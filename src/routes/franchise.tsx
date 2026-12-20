@@ -1,3 +1,6 @@
+import { MythosInfoPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, MapPin } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
@@ -13,28 +16,45 @@ import storefront from "@/assets/storefront-night.jpg";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/franchise")({
-  head: () => ({
-    meta: [
-      { title: "Franchise With PPP Pizzeria | Bring PPP To Your City" },
-      {
-        name: "description",
-        content:
-          "Explore PPP Pizzeria franchise opportunities. Review the restaurant concept, current locations and ordering options available at each location.",
-      },
-      { property: "og:title", content: "Franchise With PPP Pizzeria" },
-      {
-        property: "og:description",
-        content:
-          "Discover the PPP Pizzeria restaurant concept, current locations and location-specific ordering options.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: canonicalUrl("/franchise") },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/franchise") }],
-  }),
-  component: FranchisePage,
+  head: () => {
+    if (currentBrandId() === "mythos") {
+      return {
+        meta: [
+          { title: "Franchise inquiries | Mythos & Go" },
+          { name: "description", content: "Call Mythos & Go to ask who handles franchise inquiries." },
+        ],
+        links: [{ rel: "canonical", href: canonicalUrl("/franchise") }],
+      };
+    }
+    return {
+      meta: [
+        { title: "Franchise With PPP Pizzeria | Bring PPP To Your City" },
+        {
+          name: "description",
+          content:
+            "Explore PPP Pizzeria franchise opportunities. Review the restaurant concept, current locations and ordering options available at each location.",
+        },
+        { property: "og:title", content: "Franchise With PPP Pizzeria" },
+        {
+          property: "og:description",
+          content:
+            "Discover the PPP Pizzeria restaurant concept, current locations and location-specific ordering options.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:url", content: canonicalUrl("/franchise") },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/franchise") }],
+    };
+  },
+  component: StorefrontInfoPage,
 });
+
+function StorefrontInfoPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos") return <MythosInfoPage topic="franchise" />;
+  return <FranchisePage />;
+}
 
 const pillars = [
   {

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { PPPLogo } from "@/components/brand/ppp-logo";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
-import { brandKitchen, brandPhone } from "@/config/brands";
+import { brandKitchen, brandPhone, orderLinkUrl } from "@/config/brands";
 import { useBrand } from "@/context/brand";
 import { usePPP } from "@/context/ppp-store";
 
@@ -362,6 +362,89 @@ export function MythosAccountHelpPage() {
           {t("Find a kitchen", "Trouver une cuisine", "Encontrar un local")}
         </Link>
       </div>
+    </MythosHelpLayout>
+  );
+}
+
+const topics = {
+  "around-the-web": [
+    "Around the web",
+    "Sur le Web",
+    "En la web",
+    "View the Saint-Léonard menu listing. For current availability, call the kitchen.",
+    "Consultez la fiche du menu de Saint-Léonard. Pour les disponibilités, appelez la cuisine.",
+    "Consulta el menú de Saint-Léonard. Llama al local para confirmar la disponibilidad.",
+  ],
+  about: [
+    "About Mythos & Go",
+    "À propos de Mythos & Go",
+    "Acerca de Mythos & Go",
+    "Our Greek street food includes gyros and souvlaki, served in pitas or on plates.",
+    "Notre cuisine de rue grecque propose des gyros et des souvlakis en pita ou en assiette.",
+    "Nuestra cocina callejera griega incluye gyros y souvlaki en pita o en plato.",
+  ],
+  offers: [
+    "Offers",
+    "Offres",
+    "Ofertas",
+    "Call your kitchen to check current offers before ordering.",
+    "Appelez votre cuisine pour connaître les offres en cours avant de commander.",
+    "Llama al local para consultar las ofertas antes de pedir.",
+  ],
+  rewards: [
+    "Rewards",
+    "Récompenses",
+    "Recompensas",
+    "Ask the kitchen about rewards before placing your order.",
+    "Renseignez-vous auprès de la cuisine sur les récompenses avant de commander.",
+    "Consulta al local sobre las recompensas antes de pedir.",
+  ],
+  "gift-cards": [
+    "Gift cards",
+    "Cartes-cadeaux",
+    "Tarjetas de regalo",
+    "Call before visiting to check whether your kitchen sells or accepts gift cards.",
+    "Avant de vous déplacer, appelez pour vérifier si la cuisine vend ou accepte les cartes-cadeaux.",
+    "Antes de ir, llama para confirmar si el local vende o acepta tarjetas de regalo.",
+  ],
+  franchise: [
+    "Franchise inquiries",
+    "Demandes de franchise",
+    "Consultas sobre franquicias",
+    "Call Mythos & Go to ask who handles franchise inquiries.",
+    "Appelez Mythos & Go pour savoir à qui adresser votre demande de franchise.",
+    "Llama a Mythos & Go para saber a quién dirigir tu consulta sobre franquicias.",
+  ],
+  careers: [
+    "Careers",
+    "Emplois",
+    "Empleo",
+    "Call the kitchen where you want to work to ask about openings and how to apply.",
+    "Appelez la cuisine qui vous intéresse pour connaître les postes ouverts et savoir comment postuler.",
+    "Llama al local donde quieres trabajar para consultar las vacantes y cómo postularte.",
+  ],
+} as const;
+
+export function MythosInfoPage({ topic }: { topic: keyof typeof topics }) {
+  const { t, lang } = usePPP();
+  const brand = useBrand();
+  const [en, fr, es, detailEn, detailFr, detailEs] = topics[topic];
+  const listing = brand.kitchens
+    .find((entry) => entry.kitchen === "st-leonard")
+    ?.orderLinks.find((link) => link.platform === "ubereats" && !link.live && link.menuOnly);
+
+  return (
+    <MythosHelpLayout heading={t(en, fr, es)}>
+      <p className="mt-5">{t(detailEn, detailFr, detailEs)}</p>
+      <nav className="mt-5 flex flex-wrap gap-4 underline">
+        <Link to="/menu">{t("Menu", "Menu", "Menú")}</Link>
+        <Link to="/locations">{t("Kitchens", "Cuisines", "Locales")}</Link>
+        {topic === "around-the-web" && listing && (
+          <a href={orderLinkUrl(listing, lang)}>
+            {t("Menu on Uber Eats", "Menu sur Uber Eats", "Menú en Uber Eats")}
+          </a>
+        )}
+      </nav>
     </MythosHelpLayout>
   );
 }

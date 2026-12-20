@@ -1,3 +1,6 @@
+import { MythosInfoPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChefHat, Truck, Users, Wrench } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
@@ -12,27 +15,44 @@ import crew from "@/assets/team-crew.jpg";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/careers")({
-  head: () => ({
-    meta: [
-      { title: "Careers at PPP Pizzeria | Work With PPP" },
-      {
-        name: "description",
-        content:
-          "Kitchen, counter and delivery roles at PPP Pizzeria Montréal. See what it's like to work with PPP and how to apply.",
-      },
-      { property: "og:title", content: "Careers at PPP Pizzeria" },
-      {
-        property: "og:description",
-        content: "Work with PPP — kitchen, counter and delivery roles.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: canonicalUrl("/careers") },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/careers") }],
-  }),
-  component: CareersPage,
+  head: () => {
+    if (currentBrandId() === "mythos") {
+      return {
+        meta: [
+          { title: "Careers | Mythos & Go" },
+          { name: "description", content: "Call the kitchen where you want to work to ask about openings and how to apply." },
+        ],
+        links: [{ rel: "canonical", href: canonicalUrl("/careers") }],
+      };
+    }
+    return {
+      meta: [
+        { title: "Careers at PPP Pizzeria | Work With PPP" },
+        {
+          name: "description",
+          content:
+            "Kitchen, counter and delivery roles at PPP Pizzeria Montréal. See what it's like to work with PPP and how to apply.",
+        },
+        { property: "og:title", content: "Careers at PPP Pizzeria" },
+        {
+          property: "og:description",
+          content: "Work with PPP — kitchen, counter and delivery roles.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:url", content: canonicalUrl("/careers") },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/careers") }],
+    };
+  },
+  component: StorefrontInfoPage,
 });
+
+function StorefrontInfoPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos") return <MythosInfoPage topic="careers" />;
+  return <CareersPage />;
+}
 
 const roles = [
   {

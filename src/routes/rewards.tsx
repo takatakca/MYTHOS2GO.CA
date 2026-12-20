@@ -1,3 +1,6 @@
+import { MythosInfoPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
@@ -9,27 +12,44 @@ import { usePPP } from "@/context/ppp-store";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/rewards")({
-  head: () => ({
-    meta: [
-      { title: "PPP Rewards | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Learn about PPP Rewards. The loyalty program is being prepared and points are not active yet. Browse the real PPP menu and current offers.",
-      },
-      { property: "og:title", content: "PPP Rewards | PPP Pizzeria" },
-      {
-        property: "og:description",
-        content: "PPP Rewards is being prepared; points and sign-up are not active yet.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/rewards") },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/rewards") }],
-  }),
-  component: RewardsPage,
+  head: () => {
+    if (currentBrandId() === "mythos") {
+      return {
+        meta: [
+          { title: "Rewards | Mythos & Go" },
+          { name: "description", content: "Ask the kitchen about rewards before placing your order." },
+        ],
+        links: [{ rel: "canonical", href: canonicalUrl("/rewards") }],
+      };
+    }
+    return {
+      meta: [
+        { title: "PPP Rewards | PPP Pizzeria Montréal" },
+        {
+          name: "description",
+          content:
+            "Learn about PPP Rewards. The loyalty program is being prepared and points are not active yet. Browse the real PPP menu and current offers.",
+        },
+        { property: "og:title", content: "PPP Rewards | PPP Pizzeria" },
+        {
+          property: "og:description",
+          content: "PPP Rewards is being prepared; points and sign-up are not active yet.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/rewards") },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/rewards") }],
+    };
+  },
+  component: StorefrontInfoPage,
 });
+
+function StorefrontInfoPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos") return <MythosInfoPage topic="rewards" />;
+  return <RewardsPage />;
+}
 
 function RewardsPage() {
   const { t } = usePPP();

@@ -1,3 +1,6 @@
+import { MythosInfoPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
@@ -13,27 +16,44 @@ import { orderSearch } from "@/lib/order-links";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/offers")({
-  head: () => ({
-    meta: [
-      { title: "Offers & Deals | PPP Pizzeria NDG Montréal" },
-      {
-        name: "description",
-        content:
-          "Every current PPP NDG discount in one place — reduced fried chicken combos, pizza promos and more, for pickup or delivery from 6280 Av. Somerled.",
-      },
-      { property: "og:title", content: "Offers & Deals | PPP Pizzeria NDG" },
-      {
-        property: "og:description",
-        content: "All current PPP Notre-Dame-de-Grâce discounts, straight from the menu.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/offers") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/offers") }],
-  }),
-  component: OffersPage,
+  head: () => {
+    if (currentBrandId() === "mythos") {
+      return {
+        meta: [
+          { title: "Offers | Mythos & Go" },
+          { name: "description", content: "Call your kitchen to check current offers before ordering." },
+        ],
+        links: [{ rel: "canonical", href: canonicalUrl("/offers") }],
+      };
+    }
+    return {
+      meta: [
+        { title: "Offers & Deals | PPP Pizzeria NDG Montréal" },
+        {
+          name: "description",
+          content:
+            "Every current PPP NDG discount in one place — reduced fried chicken combos, pizza promos and more, for pickup or delivery from 6280 Av. Somerled.",
+        },
+        { property: "og:title", content: "Offers & Deals | PPP Pizzeria NDG" },
+        {
+          property: "og:description",
+          content: "All current PPP Notre-Dame-de-Grâce discounts, straight from the menu.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/offers") },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/offers") }],
+    };
+  },
+  component: StorefrontInfoPage,
 });
+
+function StorefrontInfoPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos") return <MythosInfoPage topic="offers" />;
+  return <OffersPage />;
+}
 
 function OffersPage() {
   const { lang, locationId, t } = usePPP();

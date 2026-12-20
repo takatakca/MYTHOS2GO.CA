@@ -1,3 +1,6 @@
+import { MythosInfoPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Gift, Mail, Store, Check } from "lucide-react";
@@ -13,26 +16,43 @@ import { canonicalUrl } from "@/config/site";
 import { PPPLogo } from "@/components/brand/ppp-logo";
 
 export const Route = createFileRoute("/gift-cards")({
-  head: () => ({
-    meta: [
-      { title: "PPP Gift Cards | Notre-Dame-de-Grâce, Montréal" },
-      {
-        name: "description",
-        content:
-          "Preview PPP Pizzeria NDG gift cards. Online checkout is not yet available; contact the restaurant to confirm current purchase and redemption options.",
-      },
-      { property: "og:title", content: "PPP Gift Cards | NDG Montréal" },
-      {
-        property: "og:description",
-        content: "PPP Pizzeria gift-card preview and restaurant purchase information.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/gift-cards") }],
-  }),
-  component: GiftCards,
+  head: () => {
+    if (currentBrandId() === "mythos") {
+      return {
+        meta: [
+          { title: "Gift cards | Mythos & Go" },
+          { name: "description", content: "Call before visiting to check whether your kitchen sells or accepts gift cards." },
+        ],
+        links: [{ rel: "canonical", href: canonicalUrl("/gift-cards") }],
+      };
+    }
+    return {
+      meta: [
+        { title: "PPP Gift Cards | Notre-Dame-de-Grâce, Montréal" },
+        {
+          name: "description",
+          content:
+            "Preview PPP Pizzeria NDG gift cards. Online checkout is not yet available; contact the restaurant to confirm current purchase and redemption options.",
+        },
+        { property: "og:title", content: "PPP Gift Cards | NDG Montréal" },
+        {
+          property: "og:description",
+          content: "PPP Pizzeria gift-card preview and restaurant purchase information.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/gift-cards") }],
+    };
+  },
+  component: StorefrontInfoPage,
 });
+
+function StorefrontInfoPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos") return <MythosInfoPage topic="gift-cards" />;
+  return <GiftCards />;
+}
 
 const AMOUNTS = [25, 50, 75, 100, 150];
 

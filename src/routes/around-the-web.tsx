@@ -1,3 +1,6 @@
+import { MythosInfoPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
@@ -20,45 +23,62 @@ import { NDG_LOCATION_ID, restaurantLocations } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/around-the-web")({
-  head: () => ({
-    meta: [
-      { title: "Talking About PPP — Around the Web | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Every place PPP Pizzeria shows up online: Google, review platforms, directories, social accounts, delivery marketplaces, and a history section for the original Montréal-Nord identity.",
-      },
-      { property: "og:title", content: "Talking About PPP — Around the Web" },
-      {
-        property: "og:description",
-        content: "A single directory of PPP Pizzeria's real online presence, current and historic.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/around-the-web") },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/around-the-web") }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: "Around the Web",
-              item: canonicalUrl("/around-the-web"),
-            },
-          ],
-        }),
-      },
-    ],
-  }),
-  component: AroundTheWebPage,
+  head: () => {
+    if (currentBrandId() === "mythos") {
+      return {
+        meta: [
+          { title: "Around the web | Mythos & Go" },
+          { name: "description", content: "View the Saint-Léonard menu listing. For current availability, call the kitchen." },
+        ],
+        links: [{ rel: "canonical", href: canonicalUrl("/around-the-web") }],
+      };
+    }
+    return {
+      meta: [
+        { title: "Talking About PPP — Around the Web | PPP Pizzeria Montréal" },
+        {
+          name: "description",
+          content:
+            "Every place PPP Pizzeria shows up online: Google, review platforms, directories, social accounts, delivery marketplaces, and a history section for the original Montréal-Nord identity.",
+        },
+        { property: "og:title", content: "Talking About PPP — Around the Web" },
+        {
+          property: "og:description",
+          content: "A single directory of PPP Pizzeria's real online presence, current and historic.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/around-the-web") },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/around-the-web") }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Around the Web",
+                item: canonicalUrl("/around-the-web"),
+              },
+            ],
+          }),
+        },
+      ],
+    };
+  },
+  component: StorefrontInfoPage,
 });
+
+function StorefrontInfoPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos") return <MythosInfoPage topic="around-the-web" />;
+  return <AroundTheWebPage />;
+}
 
 const ndg = restaurantLocations.find((l) => l.id === NDG_LOCATION_ID)!;
 
