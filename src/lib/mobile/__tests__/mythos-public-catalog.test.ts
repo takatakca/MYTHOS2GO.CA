@@ -22,6 +22,16 @@ describe("Mythos public mobile catalog", () => {
     }
   });
 
+  it("links to the Mythos storefront and preserves the shared directory listing", () => {
+    expect(catalog.brands[0]?.url).toBe("https://mythos.pppmtl.com");
+    const shared = mobileCatalog("https://pppmtl.example.test", {
+      onlineOrdering: false,
+      interac: false,
+    });
+    const listing = shared.brands.find((brand) => brand.id === "mythos");
+    expect(listing?.url).toBe("https://pppmtl.com/marques/mythos");
+  });
+
   it("keeps the Mythos projection read-only even with shared checkout flags enabled", () => {
     expect(catalog.locations).toEqual([
       expect.objectContaining({ kitchen: "ndg", delivery: false, marketplaces: [] }),

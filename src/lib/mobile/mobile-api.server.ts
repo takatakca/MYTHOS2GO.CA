@@ -22,6 +22,7 @@ import {
   brandKitchen,
   PLATFORM_NAMES,
   brandPhone,
+  brandOrigin,
   liveLinks,
   orderLinkUrl,
   type Brand,
@@ -262,6 +263,7 @@ export function mobileCatalog(
       .map((b) => brandView(directoryBrand(directory, b), origin))
       .map((b) => ({
         ...b,
+        url: mythos ? brandOrigin(defaultBrand) : b.url,
         heroItemIds: b.heroItemIds.filter((id) => known.has(id)),
         // A dish that is sold out or hidden on the website is hidden in the app too.
         rails: b.rails.map((r) => ({ ...r, itemIds: r.itemIds.filter((id) => known.has(id)) })),

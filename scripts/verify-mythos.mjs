@@ -31,6 +31,11 @@ assert.equal(health.status, "ok");
 assert.equal(health.commit, expected, "Wrong release on this host");
 assert.equal(health.commitSource, "build", "The revision must be embedded at build time");
 const catalog = await read("/api/mobile/v1/catalog", "application/json");
+assert.deepEqual(
+  catalog.brands.map(({ id, url }) => ({ id, url })),
+  [{ id: "mythos", url: "https://mythos.pppmtl.com" }],
+  "Wrong dedicated Mythos storefront link",
+);
 assert.deepEqual(catalog.kitchens.map((k) => k.id).sort(), ["ndg", "st-leonard"]);
 for (const kitchen of catalog.kitchens) {
   assert.deepEqual(kitchen.hours, { opens: "11:00", closes: "23:00" });
