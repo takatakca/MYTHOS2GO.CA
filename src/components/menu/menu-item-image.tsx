@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useBrand } from "@/context/brand";
 import {
   imageSourceKey,
   markImageStatus,
@@ -48,20 +49,23 @@ const BOX: Record<MenuImageVariant, string> = {
 };
 
 /** Branded fallback — never a broken icon, never an empty grey box. */
-function PPPFallback({ loading }: { loading: boolean }) {
+function MenuImageFallback({ loading }: { loading: boolean }) {
+  const brand = useBrand();
+  const isPPP = brand.id === "ppp";
+
   return (
     <span
       aria-hidden
       className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-[oklch(0.16_0_0)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-primary"
     >
       <span
-        className={`font-display text-[0.7rem] uppercase tracking-[0.35em] text-primary-foreground/70 ${
-          loading ? "animate-pulse" : ""
-        }`}
+        className={`text-center font-display text-[0.7rem] uppercase text-primary-foreground/70 ${
+          isPPP ? "tracking-[0.35em]" : "px-1 tracking-wide"
+        } ${loading ? "animate-pulse" : ""}`}
       >
-        PPP
+        {isPPP ? "PPP" : brand.name}
       </span>
-      {!loading && (
+      {isPPP && !loading && (
         <span className="font-display text-[0.5rem] uppercase tracking-[0.3em] text-muted-foreground">
           NDG
         </span>
@@ -110,7 +114,7 @@ export function MenuItemImage({
   return (
     <div className={`relative shrink-0 overflow-hidden bg-[oklch(0.16_0_0)] ${box} ${className}`}>
       {/* The browser can paint the photo above the fallback before React hydrates. */}
-      {status !== "loaded" && <PPPFallback loading={status === "loading"} />}
+      {status !== "loaded" && <MenuImageFallback loading={status === "loading"} />}
       {src && status !== "broken" && (
         <img
           ref={(el) => {

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { BrandProvider } from "@/context/brand";
 import { MenuItemImage } from "./menu-item-image";
 
 describe("server-rendered menu photos", () => {
@@ -27,5 +28,25 @@ describe("server-rendered menu photos", () => {
     );
     expect(external).not.toContain("400.webp");
     expect(renderToStaticMarkup(<MenuItemImage src={null} alt="Chicken" />)).not.toContain("<img");
+  });
+
+  it("uses the storefront brand when a photo is loading or missing", () => {
+    for (const src of [photo, null]) {
+      const mythos = renderToStaticMarkup(
+        <BrandProvider brandId="mythos">
+          <MenuItemImage src={src} alt="Gyros" />
+        </BrandProvider>,
+      );
+      expect(mythos).toContain("Mythos &amp; Go");
+      expect(mythos).not.toMatch(/\bPPP\b|>NDG</);
+    }
+
+    const ppp = renderToStaticMarkup(
+      <BrandProvider brandId="ppp">
+        <MenuItemImage src={null} alt="Chicken" />
+      </BrandProvider>,
+    );
+    expect(ppp).toContain(">PPP<");
+    expect(ppp).toContain(">NDG<");
   });
 });
