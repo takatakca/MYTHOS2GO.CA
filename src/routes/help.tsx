@@ -16,6 +16,8 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
+import { MythosHelpCentrePage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
 import { usePPP } from "@/context/ppp-store";
 import { pppBusiness } from "@/config/business";
 import { orderingChannels } from "@/config/external-presence";
@@ -23,29 +25,48 @@ import { factsForTopic, type KnowledgeTopic } from "@/knowledge";
 import { trackExternalOrder, trackSupportRouted } from "@/lib/analytics";
 import { backendEnabled } from "@/lib/customer/repositories";
 import { canonicalUrl } from "@/config/site";
+import { currentBrandId } from "@/lib/brand/current";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
-    meta: [
-      { title: "PPP Pizzeria Help Centre | Orders, Delivery & Locations" },
-      {
-        name: "description",
-        content:
-          "Get help with a PPP Pizzeria order, delivery on Uber Eats, DoorDash or Skip, the menu, hours and locations.",
-      },
-      { property: "og:title", content: "PPP Pizzeria Help Centre" },
-      {
-        property: "og:description",
-        content: "Find help with orders, deliveries and restaurant questions.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/help") },
-      { name: "twitter:card", content: "summary" },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "Mythos & Go Help Centre | Orders, Menu & Kitchens" },
+            {
+              name: "description",
+              content: "Find Mythos & Go order guidance, kitchen locations and menu information.",
+            },
+            { property: "og:title", content: "Mythos & Go Help Centre" },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/help") },
+            { name: "twitter:card", content: "summary" },
+          ]
+        : [
+            { title: "PPP Pizzeria Help Centre | Orders, Delivery & Locations" },
+            {
+              name: "description",
+              content:
+                "Get help with a PPP Pizzeria order, delivery on Uber Eats, DoorDash or Skip, the menu, hours and locations.",
+            },
+            { property: "og:title", content: "PPP Pizzeria Help Centre" },
+            {
+              property: "og:description",
+              content: "Find help with orders, deliveries and restaurant questions.",
+            },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/help") },
+            { name: "twitter:card", content: "summary" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/help") }],
   }),
-  component: HelpPage,
+  component: StorefrontHelpPage,
 });
+
+function StorefrontHelpPage() {
+  const brand = useBrand();
+  return brand.id === "mythos" ? <MythosHelpCentrePage /> : <HelpPage />;
+}
 
 type Branch = "order" | "account" | "restaurant" | "delivery";
 

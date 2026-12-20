@@ -241,6 +241,18 @@ for (const path of routes) {
       "/connect: an external profile, checkout, account or input was rendered",
     );
   }
+  if (path === "/help") {
+    assert.match(body, /<h1[^>]*>Mythos &amp; Go Help centre<\/h1>/, path);
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    for (const destination of ["/support", "/track", "/menu", "/locations", "/faq"]) {
+      assert.ok(body.includes('href="' + destination + '"'), path + ": missing " + destination);
+    }
+    assert.doesNotMatch(
+      body,
+      /<(?:iframe|form|input|textarea|select)\b|<a\b[^>]*\bhref="(?:https?:\/\/|mailto:|\/checkout|\/account|\/support\/order)/i,
+      "/help: a provider, checkout, account, lookup or data entry control was rendered",
+    );
+  }
   if (path === "/contact") {
     assert.match(body, /<h1[^>]*>Contact Mythos &amp; Go<\/h1>/, path);
     assert.equal((body.match(/href="tel:\+14509994999"/g) ?? []).length, 1, path);

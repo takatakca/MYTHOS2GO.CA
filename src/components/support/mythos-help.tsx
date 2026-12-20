@@ -213,3 +213,63 @@ export function MythosTrackingPage() {
     </MythosHelpLayout>
   );
 }
+
+export function MythosHelpCentrePage() {
+  const { t } = usePPP();
+
+  return (
+    <MythosHelpLayout
+      heading={t(
+        "Mythos & Go Help centre",
+        "Centre d’aide Mythos & Go",
+        "Centro de ayuda de Mythos & Go",
+      )}
+    >
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <section className="rounded-lg border border-border bg-card p-4">
+          <h2 className="font-semibold">
+            {t("Orders and delivery", "Commandes et livraison", "Pedidos y reparto")}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "For a phone order, call the kitchen. If you ordered through a delivery app, open your receipt in that app.",
+              "Pour une commande par téléphone, appelez la cuisine. Si vous avez commandé dans une application de livraison, ouvrez le reçu dans cette application.",
+              "Para un pedido por teléfono, llame al local. Si hizo el pedido en una aplicación de reparto, abra el recibo en esa aplicación.",
+            )}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <Link to="/support" preload={false} className="font-semibold underline focus-ppp">
+              {t("Order help", "Aide pour une commande", "Ayuda con un pedido")}
+            </Link>
+            <Link to="/track" preload={false} className="font-semibold underline focus-ppp">
+              {t("Order tracking", "Suivi de commande", "Seguimiento de pedidos")}
+            </Link>
+          </div>
+        </section>
+        <section className="rounded-lg border border-border bg-card p-4">
+          <h2 className="font-semibold">
+            {t("Menu and kitchens", "Menu et cuisines", "Menú y locales")}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Browse the menu or find kitchen addresses and hours.",
+              "Consultez le menu, les adresses et les horaires des cuisines.",
+              "Consulte el menú o encuentre las direcciones y los horarios de los locales.",
+            )}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <Link to="/menu" preload={false} className="font-semibold underline focus-ppp">
+              {t("Browse the menu", "Consulter le menu", "Ver el menú")}
+            </Link>
+            <Link to="/locations" preload={false} className="font-semibold underline focus-ppp">
+              {t("Find a kitchen", "Trouver une cuisine", "Encontrar un local")}
+            </Link>
+          </div>
+        </section>
+      </div>
+      <Link to="/faq" preload={false} className="mt-4 block w-fit underline focus-ppp">
+        {t("Frequently asked questions", "Questions fréquentes", "Preguntas frecuentes")}
+      </Link>
+    </MythosHelpLayout>
+  );
+}
