@@ -229,6 +229,18 @@ for (const path of routes) {
       assert.match(body, /href="\/menu"/, path);
     }
   }
+  if (path === "/connect") {
+    assert.match(body, /<h1[^>]*>Find Mythos &amp; Go online<\/h1>/, path);
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    for (const destination of ["/menu", "/locations", "/contact", "/support"]) {
+      assert.ok(body.includes('href="' + destination + '"'), path + ": missing " + destination);
+    }
+    assert.doesNotMatch(
+      body,
+      /<(?:iframe|form|input|textarea|select)\b|<a\b[^>]*\bhref="(?:https?:\/\/|mailto:|\/checkout|\/account)/i,
+      "/connect: an external profile, checkout, account or input was rendered",
+    );
+  }
   if (path === "/contact") {
     assert.match(body, /<h1[^>]*>Contact Mythos &amp; Go<\/h1>/, path);
     assert.equal((body.match(/href="tel:\+14509994999"/g) ?? []).length, 1, path);

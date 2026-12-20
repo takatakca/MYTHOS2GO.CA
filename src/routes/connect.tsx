@@ -13,29 +13,111 @@ import { pppBusiness } from "@/config/business";
 import { externalPresence, orderingChannels } from "@/config/external-presence";
 import { trackExternalOrder, trackSocialLink } from "@/lib/analytics";
 import { canonicalUrl } from "@/config/site";
+import { PPPLogo } from "@/components/brand/ppp-logo";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { brandPhone } from "@/config/brands";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 
 export const Route = createFileRoute("/connect")({
   head: () => ({
-    meta: [
-      { title: "Find PPP Pizzeria Online | NDG Montréal" },
-      {
-        name: "description",
-        content:
-          "Order PPP Pizzeria in NDG direct, or on Uber Eats, DoorDash and Skip. Follow PPP on Instagram, TikTok, Facebook and X, and find us on Google.",
-      },
-      { property: "og:title", content: "Find PPP Pizzeria Online" },
-      {
-        property: "og:description",
-        content: "Every way to order, follow and reach PPP Pizzeria at 6280 Av. Somerled, NDG.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/connect") },
-      { name: "twitter:card", content: "summary" },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "Find Mythos & Go Online | Montréal" },
+            {
+              name: "description",
+              content:
+                "Find the Mythos & Go menu, kitchen addresses and contact information in Montréal.",
+            },
+            { property: "og:title", content: "Find Mythos & Go Online" },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/connect") },
+            { name: "twitter:card", content: "summary" },
+          ]
+        : [
+            { title: "Find PPP Pizzeria Online | NDG Montréal" },
+            {
+              name: "description",
+              content:
+                "Order PPP Pizzeria in NDG direct, or on Uber Eats, DoorDash and Skip. Follow PPP on Instagram, TikTok, Facebook and X, and find us on Google.",
+            },
+            { property: "og:title", content: "Find PPP Pizzeria Online" },
+            {
+              property: "og:description",
+              content:
+                "Every way to order, follow and reach PPP Pizzeria at 6280 Av. Somerled, NDG.",
+            },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/connect") },
+            { name: "twitter:card", content: "summary" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/connect") }],
   }),
-  component: ConnectPage,
+  component: StorefrontConnectPage,
 });
+
+function StorefrontConnectPage() {
+  return useBrand().id === "mythos" ? <MythosConnectPage /> : <ConnectPage />;
+}
+
+function MythosConnectPage() {
+  const brand = useBrand();
+  const { t } = usePPP();
+  const phone = brandPhone(brand);
+  const links = [
+    { to: "/menu", label: t("Menu", "Menu", "Menú") },
+    { to: "/locations", label: t("Our kitchens", "Nos cuisines", "Nuestros locales") },
+    { to: "/contact", label: t("Contact", "Contact", "Contacto") },
+    { to: "/support", label: t("Order help", "Aide à la commande", "Ayuda con el pedido") },
+  ] as const;
+
+  return (
+    <main className="mx-auto min-h-screen max-w-3xl px-4 py-10 sm:py-12">
+      <div className="flex items-center justify-between gap-3">
+        <Link to="/" preload={false} aria-label={brand.name} className="rounded-sm focus-ppp">
+          <PPPLogo withWordmark />
+        </Link>
+        <LanguageSwitcher />
+      </div>
+      <h1 className="mt-8 font-display text-4xl uppercase leading-none sm:text-6xl">
+        {t(
+          "Find Mythos & Go online",
+          "Trouver Mythos & Go en ligne",
+          "Encuentra Mythos & Go en línea",
+        )}
+      </h1>
+      <nav
+        aria-label={t(
+          "Mythos & Go information",
+          "Informations Mythos & Go",
+          "Información de Mythos & Go",
+        )}
+        className="mt-6"
+      >
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {links.map(({ to, label }) => (
+            <li key={to}>
+              <Link
+                to={to}
+                preload={false}
+                className="block rounded-lg border border-border bg-card p-4 font-semibold underline focus-ppp"
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <a
+        href={`tel:${phone.e164}`}
+        className="mt-5 inline-flex rounded bg-primary px-4 py-2 font-semibold text-primary-foreground focus-ppp"
+      >
+        {t("Call", "Appeler", "Llamar")} · {phone.display}
+      </a>
+    </main>
+  );
+}
 
 function ConnectPage() {
   const { t } = usePPP();
