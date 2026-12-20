@@ -153,6 +153,15 @@ for (const path of routes) {
       "/menu: an order destination was rendered in the read-only menu",
     );
   }
+  if (path === "/order") {
+    assert.match(body, /href="tel:\+14509994999"/, path);
+    assert.match(body, /href="\/menu"/, path);
+    assert.doesNotMatch(
+      body,
+      /<form\b|<input\b|href="(?:\/checkout(?:[/?#"]|$)|https?:\/\/[^"]*(?:clover\.com|ubereats\.com|doordash\.com|skipthedishes\.com))/i,
+      "/order: a checkout destination or data entry control was rendered",
+    );
+  }
   if (path.startsWith("/account")) {
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.doesNotMatch(body, /Accounts open soon|all work right now as a guest/i, path);

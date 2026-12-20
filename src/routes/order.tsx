@@ -20,6 +20,12 @@ import { useVoiceSearch } from "@/hooks/use-voice-search";
 import type { MenuItem } from "@/data/menu";
 import { pppBusiness } from "@/config/business";
 import { canonicalUrl } from "@/config/site";
+import { PPPLogo } from "@/components/brand/ppp-logo";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { brandKitchen, brandPhone, hoursText } from "@/config/brands";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
+import { mythosPublicMenu } from "@/lib/brand/mythos-catalog";
 
 export const Route = createFileRoute("/order")({
   validateSearch: (
@@ -30,27 +36,115 @@ export const Route = createFileRoute("/order")({
     return { category: pick("category"), item: pick("item"), q: pick("q") };
   },
   head: () => ({
-    meta: [
-      { title: "Order Online | PPP Pizzeria NDG — Pickup & Delivery" },
-      {
-        name: "description",
-        content:
-          "Build your PPP order from the Notre-Dame-de-Grâce menu: fried chicken, trios, poutine, subs, pitas and pizza. Pickup or delivery from 6280 Av. Somerled.",
-      },
-      { property: "og:title", content: "Order Online | PPP Pizzeria NDG" },
-      {
-        property: "og:description",
-        content:
-          "Search the PPP NDG menu by text or voice, build your order and continue by phone or app.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/order") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta:
+      currentBrandId() === "mythos"
+        ? [
+            { title: "Order by Phone | Mythos & Go" },
+            {
+              name: "description",
+              content:
+                "Find your Mythos & Go kitchen and call to confirm pickup or ask about delivery availability.",
+            },
+            { property: "og:title", content: "Order by Phone | Mythos & Go" },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/order") },
+            { name: "twitter:card", content: "summary_large_image" },
+          ]
+        : [
+            { title: "Order Online | PPP Pizzeria NDG — Pickup & Delivery" },
+            {
+              name: "description",
+              content:
+                "Build your PPP order from the Notre-Dame-de-Grâce menu: fried chicken, trios, poutine, subs, pitas and pizza. Pickup or delivery from 6280 Av. Somerled.",
+            },
+            { property: "og:title", content: "Order Online | PPP Pizzeria NDG" },
+            {
+              property: "og:description",
+              content:
+                "Search the PPP NDG menu by text or voice, build your order and continue by phone or app.",
+            },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/order") },
+            { name: "twitter:card", content: "summary_large_image" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/order") }],
   }),
-  component: OrderPage,
+  component: StorefrontOrderPage,
 });
+
+function StorefrontOrderPage() {
+  return useBrand().id === "mythos" ? <MythosOrderContact /> : <OrderPage />;
+}
+
+function MythosOrderContact() {
+  const brand = useBrand();
+  const { t, lang } = usePPP();
+  const phone = brandPhone(brand);
+  const { item, category } = Route.useSearch();
+  const menu = mythosPublicMenu();
+  const hash =
+    menu.items.find((dish) => dish.id === item)?.id ??
+    menu.categories.find((section) => section.id === category)?.id;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border">
+        <nav
+          aria-label={t("Main navigation", "Navigation principale", "Navegación principal")}
+          className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3"
+        >
+          <Link to="/" aria-label={brand.name} className="rounded-sm focus-ppp">
+            <PPPLogo withWordmark />
+          </Link>
+          <LanguageSwitcher />
+        </nav>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+        <h1 className="font-display text-4xl uppercase leading-none sm:text-6xl">
+          {t("Order at Mythos & Go", "Commander chez Mythos & Go", "Pedir en Mythos & Go")}
+        </h1>
+        <p className="mt-3 max-w-xl text-muted-foreground">
+          {t(
+            "Call to confirm your pickup kitchen and time or ask whether delivery is available.",
+            "Appelez pour confirmer la cuisine et l’heure de cueillette ou vérifier si la livraison est offerte.",
+            "Llame para confirmar el local y la hora de recogida o consultar si hay entrega disponible.",
+          )}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <a
+            href={`tel:${phone.e164}`}
+            className="rounded bg-primary px-4 py-2 font-semibold text-primary-foreground focus-ppp"
+          >
+            {t("Call", "Appeler", "Llamar")} {phone.display}
+          </a>
+          <Link
+            to="/menu"
+            {...(hash ? { hash } : {})}
+            className="rounded border border-border px-4 py-2 font-semibold focus-ppp"
+          >
+            {t("View the menu", "Voir le menu", "Ver el menú")}
+          </Link>
+        </div>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+          {brand.kitchens.map(({ kitchen }) => {
+            const location = brandKitchen(brand, kitchen);
+            return (
+              <li key={kitchen} className="rounded-lg border border-border bg-card p-4">
+                <h2 className="font-display text-2xl uppercase">
+                  {lang === "fr" ? location.labelFr : location.labelEn}
+                </h2>
+                <address className="mt-2 text-sm not-italic">
+                  {location.street}, {location.city}
+                </address>
+                <p className="mt-1 text-sm text-muted-foreground">{hoursText(location, lang)}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </main>
+    </div>
+  );
+}
 
 function OrderPage() {
   const { locationId, mode, setMode, lang, t, openLocationSheet, openCart, cart } = usePPP();
