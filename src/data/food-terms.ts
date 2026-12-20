@@ -1,5 +1,5 @@
 /**
- * Trilingual food vocabulary used by the Mythos & Go search engine.
+ * Trilingual food vocabulary used by the PPP search engine.
  *
  * The catalog itself is written in English and French. Rather than duplicating
  * 175 items in a third language just so search works, every group below lists

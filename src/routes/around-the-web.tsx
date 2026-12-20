@@ -1,3 +1,6 @@
+import { MythosInfoPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
@@ -7,56 +10,80 @@ import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { usePPP } from "@/context/ppp-store";
 import { Reveal } from "@/components/motion/reveal";
-import { livePresence, type PresenceRecord } from "@/config/presence-directory";
+import { legacyPresence, livePresence, type PresenceRecord } from "@/config/presence-directory";
 import { AroundHero } from "@/components/presence/around-hero";
 import { GoogleTrustCard } from "@/components/presence/google-trust-card";
-import { PresenceIndexLink, StandardPlatformCard } from "@/components/presence/presence-cards";
+import {
+  HistoricalPlatformCard,
+  PresenceIndexLink,
+  StandardPlatformCard,
+} from "@/components/presence/presence-cards";
 import { getSummariesSync } from "@/lib/reputation/repositories";
 import { NDG_LOCATION_ID, restaurantLocations } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
 
-const CANONICAL = canonicalUrl("/around-the-web");
-
 export const Route = createFileRoute("/around-the-web")({
-  head: () => ({
-    meta: [
-      { title: "Talking About Mythos & Go — Around the Web | Mythos & Go" },
-      {
-        name: "description",
-        content:
-          "See the Saint-Léonard Uber Eats listing and find addresses and directions for both Mythos & Go kitchens in Montréal.",
-      },
-      { property: "og:title", content: "Talking About Mythos & Go — Around the Web" },
-      {
-        property: "og:description",
-        content: "Kitchen addresses and links for Mythos & Go in Montréal.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: CANONICAL },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [{ rel: "canonical", href: CANONICAL }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: "Around the Web",
-              item: CANONICAL,
-            },
-          ],
-        }),
-      },
-    ],
-  }),
-  component: AroundTheWebPage,
+  head: () => {
+    if (currentBrandId() === "mythos") {
+      return {
+        meta: [
+          { title: "Around the web | Mythos & Go" },
+          {
+            name: "description",
+            content:
+              "View the Saint-Léonard menu listing. For current availability, call the kitchen.",
+          },
+        ],
+        links: [{ rel: "canonical", href: canonicalUrl("/around-the-web") }],
+      };
+    }
+    return {
+      meta: [
+        { title: "Talking About PPP — Around the Web | PPP Pizzeria Montréal" },
+        {
+          name: "description",
+          content:
+            "Every place PPP Pizzeria shows up online: Google, review platforms, directories, social accounts, delivery marketplaces, and a history section for the original Montréal-Nord identity.",
+        },
+        { property: "og:title", content: "Talking About PPP — Around the Web" },
+        {
+          property: "og:description",
+          content:
+            "A single directory of PPP Pizzeria's real online presence, current and historic.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/around-the-web") },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/around-the-web") }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Around the Web",
+                item: canonicalUrl("/around-the-web"),
+              },
+            ],
+          }),
+        },
+      ],
+    };
+  },
+  component: StorefrontInfoPage,
 });
+
+function StorefrontInfoPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos") return <MythosInfoPage topic="around-the-web" />;
+  return <AroundTheWebPage />;
+}
 
 const ndg = restaurantLocations.find((l) => l.id === NDG_LOCATION_ID)!;
 
@@ -101,7 +128,7 @@ function AroundTheWebPage() {
   const reviews = livePresence("review").filter((r) => r.iconKey !== "google");
   const directories = livePresence("directory");
   const ordering = livePresence("ordering");
-
+  const legacy = legacyPresence().filter((r) => r.url);
   const everything = livePresence();
 
   // Google is featured on its own rather than sitting in a grid of links.
@@ -123,8 +150,8 @@ function AroundTheWebPage() {
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
               {t(
-                "Mythos & Go doesn't republish customer reviews here. Read them where they were written, on the platforms customers trust.",
-                "Mythos & Go ne republie pas les avis ici. Lisez-les là où ils ont été écrits, sur les plateformes de confiance.",
+                "PPP doesn't republish customer reviews here. Read them where they were written, on the platforms customers trust.",
+                "PPP ne republie pas les avis ici. Lisez-les là où ils ont été écrits, sur les plateformes de confiance.",
               )}
             </p>
             <div className="mt-6">
@@ -146,74 +173,90 @@ function AroundTheWebPage() {
 
         <PresenceBand
           eyebrow={t("Follow the kitchen", "Suivez la cuisine")}
-          title={t("Mythos & Go, day to day", "Mythos & Go, au quotidien")}
+          title={t("PPP, day to day", "PPP, au quotidien")}
           intro={t(
-            "New drops, specials and what's coming out of the fryer — posted by the Mythos & Go team on the accounts below.",
-            "Nouveautés, spéciaux et ce qui sort de la friteuse — publiés par l'équipe Mythos & Go sur les comptes ci-dessous.",
+            "New drops, specials and what's coming out of the fryer — posted by the PPP team on the accounts below.",
+            "Nouveautés, spéciaux et ce qui sort de la friteuse — publiés par l'équipe PPP sur les comptes ci-dessous.",
           )}
           records={social}
           actionLabel={t("Follow", "Suivre")}
         />
 
         <PresenceBand
-          eyebrow={t("Kitchen listings", "Fiches des cuisines", "Fichas de los locales")}
-          title={t(
-            "Mythos & Go on delivery apps",
-            "Mythos & Go sur les applis de livraison",
-            "Mythos & Go en aplicaciones de entrega",
-          )}
+          eyebrow={t("Order your way", "Commandez à votre façon")}
+          title={t("Where you can order PPP", "Où commander PPP")}
           intro={t(
-            "Check the kitchen address, menu, prices and delivery fees in the app.",
-            "Vérifiez l’adresse de la cuisine, le menu, les prix et les frais de livraison dans l’application.",
-            "Consulta la dirección del local, el menú, los precios y los gastos de entrega en la aplicación.",
+            "Delivery marketplaces carry the PPP menu too. Prices and fees are set by each platform.",
+            "Les plateformes de livraison proposent aussi le menu PPP. Les prix et frais sont fixés par chaque plateforme.",
           )}
           records={ordering}
-          actionLabel={t("View listing", "Voir la fiche", "Ver ficha")}
+          actionLabel={t("Order here", "Commander ici")}
         />
 
-        {everything.length > 1 && (
-          <Reveal as="section" className="mt-16">
-            <h2 className="font-display text-2xl uppercase leading-none">
-              {t(
-                "Every Mythos & Go link, in one place",
-                "Tous les liens Mythos & Go, au même endroit",
-                "Todos los enlaces de Mythos & Go",
-              )}
+        {legacy.length > 0 && (
+          <Reveal as="section" className="mt-16 border-t border-border pt-10">
+            <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-muted-foreground">
+              {t("Where it started", "Là où tout a commencé")}
+            </p>
+            <h2 className="mt-1 font-display text-3xl uppercase leading-none text-muted-foreground sm:text-4xl">
+              {t("The Montréal-Nord chapter", "Le chapitre Montréal-Nord")}
             </h2>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {everything.map((r) => (
-                <PresenceIndexLink key={r.id} record={r} />
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+              {t(
+                "PPP began on Rue Léger in Montréal-Nord. Those pages still exist online, so we point at them honestly — they belong to that first kitchen, not to the Somerled restaurant serving you today.",
+                "PPP a commencé rue Léger, à Montréal-Nord. Ces pages existent toujours en ligne, alors nous les indiquons honnêtement — elles appartiennent à cette première cuisine, pas au restaurant de Somerled qui vous sert aujourd'hui.",
+              )}
+            </p>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {legacy.map((r) => (
+                <HistoricalPlatformCard
+                  key={r.id}
+                  record={r}
+                  label={t("First location", "Premier emplacement")}
+                  note={t("Montréal-Nord", "Montréal-Nord")}
+                  actionLabel={t("View archived page", "Voir la page archivée")}
+                />
               ))}
-            </ul>
+            </div>
           </Reveal>
         )}
+
+        <Reveal as="section" className="mt-16">
+          <h2 className="font-display text-2xl uppercase leading-none">
+            {t("Every PPP link, in one place", "Tous les liens PPP, au même endroit")}
+          </h2>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {everything.map((r) => (
+              <PresenceIndexLink key={r.id} record={r} />
+            ))}
+          </ul>
+        </Reveal>
 
         <Reveal as="section" className="mt-16 border border-border bg-card p-6 sm:p-10">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div className="min-w-0">
               <h2 className="font-display text-3xl uppercase leading-none sm:text-4xl">
-                {t("Contact the kitchen", "Joindre la cuisine", "Contactar con el restaurante")}
+                {t("Skip the middle step", "Sautez l'intermédiaire")}
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
-                  "Find the phone number, hours and directions for NDG or Saint-Léonard.",
-                  "Consultez le numéro de téléphone, les horaires et l’itinéraire de NDG ou de Saint-Léonard.",
-                  "Consulta el teléfono, el horario y cómo llegar a NDG o Saint-Léonard.",
+                  "Ordering straight from PPP keeps the menu, the prices and the crew all in one place.",
+                  "Commander directement chez PPP garde le menu, les prix et l'équipe au même endroit.",
                 )}
               </p>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:w-[26rem]">
               <Link
-                to="/phone-order"
+                to="/order"
                 className="press-tap inline-flex items-center justify-center bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
               >
-                {t("Order by phone", "Commander par téléphone", "Pedir por teléfono")}
+                {t("Start an order", "Commander")}
               </Link>
               <Link
                 to="/locations"
                 className="press-tap inline-flex items-center justify-center border border-border px-5 py-3.5 font-display text-lg uppercase leading-none focus-ppp"
               >
-                {t("Find a kitchen", "Trouver une cuisine", "Buscar un local")}
+                {t("Find a PPP", "Trouver un PPP")}
               </Link>
             </div>
           </div>

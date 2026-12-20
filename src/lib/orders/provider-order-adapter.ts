@@ -25,7 +25,7 @@ export interface ProviderOrderRef {
 
 /** What the order service knows about the order being sent. */
 export interface ProviderOrderContext {
-  /** Mythos & Go order id (used in the provider's return links). */
+  /** PPP order id (used in the provider's return links). */
   orderId: string;
   /** "app": the order comes from the MontrealHub phone app; payment pages return to it (public/app-return.html). */
   returnTo?: "web" | "app";

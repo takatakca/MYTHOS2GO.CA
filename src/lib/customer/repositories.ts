@@ -9,9 +9,9 @@ import type {
 /**
  * PRODUCTION BACKEND SEAM — TAKATAK-BACKED, NOT PPP-OWNED.
  *
- * Mythos & Go must never own a customer database. TAKATAK is the identity and
+ * PPP must never own a customer database. TAKATAK is the identity and
  * customer-data authority: one human -> one TAKATAK MasterCustomer -> many
- * company/brand/location relationships. Mythos & Go is a tenant that receives only
+ * company/brand/location relationships. PPP is a tenant that receives only
  * the scoped projection of its own relationship with that person.
  *
  * Until the TAKATAK customer APIs exist, every adapter below is explicitly
@@ -28,7 +28,7 @@ function unavailable<T>(): Promise<AuthResult<T>> {
     ok: false,
     code: "unavailable",
     message:
-      "Mythos & Go accounts are coming soon. Nothing was saved — please try again once accounts open.",
+      "PPP accounts are coming soon. Nothing was saved — please try again once accounts open.",
   });
 }
 

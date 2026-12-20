@@ -1,3 +1,9 @@
+import {
+  locationLabel,
+  locationHoursSchema,
+  locationHoursText,
+  locationSlug,
+} from "@/lib/location-hours";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ExternalLink, MapPin, Phone } from "lucide-react";
 import { PPPHeader } from "@/components/layout/ppp-header";
@@ -9,21 +15,29 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePPP } from "@/context/ppp-store";
 import {
   canOrder,
-  locationHours,
   locationBySlug,
   locationSocial,
+  NDG_LOCATION_ID,
   restaurantLocations,
+  type RestaurantLocation,
 } from "@/config/locations";
-import { marketplaceSupport } from "@/config/external-presence";
+import { brandKitchen, brandPhone, getBrand, hoursText, orderLinkUrl } from "@/config/brands";
+import { orderingChannels } from "@/config/external-presence";
 import { canonicalUrl } from "@/config/site";
+import { currentBrandId } from "@/lib/brand/current";
+import { PPPLogo } from "@/components/brand/ppp-logo";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 export const Route = createFileRoute("/locations/$slug")({
   loader: ({ params }) => {
+    if (currentBrandId() === "mythos") return mythosLocation(params.slug);
     const loc = locationBySlug(params.slug);
     if (!loc) throw notFound();
     return loc;
   },
   head: ({ loaderData }) => {
+    if (loaderData && "storefront" in loaderData) return mythosLocationHead(loaderData);
+    if (!loaderData && currentBrandId() === "mythos") return {};
     const loc = loaderData ?? restaurantLocations[0]!;
     return {
       meta: [
@@ -45,6 +59,7 @@ export const Route = createFileRoute("/locations/$slug")({
                   "@context": "https://schema.org",
                   "@type": "Restaurant",
                   name: loc.displayName,
+                  openingHoursSpecification: locationHoursSchema(loc),
                   telephone: loc.phone?.e164 ?? undefined,
                   address: {
                     "@type": "PostalAddress",
@@ -54,15 +69,6 @@ export const Route = createFileRoute("/locations/$slug")({
                     postalCode: loc.postalCode ?? undefined,
                     addressCountry: "CA",
                   },
-                  openingHoursSpecification: Object.entries(loc.openingHours ?? {}).flatMap(
-                    ([day, periods]) =>
-                      periods.map(({ opens, closes }) => ({
-                        "@type": "OpeningHoursSpecification",
-                        dayOfWeek: day[0]!.toUpperCase() + day.slice(1),
-                        opens,
-                        closes,
-                      })),
-                  ),
                   hasMap: loc.google.listingUrl ?? loc.google.directionsUrl ?? undefined,
                 }),
               },
@@ -70,33 +76,219 @@ export const Route = createFileRoute("/locations/$slug")({
           : [],
     };
   },
-  component: LocationDetailPage,
+  component: StorefrontLocationDetailPage,
 });
 
-function LocationDetailPage() {
+const mythosBrand = getBrand("mythos");
+const publicMythosKitchens = ["ndg", "st-leonard"] as const;
+
+function mythosLocation(slug: string) {
+  const id = publicMythosKitchens.find((kitchen) => locationSlug(kitchen) === slug);
+  if (!id) throw notFound();
+
+  const kitchen = brandKitchen(mythosBrand, id);
+  const phone = brandPhone(mythosBrand);
+  const listing = mythosBrand.kitchens
+    .find((entry) => entry.kitchen === id)
+    ?.orderLinks.find((link) => link.platform === "ubereats" && !link.live && link.menuOnly);
+  const directions = new URL("https://www.google.com/maps/dir/");
+  directions.searchParams.set("api", "1");
+  directions.searchParams.set(
+    "destination",
+    `${kitchen.street}, ${kitchen.city}, ${kitchen.region} ${kitchen.postalCode}`,
+  );
+  return {
+    storefront: "mythos" as const,
+    slug,
+    kitchen,
+    phone,
+    directions: directions.href,
+    menuListing: listing
+      ? { en: orderLinkUrl(listing, "en"), fr: orderLinkUrl(listing, "fr") }
+      : null,
+  };
+}
+
+type MythosLocation = ReturnType<typeof mythosLocation>;
+
+function mythosLocationHead({ slug, kitchen, phone, directions }: MythosLocation) {
+  const url = canonicalUrl(`/locations/${slug}`);
+  const name = `${mythosBrand.name} — ${kitchen.area}`;
+  const title = `${name} | ${kitchen.street}`;
+  const description = `Hours, directions and kitchen contact for ${name} at ${kitchen.street}, ${kitchen.city}.`;
+
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "restaurant.restaurant" },
+      { property: "og:url", content: url },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: url }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Restaurant",
+          name,
+          url,
+          telephone: phone.e164,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: kitchen.street,
+            addressLocality: kitchen.city,
+            addressRegion: kitchen.region,
+            postalCode: kitchen.postalCode,
+            addressCountry: "CA",
+          },
+          hasMap: directions,
+          openingHoursSpecification: kitchen.hours
+            ? [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  dayOfWeek: [
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday",
+                    "Sunday",
+                  ],
+                  ...kitchen.hours,
+                },
+              ]
+            : undefined,
+        }),
+      },
+    ],
+  };
+}
+
+function StorefrontLocationDetailPage() {
   const loc = Route.useLoaderData();
-  const { t, lang, openOrderSheet, setSelectedLocationId } = usePPP();
+  return "storefront" in loc ? <MythosLocationPage loc={loc} /> : <LocationDetailPage loc={loc} />;
+}
+
+function MythosLocationPage({ loc }: { loc: MythosLocation }) {
+  const { kitchen, phone, directions, menuListing } = loc;
+  const { t, lang, setSelectedLocationId } = usePPP();
+  const hours =
+    lang === "es" && kitchen.hours
+      ? `Todos los días, de ${kitchen.hours.opens} a ${kitchen.hours.closes}`
+      : hoursText(kitchen, lang);
+  const sibling = locationSlug(kitchen.id === "ndg" ? "st-leonard" : "ndg");
+
+  return (
+    <main className="mx-auto min-h-dvh max-w-6xl px-4 py-8 sm:py-12">
+      <div className="flex items-center justify-between gap-3">
+        <Link to="/" aria-label={mythosBrand.name} className="rounded-sm focus-ppp">
+          <PPPLogo withWordmark />
+        </Link>
+        <LanguageSwitcher />
+      </div>
+      <h1 className="mt-8 font-display text-4xl uppercase leading-none sm:text-6xl">
+        {kitchen.area}
+      </h1>
+      <address className="mt-4 not-italic">
+        {kitchen.street}
+        <br />
+        {kitchen.city}, {kitchen.region} {kitchen.postalCode}
+      </address>
+      <p className="mt-3 text-muted-foreground">{hours}</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <a
+          href={`tel:${phone.e164}`}
+          className="rounded bg-primary px-4 py-2 font-semibold text-primary-foreground focus-ppp"
+        >
+          {t("Call", "Appeler", "Llamar")} {phone.display}
+        </a>
+        <a
+          href={directions}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded border border-border px-4 py-2 font-semibold focus-ppp"
+        >
+          {t("Directions", "Itinéraire", "Cómo llegar")}
+        </a>
+        {kitchen.id === "ndg" && (
+          <Link
+            to="/menu"
+            onClick={() => setSelectedLocationId(NDG_LOCATION_ID)}
+            className="rounded border border-border px-4 py-2 font-semibold focus-ppp"
+          >
+            {t("View the NDG menu", "Voir le menu de NDG", "Ver el menú de NDG")}
+          </Link>
+        )}
+        <Link
+          to="/order"
+          className="rounded border border-border px-4 py-2 font-semibold focus-ppp"
+        >
+          {t("Kitchen contact details", "Coordonnées des cuisines", "Contacto de los locales")}
+        </Link>
+      </div>
+      {menuListing && (
+        <p className="mt-5 text-sm">
+          <a
+            href={lang === "fr" ? menuListing.fr : menuListing.en}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-accent underline focus-ppp"
+          >
+            {t(
+              "View the menu listing on Uber Eats",
+              "Consulter la fiche du menu sur Uber Eats",
+              "Ver la ficha del menú en Uber Eats",
+            )}
+          </a>
+        </p>
+      )}
+      <Link
+        to="/locations/$slug"
+        params={{ slug: sibling }}
+        className="mt-8 inline-block underline focus-ppp"
+      >
+        {t("See the other kitchen", "Voir l’autre cuisine", "Ver el otro local")}
+      </Link>
+    </main>
+  );
+}
+
+function LocationDetailPage({ loc }: { loc: RestaurantLocation }) {
+  const { t, lang } = usePPP();
+  const hours = locationHoursText(loc, lang);
   const social = locationSocial(loc);
   const orderable = canOrder(loc);
-  const isClosed = loc.lifecycleStatus === "closed" || loc.lifecycleStatus === "temporarily_closed";
+  const temporarilyClosed = loc.lifecycleStatus === "temporarily_closed";
+  const isClosed = loc.lifecycleStatus === "closed" || temporarilyClosed;
   const isComingSoon = loc.lifecycleStatus === "coming_soon";
-  const marketplaces = (
-    [
-      { id: "uber_eats", url: loc.ordering.uberEats },
-      { id: "doordash", url: loc.ordering.doorDash },
-      { id: "skip", url: loc.ordering.skip },
-    ] as const
-  ).filter((m) => m.url);
+  const menuListing =
+    loc.slug === "saint-leonard" && loc.lifecycleStatus === "open"
+      ? getBrand("ppp")
+          .kitchens.find((k) => k.kitchen === "st-leonard")
+          ?.orderLinks.find((link) => link.platform === "ubereats" && !link.live && link.menuOnly)
+      : undefined;
+  const marketplaces = [
+    { id: "uber_eats", url: loc.ordering.uberEats },
+    { id: "doordash", url: loc.ordering.doorDash },
+    { id: "skip", url: loc.ordering.skip },
+  ]
+    .map((m) => ({ ...m, meta: orderingChannels.find((c) => c.id === m.id) }))
+    .filter((m) => m.url);
 
   return (
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
-      <PPPHeader />
+      <PPPHeader pageLocation={loc} />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <Link
           to="/locations"
           className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
         >
-          ← {t("All locations", "Tous les emplacements", "Todos los locales")}
+          ← {t("All locations", "Tous les emplacements", "Todas las sucursales")}
         </Link>
 
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
@@ -114,14 +306,10 @@ function LocationDetailPage() {
                 ? "border-border text-muted-foreground"
                 : isComingSoon
                   ? "border-accent text-accent"
-                  : "border-primary text-accent"
+                  : "border-primary text-foreground"
             }`}
           >
-            {isClosed
-              ? t("Closed", "Fermé", "Cerrado")
-              : isComingSoon
-                ? t("Coming soon", "Bientôt ouvert", "Próximamente")
-                : t("Daily", "Tous les jours", "Todos los días")}
+            {locationLabel(loc, lang)}
           </span>
         </div>
 
@@ -131,27 +319,22 @@ function LocationDetailPage() {
           </p>
         )}
 
-        {isClosed && (
+        {loc.lifecycleStatus === "closed" && (
           <div className="mt-6 border border-dashed border-border p-5">
             <p className="font-display text-xl uppercase leading-none">
-              {t("Part of our story", "Un chapitre de notre histoire", "Parte de nuestra historia")}
+              {t("Part of our story", "Un chapitre de notre histoire")}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               {t(
                 "This location is no longer operating. Its address and phone number are historical and cannot be used to place an order.",
                 "Cet emplacement n'est plus en activité. Son adresse et son numéro sont historiques et ne peuvent pas servir à commander.",
-                "Este local está cerrado. No se aceptan pedidos en esta dirección ni por este número.",
               )}
             </p>
             <Link
               to="/locations"
               className="mt-4 inline-block bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
             >
-              {t(
-                "Find another Mythos & Go location",
-                "Trouver un autre emplacement Mythos & Go",
-                "Buscar otro local de Mythos & Go",
-              )}
+              {t("Find another PPP location", "Trouver un autre emplacement PPP")}
             </Link>
           </div>
         )}
@@ -167,7 +350,7 @@ function LocationDetailPage() {
                   {loc.city}, {loc.province} {loc.postalCode ?? ""}
                 </span>
               </p>
-              {loc.phone ? (
+              {loc.lifecycleStatus === "open" && loc.phone && (
                 <a
                   href={`tel:${loc.phone.e164}`}
                   className="mt-2 flex items-center gap-2 text-base hover:text-accent focus-ppp"
@@ -175,38 +358,42 @@ function LocationDetailPage() {
                   <Phone className="h-4 w-4 shrink-0 text-primary" />
                   {loc.phone.display}
                 </a>
-              ) : (
-                <p className="mt-2 flex items-center gap-2 text-base text-muted-foreground">
-                  <Phone className="h-4 w-4 shrink-0 text-primary" />
-                  {t("Phone not confirmed", "Téléphone non confirmé", "Teléfono sin confirmar")}
-                </p>
               )}
             </address>
 
-            <p className="mt-4 text-sm text-muted-foreground">{locationHours(loc, lang)}</p>
-
-            <div className="mt-5 grid gap-2 sm:grid-cols-2">
-              {orderable || marketplaces.length > 0 ? (
-                <button
-                  onClick={() => {
-                    setSelectedLocationId(loc.id);
-                    openOrderSheet();
-                  }}
+            {hours && <p className="mt-4 text-sm font-semibold">{hours}</p>}
+            <div
+              id="location-options"
+              tabIndex={-1}
+              className="mt-5 grid scroll-mt-28 gap-2 sm:grid-cols-2"
+            >
+              {orderable ? (
+                <Link
+                  to="/order"
                   className="bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
                 >
-                  {t("Order options", "Options de commande", "Opciones de pedido")}
-                </button>
-              ) : isComingSoon ? (
-                <button
-                  disabled
-                  className="border border-dashed border-border px-5 py-3.5 text-center font-display text-lg uppercase leading-none text-muted-foreground"
-                >
-                  {t("Ordering coming soon", "Commande bientôt disponible", "Pedidos próximamente")}
-                </button>
-              ) : null}
-              {(loc.google.directionsUrl ?? undefined) && (
+                  {t("Order", "Commander", "Pedir")}
+                </Link>
+              ) : loc.lifecycleStatus === "open" && loc.phone ? (
                 <a
-                  href={loc.google.directionsUrl!}
+                  href={`tel:${loc.phone.e164}`}
+                  className="flex items-center justify-center gap-2 bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+                >
+                  <Phone aria-hidden className="h-4 w-4" />
+                  {t("Call the restaurant", "Appeler le restaurant", "Llamar al restaurante")}
+                </a>
+              ) : temporarilyClosed || isComingSoon ? (
+                <Link to="/locations" className="border border-border px-4 py-3 focus-ppp">
+                  {t(
+                    "Find another location",
+                    "Trouver une autre succursale",
+                    "Buscar otra sucursal",
+                  )}
+                </Link>
+              ) : null}
+              {loc.lifecycleStatus === "open" && loc.google.directionsUrl && (
+                <a
+                  href={loc.google.directionsUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center justify-center gap-2 border border-border px-5 py-3.5 font-display text-lg uppercase leading-none focus-ppp hover:border-primary"
@@ -217,13 +404,34 @@ function LocationDetailPage() {
               )}
             </div>
 
-            {!isClosed && marketplaces.length === 0 && (
+            {orderable && marketplaces.length === 0 && (
               <p className="mt-4 text-xs uppercase tracking-widest text-muted-foreground">
-                {t(
-                  "Call for pickup or to check delivery availability.",
-                  "Appelez pour la cueillette ou pour vérifier la disponibilité de la livraison.",
-                  "Llama para recoger tu pedido o consultar si hay entrega.",
-                )}
+                {t("PPP Direct only", "PPP Direct seulement", "Solo PPP Direct")}
+              </p>
+            )}
+
+            {menuListing && (
+              <p className="mt-4 text-sm">
+                <a
+                  className="inline-block py-2 font-semibold underline underline-offset-4 focus-ppp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={orderLinkUrl(menuListing, lang)}
+                >
+                  {t(
+                    "View the menu on Uber Eats",
+                    "Consulter le menu sur Uber Eats",
+                    "Ver el menú en Uber Eats",
+                  )}
+                  <ExternalLink aria-hidden className="ml-1 inline h-4 w-4" />
+                </a>
+                <span className="block text-muted-foreground">
+                  {t(
+                    "Enter your address on Uber Eats to check delivery availability.",
+                    "Entrez votre adresse sur Uber Eats pour vérifier si la livraison est offerte.",
+                    "Ingresa tu dirección en Uber Eats para consultar la disponibilidad de entrega.",
+                  )}
+                </span>
               </p>
             )}
 
@@ -237,7 +445,7 @@ function LocationDetailPage() {
                       rel="noreferrer"
                       className="border border-border px-3 py-2 text-xs font-bold uppercase tracking-widest focus-ppp hover:border-primary"
                     >
-                      {marketplaceSupport[m.id].name}
+                      {m.meta?.name ?? m.id}
                     </a>
                   </li>
                 ))}
@@ -298,36 +506,24 @@ function LocationDetailPage() {
             )}
           </div>
 
-          <div className="border border-border">
-            {loc.google.embedUrl ? (
+          {loc.lifecycleStatus === "open" && loc.google.embedUrl && (
+            <div className="border border-border">
               <iframe
-                title={t(
-                  `Map to ${loc.neighborhood}`,
-                  `Carte vers ${loc.neighborhood}`,
-                  `Mapa de ${loc.neighborhood}`,
-                )}
+                title={t(`Map to ${loc.neighborhood}`, `Carte vers ${loc.neighborhood}`)}
                 src={loc.google.embedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="h-72 w-full grayscale-[0.35] contrast-[1.1] lg:h-full"
               />
-            ) : (
-              <div className="flex h-72 items-center justify-center p-6 text-center text-sm text-muted-foreground lg:h-full">
-                {t(
-                  "Map not available for this location yet.",
-                  "Carte non disponible pour cet emplacement.",
-                  "No hay mapa para este local.",
-                )}
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </main>
-      <PPPFooter />
-      <MobileOrderBar />
+      <PPPFooter pageLocation={loc} />
+      <MobileOrderBar locationDetails />
       <SearchOverlay />
       <LocationSheet />
-      <OrderSheet />
+      <OrderSheet pageLocation={loc} />
     </div>
   );
 }

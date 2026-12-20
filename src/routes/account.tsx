@@ -5,36 +5,59 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
+import { useBrand } from "@/context/brand";
 import { usePPP } from "@/context/ppp-store";
 import { SignedOutHero } from "@/components/account/signed-out-hero";
 import { PreferredNameStep } from "@/components/account/preferred-name-step";
 import { MemberDashboard } from "@/components/account/member-dashboard";
+import { MythosAccountHelpPage } from "@/components/support/mythos-help";
+import { backendEnabled } from "@/lib/customer/repositories";
 import { useCustomerSession } from "@/lib/customer/session";
 import { canonicalUrl } from "@/config/site";
+import { currentBrandId } from "@/lib/brand/current";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
-    meta: [
-      { title: "My account | Mythos & Go" },
-      { name: "robots", content: "noindex" },
-      {
-        name: "description",
-        content:
-          "Check restaurant hours, view kitchen options and contact Mythos & Go without signing in.",
-      },
-      { property: "og:title", content: "My Mythos & Go Account" },
-      {
-        property: "og:description",
-        content: "Hours, menus and contact information for Mythos & Go.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/account") },
-      { name: "twitter:card", content: "summary" },
-    ],
+    meta:
+      currentBrandId() === "mythos" && !backendEnabled
+        ? [
+            { title: "Account help | Mythos & Go" },
+            { name: "robots", content: "noindex" },
+            {
+              name: "description",
+              content: "Find Mythos & Go order help and kitchen contact information.",
+            },
+            { property: "og:title", content: "Mythos & Go account help" },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/account") },
+            { name: "twitter:card", content: "summary" },
+          ]
+        : [
+            { title: "My PPP Account | PPP Pizzeria NDG" },
+            { name: "robots", content: "noindex" },
+            {
+              name: "description",
+              content:
+                "Your PPP NDG account: recent orders, rewards points, favourites and gift cards.",
+            },
+            { property: "og:title", content: "My PPP Account" },
+            {
+              property: "og:description",
+              content: "Recent orders, rewards, favourites and gift cards.",
+            },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: canonicalUrl("/account") },
+            { name: "twitter:card", content: "summary" },
+          ],
     links: [{ rel: "canonical", href: canonicalUrl("/account") }],
   }),
-  component: AccountPage,
+  component: StorefrontAccountPage,
 });
+
+function StorefrontAccountPage() {
+  const brand = useBrand();
+  return brand.id === "mythos" && !backendEnabled ? <MythosAccountHelpPage /> : <AccountPage />;
+}
 
 function AccountPage() {
   const { t } = usePPP();
@@ -44,11 +67,8 @@ function AccountPage() {
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
       <PPPHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
-        {accountsAvailable && status === "loading" && (
-          <div className="grid gap-2" aria-busy="true">
-            <h1 className="sr-only">
-              {t("My Mythos & Go account", "Mon compte Mythos & Go", "Mi cuenta Mythos & Go")}
-            </h1>
+        {status === "loading" && (
+          <div className="grid gap-2">
             <div className="h-56 animate-pulse bg-card sm:h-72" />
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (
@@ -58,16 +78,14 @@ function AccountPage() {
           </div>
         )}
 
-        {(!accountsAvailable || status === "signed_out") && (
-          <SignedOutHero accountsAvailable={accountsAvailable} />
-        )}
+        {status === "signed_out" && <SignedOutHero accountsAvailable={accountsAvailable} />}
 
         {status === "onboarding" && <PreferredNameStep />}
 
         {status === "member" && customer && <MemberDashboard customer={customer} />}
 
         {/* Marketplace history is owned by the marketplace — say so once, in every state. */}
-        {(!accountsAvailable || (status !== "loading" && status !== "onboarding")) && (
+        {status !== "loading" && status !== "onboarding" && (
           <section className="mt-2 border border-border bg-card p-5">
             <h2 className="font-display text-3xl uppercase leading-none">
               {t("Order history", "Historique des commandes", "Historial de pedidos")}

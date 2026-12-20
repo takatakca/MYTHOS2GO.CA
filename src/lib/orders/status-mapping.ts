@@ -1,11 +1,11 @@
 /**
- * Provider status / webhook event -> universal Mythos & Go order status.
+ * Provider status / webhook event -> universal PPP order status.
  * Pure: this is the unit under test for every provider we ever add.
  */
 
 import type { OrderStatus } from "./types";
 
-/** Canonical webhook event names Mythos & Go understands. */
+/** Canonical webhook event names PPP understands. */
 export type ProviderOrderEvent =
   | "ORDER_ACCEPTED"
   | "ORDER_PREPARING"

@@ -282,7 +282,7 @@ describe("DoorDash Drive", () => {
       external_delivery_id: result.quote.quoteId,
       locale: "fr-CA",
       pickup_address: "6280 Av. Somerled, Montréal, QC H3X 2B6, Canada",
-      pickup_business_name: "Mythos & Go — NDG",
+      pickup_business_name: "PPP Pizzeria — NDG",
       pickup_phone_number: "+14509994999",
       pickup_instructions: expect.stringContaining("PPP-AB12C"),
       pickup_reference_tag: "PPP-AB12C",
@@ -564,7 +564,7 @@ describe("Uber Direct", () => {
     const body = json<Record<string, unknown>>(calls.find((c) => c.url.endsWith("/deliveries")));
     expect(body).toMatchObject({
       quote_id: "dqt_test_quote",
-      pickup_name: "Mythos & Go — NDG",
+      pickup_name: "PPP Pizzeria — NDG",
       dropoff_name: "Marie Tremblay",
       dropoff_phone_number: "+15145550199",
       dropoff_notes: "App./Apt 4 — Sonnez au 4",

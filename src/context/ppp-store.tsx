@@ -1,4 +1,3 @@
-import { DEFAULT_BRAND_ID } from "@/config/brands";
 import {
   createContext,
   useCallback,
@@ -9,12 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { locations, type Lang, type OrderMode } from "@/data/menu";
-import {
-  NDG_LOCATION_ID,
-  locationById,
-  orderLocationId,
-  restaurantLocations,
-} from "@/config/locations";
+import { NDG_LOCATION_ID, locationById, restaurantLocations } from "@/config/locations";
 import { track } from "@/lib/analytics";
 import {
   canAddCartLine,
@@ -135,10 +129,10 @@ const defaults: Persisted = {
 const PPPContext = createContext<Store | null>(null);
 
 export function PPPProvider({ children }: { children: ReactNode }) {
-  // Franchise domains start in French (Québec); Mythos & Go keeps English. A saved choice still wins.
+  // Franchise domains start in French (Québec); PPP keeps English. A saved choice still wins.
   const brand = useBrand();
   const [state, setState] = useState<Persisted>(() =>
-    brand.id === DEFAULT_BRAND_ID ? defaults : { ...defaults, lang: "fr" },
+    brand.id === "ppp" || brand.id === "mythos" ? defaults : { ...defaults, lang: "fr" },
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchSeed, setSearchSeed] = useState("");
@@ -159,18 +153,25 @@ export function PPPProvider({ children }: { children: ReactNode }) {
         if (stored.preferredLanguage && !isLang(stored.preferredLanguage)) {
           delete stored.preferredLanguage;
         }
-        // The storefront the guest selected wins over the old NDG-only cart target.
-        const selected =
-          stored.selectedLocationId ?? stored.locationId ?? defaults.selectedLocationId;
-        const known = restaurantLocations.some((l) => l.id === selected);
-        stored.selectedLocationId = known ? selected : defaults.selectedLocationId;
-        stored.locationId = orderLocationId(stored.selectedLocationId);
-        if (stored.mode !== "delivery" && stored.mode !== "pickup") stored.mode = "pickup";
+        // Drop stale location ids from earlier location records.
+        if (stored.locationId && !locations.some((l) => l.id === stored.locationId)) {
+          stored.locationId = defaults.locationId;
+        }
+        if (
+          stored.selectedLocationId &&
+          !restaurantLocations.some((l) => l.id === stored.selectedLocationId)
+        ) {
+          stored.selectedLocationId = defaults.selectedLocationId;
+        }
         // Always reconcile historical localStorage against today's Clover-backed catalog.
         // Tell the guest when obsolete items/options/prices changed instead of hiding it.
         if (stored.cart !== undefined) {
           const savedCart = stored.cart;
-          const recovery = reconcileSavedCart(savedCart, menuRepository.getItem, stored.locationId);
+          const recovery = reconcileSavedCart(
+            savedCart,
+            menuRepository.getItem,
+            stored.locationId ?? defaults.locationId,
+          );
           stored.cart = recovery.lines;
           const removed = recovery.removed + (Array.isArray(savedCart) ? 0 : 1);
           if (removed || recovery.updated) {
@@ -207,15 +208,11 @@ export function PPPProvider({ children }: { children: ReactNode }) {
       tr: (key) => translate(state.lang, key),
       setLocationId: (locationId) => {
         track("location_selected", { locationId });
-        persist({
-          ...state,
-          selectedLocationId: locationId ?? state.selectedLocationId,
-          locationId: orderLocationId(locationId),
-        });
+        persist({ ...state, locationId });
       },
       setSelectedLocationId: (selectedLocationId) => {
         track("location_selected", { locationId: selectedLocationId });
-        persist({ ...state, selectedLocationId, locationId: orderLocationId(selectedLocationId) });
+        persist({ ...state, selectedLocationId });
       },
       setMode: (mode) => {
         track("order_mode_selected", { mode });
@@ -240,12 +237,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
       clearRecentSearches: () => persist({ ...state, recentSearches: [] }),
       addToCart: (itemId, quantity, instructions, selections) => {
         const item = menuRepository.getItem(itemId);
-        if (
-          !state.locationId ||
-          !item ||
-          !canAddCartLine(item, quantity, selections ?? {}, state.locationId)
-        )
-          return;
+        if (!item || !canAddCartLine(item, quantity, selections ?? {}, state.locationId)) return;
         track("cart_item_added", { itemId, quantity });
         persist({
           ...state,
@@ -314,7 +306,6 @@ export function PPPProvider({ children }: { children: ReactNode }) {
         });
       },
       reorderToCart: (lines) => {
-        if (!state.locationId) return;
         const added: string[] = [];
         const cart = [...state.cart];
         for (const line of lines) {

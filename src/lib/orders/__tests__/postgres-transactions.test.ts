@@ -64,7 +64,7 @@ function fakeDb(rows: unknown[] = []) {
   return { pool, statements, isReleased: () => released };
 }
 
-describe("MYTHOSGO PostgreSQL transaction boundary", () => {
+describe("PPPMTL PostgreSQL transaction boundary", () => {
   it("uses parameterized SET LOCAL tenant scope and commits before releasing", async () => {
     const db = fakeDb();
     await withPppTenantTransaction(db.pool, "tenant_valid-1", async () => "ok");
@@ -92,7 +92,7 @@ describe("MYTHOSGO PostgreSQL transaction boundary", () => {
     for (const tenantId of ["", "a';DROP TABLE ppp.orders;--", "white space"]) {
       const db = fakeDb();
       await expect(withPppTenantTransaction(db.pool, tenantId, async () => 1)).rejects.toThrow(
-        "Invalid verified MYTHOSGO tenant identifier",
+        "Invalid verified PPPMTL tenant identifier",
       );
       expect(db.statements).toEqual([]);
     }

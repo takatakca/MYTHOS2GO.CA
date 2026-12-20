@@ -1,7 +1,7 @@
 /**
- * PROVIDER <-> Mythos & Go MENU MAPPING TABLES
+ * PROVIDER <-> PPP MENU MAPPING TABLES
  *
- * Provider ids can change; Mythos & Go ids are permanent because they appear in
+ * Provider ids can change; PPP ids are permanent because they appear in
  * customer links, favourites, order history and SEO. So we never let a
  * provider id become the customer-facing id: we map it.
  *
@@ -10,7 +10,7 @@
  */
 
 export interface CategoryMapping {
-  /** Permanent Mythos & Go category id, e.g. "cat-pizza". */
+  /** Permanent PPP category id, e.g. "cat-pizza". */
   pppCategoryId: string;
   /** Provider category ref_id. Null = not mapped yet. */
   providerCategoryRef: string | null;
@@ -19,7 +19,7 @@ export interface CategoryMapping {
 }
 
 export interface ProductMapping {
-  /** Permanent Mythos & Go product id (slug used in customer URLs). */
+  /** Permanent PPP product id (slug used in customer URLs). */
   pppProductId: string;
   /** Provider product ref_id. Null = not mapped yet. */
   providerProductRef: string | null;
@@ -35,8 +35,8 @@ export interface ModifierMapping {
 }
 
 /**
- * Mythos & Go category registry with room for the provider's own naming.
- * Example: Food Hub "Fast Food" -> Mythos & Go "Combos". Operators edit the
+ * PPP category registry with room for the provider's own naming.
+ * Example: Food Hub "Fast Food" -> PPP "Combos". Operators edit the
  * provider side; the customer side never moves.
  */
 export const categoryMappings: CategoryMapping[] = [

@@ -3,28 +3,31 @@ import type { LocationLifecycle, RestaurantLocation } from "@/config/locations";
 export type StoryStatus = "past" | "present" | "next" | "paused";
 
 export interface StoryMilestone {
-  id: string;
   status: StoryStatus;
   place: { en: string; fr: string };
-  note: { en: string; fr: string; es: string };
+  note: { en: string; fr: string };
 }
 
 const storyPlaces = [
+  { id: "loc-montreal-nord", place: { en: "Montréal-Nord", fr: "Montréal-Nord" } },
   { id: "loc-ndg-somerled", place: { en: "NDG", fr: "NDG" } },
+  { id: "loc-sainte-catherine-e", place: { en: "Sainte-Catherine E", fr: "Sainte-Catherine E" } },
   { id: "loc-saint-leonard", place: { en: "Saint-Léonard", fr: "Saint-Léonard" } },
+  { id: "loc-chambly", place: { en: "Chambly", fr: "Chambly" } },
+  { id: "loc-brossard", place: { en: "Brossard", fr: "Brossard" } },
 ] as const;
 
 const lifecycleCopy: Record<
   LocationLifecycle,
   { status: StoryStatus; note: StoryMilestone["note"] }
 > = {
-  open: { status: "present", note: { en: "Open now", fr: "Ouvert", es: "Abierto" } },
+  open: { status: "present", note: { en: "In operation", fr: "Ouvert" } },
   temporarily_closed: {
     status: "paused",
-    note: { en: "Temporarily closed", fr: "Fermé temporairement", es: "Cerrado temporalmente" },
+    note: { en: "Temporarily closed", fr: "Fermé temporairement" },
   },
-  closed: { status: "past", note: { en: "Closed", fr: "Fermé", es: "Cerrado" } },
-  coming_soon: { status: "next", note: { en: "Coming soon", fr: "Bientôt", es: "Próximamente" } },
+  closed: { status: "past", note: { en: "Closed", fr: "Fermé" } },
+  coming_soon: { status: "next", note: { en: "Coming soon", fr: "Bientôt" } },
 };
 
 /**
@@ -36,11 +39,17 @@ export function buildStoryTimeline(
 ): StoryMilestone[] {
   return storyPlaces.map(({ id, place }) => {
     const location = locations.find((entry) => entry.id === id);
-    if (!location) throw new Error(`Missing Mythos & Go story location: ${id}`);
+    if (!location) throw new Error(`Missing PPP story location: ${id}`);
 
     const current = lifecycleCopy[location.lifecycleStatus];
-    const note = current.note;
+    let note = current.note;
+    if (id === "loc-montreal-nord" && location.lifecycleStatus === "closed") {
+      note = { en: "Where PPP started · closed", fr: "Là où PPP a commencé · fermé" };
+    }
+    if (id === "loc-ndg-somerled" && location.lifecycleStatus === "open") {
+      note = { en: "Flagship kitchen · open", fr: "Cuisine phare · ouverte" };
+    }
 
-    return { id, status: current.status, place, note };
+    return { status: current.status, place, note };
   });
 }

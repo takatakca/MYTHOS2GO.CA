@@ -5,7 +5,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { GoogleButton } from "@/components/auth/google-button";
 import { backendEnabled } from "@/lib/customer/repositories";
 
-/** Homepage entry point into the Mythos & Go customer account (create / sign in). */
+/** Homepage entry point into the PPP customer account (create / sign in). */
 export function AccountModule() {
   const { t } = usePPP();
   // Accounts are not open yet (TAKATAK identity API pending): show nothing
@@ -26,10 +26,10 @@ export function AccountModule() {
       <Reveal className="grid gap-0 border border-border bg-card lg:grid-cols-[1.1fr_0.9fr]">
         <div className="p-5 sm:p-8">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {t("Mythos & Go customer account", "Compte client Mythos & Go")}
+            {t("PPP customer account", "Compte client PPP")}
           </p>
           <h2 className="mt-1 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-            {t("Join Mythos & Go.", "Rejoignez Mythos & Go.")}{" "}
+            {t("Join PPP.", "Rejoignez PPP.")}{" "}
             <span className="text-flame">{t("Eat better.", "Mangez mieux.")}</span>
           </h2>
           <ul className="mt-4 grid grid-cols-2 gap-1.5">

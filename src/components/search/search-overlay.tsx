@@ -1,21 +1,19 @@
-import { KitchenOptions } from "@/components/menu/kitchen-options";
-import { Link } from "@tanstack/react-router";
-import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Mic, MicOff, Search, X, Loader2, ArrowRight } from "lucide-react";
 import { MenuImage } from "@/components/menu/menu-item-image";
-import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { usePPP } from "@/context/ppp-store";
 import { useVoiceSearch } from "@/hooks/use-voice-search";
 import { categories } from "@/data/menu";
 import { highlightParts, localizedDescription, localizedName, searchMenu } from "@/lib/search";
 import { track } from "@/lib/analytics";
 
-const CRAVINGS: Array<{ en: string; fr: string; es?: string }> = [
-  { en: "gyros", fr: "gyros" },
-  { en: "souvlaki", fr: "souvlaki" },
+const CRAVINGS: Array<{ en: string; fr: string }> = [
   { en: "poutine", fr: "poutine" },
-  { en: "pita", fr: "pita" },
-  { en: "Greek salad", fr: "salade grecque", es: "ensalada griega" },
+  { en: "chicken", fr: "poulet" },
+  { en: "pizza", fr: "pizza" },
+  { en: "burger", fr: "burger" },
+  { en: "shawarma", fr: "shawarma" },
+  { en: "combo under $16", fr: "combo à moins de 16 $" },
 ];
 
 function Highlighted({ label, terms }: { label: string; terms: string[] }) {
@@ -46,7 +44,6 @@ export function SearchOverlay() {
     clearRecentSearches,
     t,
   } = usePPP();
-  const kitchen = useSelectedRestaurantLocation();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -59,7 +56,8 @@ export function SearchOverlay() {
   useEffect(() => {
     if (searchOpen) {
       setQuery(searchSeed);
-      return;
+      const id = window.setTimeout(() => inputRef.current?.focus(), 40);
+      return () => window.clearTimeout(id);
     }
     voice.stop();
     voice.reset();
@@ -67,71 +65,37 @@ export function SearchOverlay() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchOpen, searchSeed]);
 
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useDialogKeyboard(searchOpen, closeSearch, dialogRef, inputRef);
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeSearch();
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [searchOpen, closeSearch]);
 
   const results = useMemo(() => searchMenu(query, { lang, locationId }), [query, lang, locationId]);
   const hasQuery = query.trim().length > 0;
 
   if (!searchOpen) return null;
 
-  if (!locationId) {
-    return (
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={kitchen.displayName}
-        className="fixed inset-0 z-[90] overflow-y-auto bg-background px-4 py-8"
-      >
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-5">
-          <h2 className="font-display text-2xl">{kitchen.displayName}</h2>
-          <button type="button" onClick={closeSearch} className="p-2 focus-ppp">
-            {t("Close", "Fermer", "Cerrar")}
-          </button>
-        </div>
-        <KitchenOptions />
-      </div>
-    );
-  }
-
   const voiceLabel =
     voice.status === "listening"
-      ? t("Listening…", "À l'écoute…", "Escuchando…")
+      ? t("Listening…", "À l'écoute…")
       : voice.status === "denied"
-        ? t(
-            "Microphone blocked — type instead",
-            "Micro bloqué — écrivez plutôt",
-            "Micrófono bloqueado. Escribe tu búsqueda.",
-          )
+        ? t("Microphone blocked — type instead", "Micro bloqué — écrivez plutôt")
         : voice.status === "unsupported"
-          ? t(
-              "Voice isn't supported on this browser",
-              "La voix n'est pas prise en charge ici",
-              "Este navegador no admite la búsqueda por voz.",
-            )
+          ? t("Voice isn't supported on this browser", "La voix n'est pas prise en charge ici")
           : voice.status === "error"
-            ? t(
-                "Voice failed — try typing",
-                "Échec de la voix — essayez d'écrire",
-                "No se pudo reconocer tu voz. Escribe tu búsqueda.",
-              )
-            : t(
-                "Tap the mic and say what you're craving",
-                "Touchez le micro et dites votre envie",
-                "Toca el micrófono y di qué te apetece.",
-              );
+            ? t("Voice failed — try typing", "Échec de la voix — essayez d'écrire")
+            : t("Tap the mic and say what you're craving", "Touchez le micro et dites votre envie");
 
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("Search the menu", "Rechercher au menu", "Buscar en el menú")}
-      tabIndex={-1}
-      className="dim-in fixed inset-0 z-[90] overflow-hidden flex flex-col bg-background/95 backdrop-blur-xl"
-    >
+    <div className="dim-in fixed inset-0 z-[70] flex flex-col bg-background/95 backdrop-blur-xl">
       <span aria-hidden className="night-grain pointer-events-none absolute inset-0 opacity-60" />
       <span
         aria-hidden
@@ -139,7 +103,7 @@ export function SearchOverlay() {
       />
       <div className="sheet-up relative mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-hidden px-4 pb-8 pt-6 sm:px-6">
         <div className="flex items-center gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-2 border border-border bg-card px-2 py-3">
+          <div className="flex flex-1 items-center gap-3 border border-border bg-card px-4 py-3">
             <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <input
               ref={inputRef}
@@ -151,18 +115,14 @@ export function SearchOverlay() {
                   track("food_search_submitted", { query });
                 }
               }}
-              aria-label={t("Search the menu", "Rechercher au menu", "Buscar en el menú")}
-              placeholder={t(
-                "What are you craving?",
-                "Quelle est votre envie ?",
-                "¿Qué te apetece?",
-              )}
-              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+              aria-label={t("Search the menu", "Rechercher au menu")}
+              placeholder={t("What are you craving?", "Quelle est votre envie ?")}
+              className="w-full bg-transparent text-lg outline-none placeholder:text-muted-foreground"
             />
             {hasQuery && (
               <button
                 onClick={() => setQuery("")}
-                aria-label={t("Clear search", "Effacer la recherche", "Borrar búsqueda")}
+                aria-label={t("Clear search", "Effacer la recherche")}
                 className="rounded-md p-1 text-muted-foreground hover:text-foreground focus-ppp"
               >
                 <X className="h-4 w-4" />
@@ -178,7 +138,7 @@ export function SearchOverlay() {
                 }
               }}
               disabled={!voice.supported}
-              aria-label={t("Search by voice", "Recherche vocale", "Buscar por voz")}
+              aria-label={t("Search by voice", "Recherche vocale")}
               className={`inline-flex h-10 w-10 shrink-0 items-center justify-center transition-colors focus-ppp ${
                 voice.status === "listening"
                   ? "listening-ring bg-primary text-primary-foreground"
@@ -198,7 +158,7 @@ export function SearchOverlay() {
             onClick={closeSearch}
             className="border border-border px-4 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
           >
-            {t("Close", "Fermer", "Cerrar")}
+            {t("Close", "Fermer")}
           </button>
         </div>
 
@@ -223,7 +183,7 @@ export function SearchOverlay() {
 
         <div className="mt-5 flex flex-wrap gap-2">
           {CRAVINGS.map((c) => {
-            const label = t(c.en, c.fr, c.es ?? c.en);
+            const label = lang === "fr" ? c.fr : c.en;
             return (
               <button
                 key={c.en}
@@ -244,13 +204,13 @@ export function SearchOverlay() {
             <section>
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-sm uppercase tracking-widest text-accent">
-                  {t("Recent", "Récents", "Búsquedas recientes")}
+                  {t("Recent", "Récents")}
                 </h2>
                 <button
                   onClick={clearRecentSearches}
                   className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
                 >
-                  {t("Clear", "Effacer", "Borrar")}
+                  {t("Clear", "Effacer")}
                 </button>
               </div>
               <ul className="mt-3 space-y-1">
@@ -271,7 +231,7 @@ export function SearchOverlay() {
           {!hasQuery && (
             <section className="mt-8">
               <h2 className="font-display text-sm uppercase tracking-widest text-accent">
-                {t("Browse the menu", "Parcourir le menu", "Explora el menú")}
+                {t("Browse the menu", "Parcourir le menu")}
               </h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {categories.map((c) => (
@@ -298,13 +258,12 @@ export function SearchOverlay() {
           {hasQuery && results.isEmpty && (
             <div className="border border-dashed border-border p-8 text-center">
               <p className="font-display text-2xl uppercase">
-                {t("Nothing matched that", "Aucun résultat", "No hay resultados")}
+                {t("Nothing matched that", "Aucun résultat")}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
                 {t(
-                  "Try a food word like gyros, souvlaki or poutine.",
-                  "Essayez un mot comme gyros, souvlaki ou poutine.",
-                  "Prueba con gyros, souvlaki o poutine.",
+                  "Try a food word like poutine, taouk or pizza.",
+                  "Essayez un mot comme poutine, taouk ou pizza.",
                 )}
               </p>
             </div>
@@ -315,22 +274,19 @@ export function SearchOverlay() {
               {results.categories.length > 0 && (
                 <section>
                   <h2 className="font-display text-sm uppercase tracking-widest text-accent">
-                    {t("Categories", "Catégories", "Categorías")}
+                    {t("Categories", "Catégories")}
                   </h2>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {results.categories.map((c) => (
-                      <Link
-                        to="/order"
-                        search={{ category: c.id }}
+                      <button
                         key={c.id}
-                        onClick={() => {
-                          closeSearch();
-                          track("search_category_selected", { categoryId: c.id, query });
-                        }}
+                        onClick={() =>
+                          track("search_category_selected", { categoryId: c.id, query })
+                        }
                         className="border border border-primary/60 bg-card px-4 py-2 text-sm font-semibold focus-ppp"
                       >
                         <Highlighted label={localizedName(c, lang)} terms={results.terms} />
-                      </Link>
+                      </button>
                     ))}
                   </div>
                 </section>
@@ -339,7 +295,7 @@ export function SearchOverlay() {
               {results.items.length > 0 && (
                 <section>
                   <h2 className="font-display text-sm uppercase tracking-widest text-accent">
-                    {t("Items", "Articles", "Productos")}
+                    {t("Items", "Articles")}
                   </h2>
                   <ul className="mt-3 space-y-2">
                     {results.items.map((item, i) => (
@@ -348,12 +304,9 @@ export function SearchOverlay() {
                         className="rise-in"
                         style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
                       >
-                        <Link
-                          to="/order"
-                          search={{ item: item.id }}
+                        <button
                           onClick={() => {
                             addRecentSearch(query);
-                            closeSearch();
                             track("search_product_selected", { itemId: item.id, query });
                           }}
                           className="press-tap card-lift group flex w-full items-center gap-3 border border-border bg-card p-2 text-left transition-colors hover:border-primary focus-ppp"
@@ -376,7 +329,7 @@ export function SearchOverlay() {
                             </span>
                           )}
                           <ArrowRight className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-hover:translate-x-1" />
-                        </Link>
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -386,7 +339,7 @@ export function SearchOverlay() {
               {results.related.length > 0 && (
                 <section>
                   <h2 className="font-display text-sm uppercase tracking-widest text-accent">
-                    {t("Goes well with", "Va bien avec", "Combina bien con")}
+                    {t("Goes well with", "Va bien avec")}
                   </h2>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {results.related.map((c) => (

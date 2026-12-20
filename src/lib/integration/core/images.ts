@@ -1,7 +1,7 @@
 /**
  * IMAGE REPOSITORY
  *
- * Provider image URLs are never rendered directly by customer screens. Mythos & Go
+ * Provider image URLs are never rendered directly by customer screens. PPP
  * decides what a customer sees, in this order:
  *
  *   1. PPP-owned image (our photography / art direction)   -> "ppp"
@@ -23,7 +23,7 @@ export interface ResolvedImage {
 }
 
 export interface ImageResolutionInput {
-  /** Image Mythos & Go owns for this product/category, if any. */
+  /** Image PPP owns for this product/category, if any. */
   pppUrl?: string | null;
   /** Locally cached copy of the provider image, if any. */
   cachedUrl?: string | null;

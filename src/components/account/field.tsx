@@ -1,5 +1,4 @@
 import { useState, type InputHTMLAttributes } from "react";
-import { usePPP } from "@/context/ppp-store";
 import { Eye, EyeOff } from "lucide-react";
 
 export function Field({
@@ -47,7 +46,6 @@ export function PasswordField({
   autoComplete?: string;
   capsHint?: boolean;
 }) {
-  const { t } = usePPP();
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
 
@@ -68,25 +66,13 @@ export function PasswordField({
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          aria-label={
-            show
-              ? t("Hide password", "Masquer le mot de passe", "Ocultar contraseña")
-              : t("Show password", "Afficher le mot de passe", "Mostrar contraseña")
-          }
+          aria-label={show ? "Hide password" : "Show password"}
           className="press-tap absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center text-muted-foreground focus-ppp"
         >
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </span>
-      {caps && (
-        <span className="mt-1 block text-[0.7rem] text-accent">
-          {t(
-            "Caps Lock is on.",
-            "Le verrouillage des majuscules est activé.",
-            "El bloqueo de mayúsculas está activado.",
-          )}
-        </span>
-      )}
+      {caps && <span className="mt-1 block text-[0.7rem] text-accent">Caps Lock is on.</span>}
       {error ? (
         <span className="mt-1 block text-[0.7rem] text-primary">{error}</span>
       ) : hint ? (

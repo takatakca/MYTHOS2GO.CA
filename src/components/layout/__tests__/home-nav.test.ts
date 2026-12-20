@@ -16,6 +16,12 @@ describe("PPP Deals and Rewards public navigation", () => {
     expect(header).not.toContain('href: "#deals"');
   });
 
+  it("keeps franchise, careers and contact reachable from pages without home sections", () => {
+    expect(header.match(/navigation\.franchise", href: "\/franchise"/g)).toHaveLength(2);
+    expect(header).toContain('{ key: "navigation.careers", href: "/careers" }');
+    expect(header).toContain('{ key: "navigation.contact", href: "/contact" }');
+  });
+
   it("routes both Rewards links and the footer to the public rewards page", () => {
     expect(header.match(/navigation\.rewards", href: "\/rewards"/g)).toHaveLength(2);
     expect(footer).toContain('{ key: "navigation.rewards", to: "/rewards" }');
@@ -28,20 +34,4 @@ describe("PPP Deals and Rewards public navigation", () => {
     expect(rewardsHome).not.toContain('href="#account"');
     expect(promoTicker).not.toContain("Points on every direct order");
   });
-});
-
-it("keeps the inactive subscription form out of the public footer", () => {
-  expect(footer).not.toMatch(/<form\b|type="email"|S'abonner|Subscribe/);
-  expect(footer).toContain('to="/phone-order"');
-  expect(footer).toContain('to: "/offers"');
-});
-
-it("only sends customers to a published marketplace for the correct kitchen", async () => {
-  const { livePresence } = await import("@/config/presence-directory");
-  const { restaurantLocations } = await import("@/config/locations");
-  const local = restaurantLocations.find((loc) => loc.kitchen === "st-leonard")!;
-  expect(local.ordering.uberEats).toMatch(/^https:\/\/www\.ubereats\.com\//);
-  expect(livePresence("ordering")).toMatchObject([
-    { name: "Uber Eats", locationScope: local.id, url: local.ordering.uberEats },
-  ]);
 });

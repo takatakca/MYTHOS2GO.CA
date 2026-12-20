@@ -1,7 +1,7 @@
 /**
- * INTERNAL Mythos & Go ORDER MODEL
+ * INTERNAL PPP ORDER MODEL
  *
- * Mythos & Go owns the order. The first-party Food Hub and POS providers are a
+ * PPP owns the order. The first-party Food Hub and POS providers are a
  * downstream destination, never the source of truth for the customer record.
  *
  * All money is stored in CENTS to avoid floating point drift. `null` means
@@ -83,7 +83,7 @@ export interface OrderItem {
 
 /**
  * The customer projection an order may hold. TAKATAK stays the identity
- * authority; Mythos & Go keeps a reference plus what fulfilment truly needs.
+ * authority; PPP keeps a reference plus what fulfilment truly needs.
  */
 export interface OrderCustomer {
   customerId: string | null;
@@ -153,7 +153,7 @@ export interface BmoMoneyRequest {
 
 export interface InternalOrder {
   id: string;
-  /** Human-facing number. Null until a provider or Mythos & Go issues a real one. */
+  /** Human-facing number. Null until a provider or PPP issues a real one. */
   orderNumber: string | null;
   customerId: string | null;
   locationId: string;

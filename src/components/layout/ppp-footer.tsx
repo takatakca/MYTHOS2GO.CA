@@ -1,10 +1,9 @@
-import { DEFAULT_BRAND_ID } from "@/config/brands";
 import { MapPin, Phone } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
-
-import { marketplaceSupport } from "@/config/external-presence";
-import { canOrder, locationHours, locationSocial } from "@/config/locations";
+import { pppBusiness } from "@/config/business";
+import { orderingChannels } from "@/config/external-presence";
+import { canOrder, locationSocial, type RestaurantLocation } from "@/config/locations";
 import { trackExternalOrder, trackSocialLink } from "@/lib/analytics";
 import { pppSocials } from "@/components/home/follow-ppp";
 import { GoogleGlyph } from "@/components/brand/social-icons";
@@ -39,15 +38,18 @@ const helpLinks: Array<{ key: TranslationKey; href: string }> = [
   { key: "navigation.myOrders", href: "/orders" },
 ];
 
-/** Mythos & Go's footer on pppmtl.com; the franchise footer (its own kitchens and links) on a brand domain. */
-export function PPPFooter() {
+/** PPP's footer on pppmtl.com; the franchise footer (its own kitchens and links) on a brand domain. */
+type FooterProps = { pageLocation?: RestaurantLocation | undefined };
+
+export function PPPFooter({ pageLocation }: FooterProps) {
   const brand = useBrand();
-  return brand.id === DEFAULT_BRAND_ID ? <PPPOwnFooter /> : <BrandFooter />;
+  return brand.id === "ppp" ? <PPPOwnFooter pageLocation={pageLocation} /> : <BrandFooter />;
 }
 
-function PPPOwnFooter() {
-  const { t, tr, openOrderSheet, lang } = usePPP();
-  const location = useSelectedRestaurantLocation();
+function PPPOwnFooter({ pageLocation }: FooterProps) {
+  const { t, tr, openOrderSheet } = usePPP();
+  const selectedLocation = useSelectedRestaurantLocation();
+  const location = pageLocation ?? selectedLocation;
   const social = locationSocial(location);
   const orderable = canOrder(location);
 
@@ -56,13 +58,21 @@ function PPPOwnFooter() {
     { id: "doordash", url: location.ordering.doorDash },
     { id: "skip", url: location.ordering.skip },
   ].filter((c) => c.url) as { id: "uber_eats" | "doordash" | "skip"; url: string }[];
+  const channelMeta = {
+    uber_eats: orderingChannels.find((c) => c.id === "uber_eats"),
+    doordash: orderingChannels.find((c) => c.id === "doordash"),
+    skip: orderingChannels.find((c) => c.id === "skip"),
+  } as const;
+
   return (
     <footer className="border-t border-border bg-background">
       <div className="mx-auto max-w-[110rem] px-3 pt-12 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
           <div>
             <p className="text-[0.55rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-              {t("Selected location", "Emplacement sélectionné", "Sucursal seleccionada")}
+              {pageLocation
+                ? t("Restaurant", "Restaurant", "Restaurante")
+                : t("Selected location", "Emplacement sélectionné", "Sucursal seleccionada")}
             </p>
             <p className="mt-1 font-display text-2xl uppercase leading-none">
               {location.neighborhood}
@@ -92,26 +102,33 @@ function PPPOwnFooter() {
               )}
             </address>
 
-            {orderable ? (
-              <button
-                onClick={openOrderSheet}
-                className="mt-4 bg-primary px-6 py-3 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
-              >
-                {tr("navigation.orderNow")}
-              </button>
-            ) : (
-              <Link
-                to="/locations/$slug"
-                params={{ slug: location.slug }}
-                className="mt-4 inline-block border border-border px-6 py-3 font-display text-xl uppercase leading-none focus-ppp hover:border-primary"
-              >
-                {location.lifecycleStatus === "coming_soon"
-                  ? t("Ordering coming soon", "Commande bientôt disponible", "Pedidos muy pronto")
-                  : t("View location", "Voir l'emplacement", "Ver sucursal")}
-              </Link>
-            )}
+            {!pageLocation &&
+              (orderable ? (
+                <button
+                  onClick={openOrderSheet}
+                  className="mt-4 bg-primary px-6 py-3 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+                >
+                  {tr("navigation.orderNow")}
+                </button>
+              ) : (
+                <Link
+                  to="/locations/$slug"
+                  params={{ slug: location.slug }}
+                  className="mt-4 inline-block border border-border px-6 py-3 font-display text-xl uppercase leading-none focus-ppp hover:border-primary"
+                >
+                  {location.lifecycleStatus === "coming_soon"
+                    ? t("Ordering coming soon", "Commande bientôt disponible", "Pedidos muy pronto")
+                    : t("View location", "Voir l'emplacement", "Ver sucursal")}
+                </Link>
+              ))}
+            <p className="mt-6 max-w-sm text-xs leading-relaxed text-muted-foreground">
+              {t(
+                "Email offers are not available yet.",
+                "Les offres par courriel ne sont pas encore disponibles.",
+                "Las ofertas por correo electrónico aún no están disponibles.",
+              )}
+            </p>
 
-            <p className="mt-4 text-sm text-muted-foreground">{locationHours(location, lang)}</p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {pppSocials
                 .filter((s) => Object.values(social).includes(s.href))
@@ -122,7 +139,7 @@ function PPPOwnFooter() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackSocialLink(s.id)}
-                      aria-label={`Visit Mythos & Go on ${s.name}`}
+                      aria-label={`Visit PPP Pizzeria on ${s.name}`}
                       className="inline-flex items-center gap-1.5 border border-border px-3 py-2 text-[0.6rem] font-bold uppercase tracking-widest text-muted-foreground transition-transform duration-200 hover:scale-[1.08] hover:text-foreground focus-ppp"
                     >
                       <s.Icon className="h-3.5 w-3.5 text-primary" aria-hidden />
@@ -137,7 +154,7 @@ function PPPOwnFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackSocialLink("google")}
-                    aria-label="View Mythos & Go on Google"
+                    aria-label="View PPP Pizzeria on Google"
                     className="inline-flex items-center gap-1.5 border border-border px-3 py-2 text-[0.6rem] font-bold uppercase tracking-widest text-muted-foreground transition-transform duration-200 hover:scale-[1.08] hover:text-foreground focus-ppp"
                   >
                     <GoogleGlyph className="h-3.5 w-3.5 text-primary" />
@@ -154,27 +171,42 @@ function PPPOwnFooter() {
                 {tr("navigation.order")}
               </h3>
               <ul className="mt-3 space-y-2">
-                <li>
-                  <Link
-                    to="/phone-order"
-                    className="text-sm text-muted-foreground hover:text-foreground focus-ppp"
-                  >
-                    {t("Order by phone", "Commander par téléphone", "Pedir por teléfono")}
-                  </Link>
-                </li>
-                {locationChannels.map((c) => (
-                  <li key={c.id}>
-                    <a
-                      href={c.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => trackExternalOrder(c.id, location.id)}
-                      className="text-sm text-muted-foreground hover:text-foreground focus-ppp"
+                {orderable && (
+                  <li>
+                    <Link
+                      to="/order"
+                      className="text-sm text-muted-foreground transition-colors hover:text-foreground focus-ppp"
                     >
-                      {marketplaceSupport[c.id].name}
-                    </a>
+                      {t("PPP Direct", "PPP Direct")}
+                    </Link>
                   </li>
-                ))}
+                )}
+                {locationChannels.length > 0 && location.lifecycleStatus === "open" ? (
+                  locationChannels.map((c) => {
+                    const meta = channelMeta[c.id];
+                    return (
+                      <li key={c.id}>
+                        <a
+                          href={c.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => trackExternalOrder(c.id)}
+                          className="text-sm text-muted-foreground transition-colors hover:text-foreground focus-ppp"
+                        >
+                          {meta?.name ?? c.id}
+                        </a>
+                      </li>
+                    );
+                  })
+                ) : !orderable ? (
+                  <li className="text-sm text-muted-foreground">
+                    {t(
+                      "Online ordering unavailable here",
+                      "Commande en ligne indisponible ici",
+                      "Pedidos en línea no disponibles aquí",
+                    )}
+                  </li>
+                ) : null}
               </ul>
             </div>
 
@@ -237,17 +269,18 @@ function PPPOwnFooter() {
         <div className="mt-10 flex items-center gap-3">
           <PPPLogo variant="footer" />
           <span className="font-display text-sm uppercase tracking-[0.3em] text-muted-foreground">
-            {location.neighborhood} · Montréal
+            {location.neighborhood}
+            {location.neighborhood !== location.city ? ` · ${location.city}` : ""}
           </span>
         </div>
         <p className="mt-4 select-none font-display text-[18vw] uppercase leading-[0.75] text-muted-foreground lg:text-[13vw]">
-          Mythos & Go
+          PPP Pizzeria
         </p>
         <div className="mt-4 flex justify-start">
           <LanguageSwitcher variant="compact" />
         </div>
         <p className="border-t border-border py-5 text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
-          © {new Date().getFullYear()} Mythos &amp; Go
+          © {new Date().getFullYear()} {pppBusiness.displayName}
         </p>
       </div>
     </footer>

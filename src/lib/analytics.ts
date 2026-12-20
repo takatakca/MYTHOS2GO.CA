@@ -61,7 +61,7 @@ export function trackSocialLink(
 }
 
 /**
- * Any outbound click to an external Mythos & Go profile, listing or storefront.
+ * Any outbound click to an external PPP profile, listing or storefront.
  * Carries the real provider — never a hardcoded one — plus the category and
  * the location the record belongs to. No personal data, ever.
  */

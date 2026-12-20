@@ -18,16 +18,19 @@ import {
   BRANDS,
   GROUP_PHONE,
   getBrand,
-  kitchenForBrand,
+  mobileBrandDescription,
+  brandKitchen,
   PLATFORM_NAMES,
   brandPhone,
+  brandOrigin,
   liveLinks,
   orderLinkUrl,
   type Brand,
   DEFAULT_BRAND_ID,
 } from "@/config/brands";
+import { directoryBrand, directoryKitchens } from "@/lib/brand/directory";
 import { itemForClover, kitchenAddress } from "@/lib/brand/facts";
-import { SITE_URL } from "@/config/site";
+import { mythosPublicMenu } from "@/lib/brand/mythos-catalog";
 import { brandMarkSvg } from "@/components/brand/brand-mark";
 import {
   DELIVERY_FEE_CENTS,
@@ -37,7 +40,7 @@ import {
   websiteDeliveryAt,
 } from "@/config/delivery";
 import { DEFAULT_TIP_PERCENT, MAX_TIP_CENTS, QUEBEC_TAX_RATES, TIP_PERCENTS } from "@/lib/pricing";
-import { restaurantLocations } from "@/config/locations";
+import { NDG_LOCATION_ID, restaurantLocations } from "@/config/locations";
 import type { MenuItem } from "@/data/menu";
 import type { OrderError } from "@/lib/orders/errors";
 import type { InternalOrder } from "@/lib/orders/types";
@@ -60,8 +63,8 @@ function thumbOf(src: string): string {
 export interface MobileItem {
   id: string;
   categoryId: string;
-  name: { en: string; fr: string; es: string };
-  description: { en: string; fr: string; es: string };
+  name: { en: string; fr: string; es?: string };
+  description: { en: string; fr: string; es?: string };
   /** CAD dollars, as on the website menu (the server prices the order again from Clover). */
   price: number | null;
   compareAtPrice: number | null;
@@ -78,16 +81,20 @@ function toMobileItem(item: MenuItem, origin: string): MobileItem {
   return {
     id: item.id,
     categoryId: item.categoryId,
-    name: { en: item.nameEn, fr: item.nameFr, es: item.nameEs ?? item.nameEn },
-    description: { en: item.descriptionEn, fr: item.descriptionFr, es: item.descriptionEs ?? item.descriptionEn },
+    name: { en: item.nameEn, fr: item.nameFr, ...(item.nameEs ? { es: item.nameEs } : {}) },
+    description: {
+      en: item.descriptionEn,
+      fr: item.descriptionFr,
+      ...(item.descriptionEs ? { es: item.descriptionEs } : {}),
+    },
     price: item.price,
     compareAtPrice: item.compareAtPrice ?? null,
     image: abs(origin, item.image),
     thumb: abs(origin, thumbOf(item.image)),
     badges: item.badges,
-    orderable: item.isAvailable && item.price !== null && Boolean(item.cloverItemId),
+    orderable: item.isAvailable && item.price !== null && item.cloverItemId !== null,
     modifierGroups: item.modifierGroups ?? [],
-    search: [item.nameEn, item.nameFr, item.nameEs, ...item.aliasesEn, ...item.aliasesFr, ...(item.aliasesEs ?? [])]
+    search: [item.nameEn, item.nameFr, item.nameEs ?? "", ...item.aliasesEn, ...item.aliasesFr]
       .join(" ")
       .toLowerCase(),
   };
@@ -99,11 +106,11 @@ function brandView(brand: Brand, origin: string) {
     id: brand.id,
     name: brand.name,
     domain: brand.domain,
-    url: `https://${brand.domain}`,
+    url: brand.publicListingUrl ?? `https://${brand.domain}`,
     icon: brand.icon,
-    // Mythos & Go keeps its own artwork; the other brands use their text-logo mark (the same SVG the website shows).
-    logo: null,
-    markSvg: brandMarkSvg(brand),
+    // PPP keeps its own artwork; the other brands use their text-logo mark (the same SVG the website shows).
+    logo: brand.id === "ppp" ? abs(origin, "/brand/ppp-pizzeria-logo.png") : null,
+    markSvg: brand.id === "ppp" ? null : brandMarkSvg(brand),
     colors: {
       primary: brand.primary || "#d61f1f",
       accent: brand.accent || "#ffc93c",
@@ -111,7 +118,7 @@ function brandView(brand: Brand, origin: string) {
     },
     cuisine: brand.cuisine,
     hook: brand.hook,
-    description: brand.description,
+    description: mobileBrandDescription(brand),
     phone,
     heroItemIds: brand.heroItems
       .map((id) => itemForClover(id)?.id)
@@ -144,46 +151,76 @@ function brandView(brand: Brand, origin: string) {
 export function mobileCatalog(
   origin: string,
   flags: { onlineOrdering: boolean; interac: boolean },
+  catalog: "shared" | "mythos" = "shared",
 ) {
-  const items = menuRepository
-    .getItems(null)
-    .filter((i) => i.isAvailable)
-    .map((i) => toMobileItem(i, origin));
-  const known = new Set(items.map((i) => i.id));
-  const categories = menuRepository
-    .getCategories(null)
-    .map((c) => ({
-      id: c.id,
-      slug: c.slug,
-      name: { en: c.nameEn, fr: c.nameFr, es: c.nameEs ?? c.nameEn },
-      description: { en: c.descriptionEn, fr: c.descriptionFr, es: c.descriptionEs ?? c.descriptionEn },
-      image: abs(origin, c.image),
-      sortOrder: c.sortOrder,
-      count: items.filter((i) => i.categoryId === c.id).length,
-    }))
-    .filter((c) => c.count > 0)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
-  const locations = menuRepository.getLocations().map((l) => {
-    const config = restaurantLocations.find((r) => r.id === l.id);
-    return {
-      id: l.id,
-      slug: l.slug,
-      kitchen: config?.kitchen ?? null,
-      name: l.name,
-      address: `${l.address}, ${l.city}, ${l.province} ${l.postalCode ?? ""}`.trim(),
-      phone: l.phone,
-      delivery: websiteDeliveryAt(l.id),
-      // The kitchen's map point (only NDG is mapped today); null elsewhere.
-      coords: websiteDeliveryAt(l.id) ? RESTAURANT_COORDS : null,
-      mapsUrl: config?.google?.directionsUrl ?? config?.google?.listingUrl ?? null,
-      rating: config?.google?.rating ?? null,
-      marketplaces: [
-        { id: "ubereats", name: "Uber Eats", url: l.links.uberEatsUrl },
-        { id: "doordash", name: "DoorDash", url: l.links.doorDashUrl },
-        { id: "skip", name: "SkipTheDishes", url: l.links.skipUrl },
-      ].filter((m): m is { id: string; name: string; url: string } => Boolean(m.url)),
-    };
+  const mythos = catalog === "mythos";
+  const directory = getBrand("ppp");
+  const defaultBrand = getBrand(DEFAULT_BRAND_ID);
+  const { items: menuItems, categories: menuCategories } = mythos
+    ? mythosPublicMenu()
+    : {
+        items: menuRepository.getItems(null).filter((item) => item.isAvailable),
+        categories: menuRepository.getCategories(null),
+      };
+  const items = menuItems.map((item) => {
+    const view = toMobileItem(item, origin);
+    return mythos ? { ...view, orderable: false } : view;
   });
+  const known = new Set(items.map((item) => item.id));
+  const categories = menuCategories
+    .flatMap((c) => {
+      const dishes = menuItems.filter((item) => item.categoryId === c.id);
+      if (dishes.length === 0) return [];
+      return {
+        id: c.id,
+        slug: c.slug,
+        name: { en: c.nameEn, fr: c.nameFr, ...(c.nameEs ? { es: c.nameEs } : {}) },
+        description: {
+          en: c.descriptionEn,
+          fr: c.descriptionFr,
+          ...(c.descriptionEs ? { es: c.descriptionEs } : {}),
+        },
+        image: abs(origin, c.image),
+        sortOrder: c.sortOrder,
+        count: dishes.length,
+      };
+    })
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const locations = menuRepository
+    .getLocations()
+    .filter((location) => !mythos || location.id === NDG_LOCATION_ID)
+    .map((l) => {
+      const address = `${l.address}, ${l.city}, ${l.province} ${l.postalCode ?? ""}`.trim();
+      const base = { id: l.id, slug: l.slug, kitchen: "ndg" as const, address, phone: l.phone };
+      if (mythos) {
+        return {
+          ...base,
+          name: `${defaultBrand.name} NDG`,
+          delivery: false,
+          coords: null,
+          mapsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`,
+          rating: null,
+          marketplaces: [],
+        };
+      }
+      const config = restaurantLocations.find((r) => r.id === l.id);
+      const delivery = websiteDeliveryAt(l.id);
+      return {
+        ...base,
+        name: l.name,
+        delivery,
+        // The kitchen's map point (only NDG is mapped today); null elsewhere.
+        coords: delivery ? RESTAURANT_COORDS : null,
+        mapsUrl: config?.google?.directionsUrl ?? config?.google?.listingUrl ?? null,
+        rating: config?.google?.rating ?? null,
+        marketplaces: [
+          { id: "ubereats", name: "Uber Eats", url: l.links.uberEatsUrl },
+          { id: "doordash", name: "DoorDash", url: l.links.doorDashUrl },
+          { id: "skip", name: "SkipTheDishes", url: l.links.skipUrl },
+        ].filter((m): m is { id: string; name: string; url: string } => Boolean(m.url)),
+      };
+    });
+  const onlineOrdering = !mythos && flags.onlineOrdering;
   return {
     version: MOBILE_API_VERSION,
     generatedAt: new Date().toISOString(),
@@ -195,7 +232,7 @@ export function mobileCatalog(
       .getPopularItems(null, 12)
       .map((i) => i.id)
       .filter((id) => known.has(id)),
-    offers: menuRepository.getOffers(null).map((o) => ({
+    offers: (mythos ? [] : menuRepository.getOffers(null)).map((o) => ({
       id: o.id,
       title: { en: o.titleEn, fr: o.titleFr },
       description: { en: o.descriptionEn, fr: o.descriptionFr },
@@ -204,34 +241,38 @@ export function mobileCatalog(
       compareAtPrice: o.compareAtPrice ?? null,
     })),
     locations,
-    kitchens: getBrand(DEFAULT_BRAND_ID).kitchens.map(({ kitchen }) => {
-      const k = kitchenForBrand(getBrand(DEFAULT_BRAND_ID), kitchen);
-      return {
+    kitchens: directoryKitchens(defaultBrand)
+      .map((id) => brandKitchen(defaultBrand, id))
+      .map((k) => ({
         id: k.id,
         label: { en: k.labelEn, fr: k.labelFr },
         area: k.area,
         address: kitchenAddress(k),
         hours: k.hours,
-      };
-    }),
-    brands: [...BRANDS]
+      })),
+    brands: (mythos ? [defaultBrand] : [...BRANDS])
       .sort((a, b) =>
-        a.id === DEFAULT_BRAND_ID ? -1 : b.id === DEFAULT_BRAND_ID ? 1 : a.name.localeCompare(b.name, "fr"),
+        a.id === DEFAULT_BRAND_ID
+          ? -1
+          : b.id === DEFAULT_BRAND_ID
+            ? 1
+            : a.name.localeCompare(b.name, "fr"),
       )
-      .map((b) => brandView(b, origin))
+      .map((b) => brandView(directoryBrand(directory, b), origin))
       .map((b) => ({
         ...b,
+        url: mythos ? brandOrigin(defaultBrand) : b.url,
         heroItemIds: b.heroItemIds.filter((id) => known.has(id)),
         // A dish that is sold out or hidden on the website is hidden in the app too.
         rails: b.rails.map((r) => ({ ...r, itemIds: r.itemIds.filter((id) => known.has(id)) })),
       })),
     checkout: {
-      onlineOrdering: flags.onlineOrdering,
-      card: flags.onlineOrdering,
-      interac: flags.onlineOrdering && flags.interac,
-      deliveryFeeCents: DELIVERY_LOCATION_SLUGS.length ? DELIVERY_FEE_CENTS : null,
-      deliveryLocationSlugs: DELIVERY_LOCATION_SLUGS,
-      deliveryAreas: DELIVERY_FSAS,
+      onlineOrdering,
+      card: onlineOrdering,
+      interac: onlineOrdering && flags.interac,
+      deliveryFeeCents: mythos ? null : DELIVERY_FEE_CENTS,
+      deliveryLocationSlugs: mythos ? [] : DELIVERY_LOCATION_SLUGS,
+      deliveryAreas: mythos ? [] : DELIVERY_FSAS,
       taxRates: QUEBEC_TAX_RATES,
       tipPercents: [...TIP_PERCENTS],
       defaultTipPercent: DEFAULT_TIP_PERCENT,
@@ -308,7 +349,7 @@ export function requestOrigin(request: Request): string {
     const proto = request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
     return `${proto === "http" && !/^(localhost|127\.)/.test(host) ? "https" : proto}://${host}`;
   } catch {
-    return SITE_URL;
+    return "https://pppmtl.com";
   }
 }
 

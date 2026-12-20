@@ -6,9 +6,9 @@ import { usePPP } from "@/context/ppp-store";
 import { trackExternalPresenceClick } from "@/lib/analytics";
 
 function useRecordCopy(record: PresenceRecord) {
-  const { t } = usePPP();
+  const { lang } = usePPP();
   return {
-    blurb: t(record.blurbEn, record.blurbFr, record.blurbEs),
+    blurb: lang === "fr" ? record.blurbFr : record.blurbEn,
     place: presenceLocationLabel(record),
     name: platformMeta(record.iconKey)?.name ?? record.name,
   };
@@ -70,7 +70,7 @@ export function StandardPlatformCard({
 
 /**
  * Muted treatment for records belonging to a closed or superseded identity.
- * Deliberately not a warning colour — this is Mythos & Go's history, not an error.
+ * Deliberately not a warning colour — this is PPP's history, not an error.
  */
 export function HistoricalPlatformCard({
   record,

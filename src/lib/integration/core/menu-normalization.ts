@@ -138,7 +138,7 @@ export interface NormalizedMenu {
   syncedAt: string;
 }
 
-/** Stable Mythos & Go IDs and approved-first imagery; no untrusted CDN hotlinking. */
+/** Stable PPP IDs and approved-first imagery; no untrusted CDN hotlinking. */
 export function normalizeMenu(
   menu: UniversalMenu,
   validated: MenuValidationResult,

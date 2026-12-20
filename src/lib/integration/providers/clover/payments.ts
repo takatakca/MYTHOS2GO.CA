@@ -1,7 +1,7 @@
 /**
  * Clover payment adapter. SERVER ONLY.
  *
- * Mythos & Go never touches card data. Payment happens on Clover's Hosted Checkout page: placeOrder returns its link
+ * PPP never touches card data. Payment happens on Clover's Hosted Checkout page: placeOrder returns its link
  * (orders.ts) and Clover's webhook confirms the payment (webhook.ts). There is no payment intent to create here.
  */
 

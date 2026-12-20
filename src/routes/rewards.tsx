@@ -1,3 +1,6 @@
+import { MythosInfoPage } from "@/components/support/mythos-help";
+import { useBrand } from "@/context/brand";
+import { currentBrandId } from "@/lib/brand/current";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
@@ -9,27 +12,47 @@ import { usePPP } from "@/context/ppp-store";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/rewards")({
-  head: () => ({
-    meta: [
-      { title: "Mythos & Go Rewards | Mythos & Go" },
-      {
-        name: "description",
-        content:
-          "Learn about Mythos & Go Rewards. The loyalty program is being prepared and points are not active yet. Browse the real Mythos & Go menu and current offers.",
-      },
-      { property: "og:title", content: "Mythos & Go Rewards | Mythos & Go" },
-      {
-        property: "og:description",
-        content: "Mythos & Go Rewards is being prepared; points and sign-up are not active yet.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/rewards") },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/rewards") }],
-  }),
-  component: RewardsPage,
+  head: () => {
+    if (currentBrandId() === "mythos") {
+      return {
+        meta: [
+          { title: "Rewards | Mythos & Go" },
+          {
+            name: "description",
+            content: "Ask the kitchen about rewards before placing your order.",
+          },
+        ],
+        links: [{ rel: "canonical", href: canonicalUrl("/rewards") }],
+      };
+    }
+    return {
+      meta: [
+        { title: "PPP Rewards | PPP Pizzeria Montréal" },
+        {
+          name: "description",
+          content:
+            "Learn about PPP Rewards. The loyalty program is being prepared and points are not active yet. Browse the real PPP menu and current offers.",
+        },
+        { property: "og:title", content: "PPP Rewards | PPP Pizzeria" },
+        {
+          property: "og:description",
+          content: "PPP Rewards is being prepared; points and sign-up are not active yet.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/rewards") },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/rewards") }],
+    };
+  },
+  component: StorefrontInfoPage,
 });
+
+function StorefrontInfoPage() {
+  const brand = useBrand();
+  if (brand.id === "mythos") return <MythosInfoPage topic="rewards" />;
+  return <RewardsPage />;
+}
 
 function RewardsPage() {
   const { t } = usePPP();
@@ -39,17 +62,19 @@ function RewardsPage() {
       <PPPHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <section className="max-w-4xl border border-border bg-card p-6 sm:p-10">
-          <p className="font-display text-xs uppercase tracking-[0.3em] text-accent">
-            Mythos &amp; Go
-          </p>
+          <p className="font-display text-xs uppercase tracking-[0.3em] text-accent">PPP Rewards</p>
           <h1 className="mt-3 font-display text-5xl uppercase leading-[0.9] sm:text-7xl">
-            {t("Rewards and points", "Fidélité et points", "Recompensas y puntos")}
+            {t(
+              "Rewards are on the way",
+              "Les récompenses s'en viennent",
+              "Las recompensas vienen pronto",
+            )}
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
             {t(
-              "Mythos & Go's loyalty program is being prepared. Points are not being earned or tracked yet, and rewards registration is not available. We will explain the program here once it is ready.",
-              "Le programme de fidélité Mythos & Go est en préparation. Aucun point n'est accumulé ni comptabilisé pour l'instant, et l'inscription aux récompenses n'est pas disponible. Nous présenterons le programme ici lorsqu'il sera prêt.",
-              "El programa de fidelidad Mythos & Go está en preparación. Todavía no se acumulan ni registran puntos, y la inscripción no está disponible. Aquí explicaremos el programa cuando esté listo.",
+              "PPP's loyalty program is being prepared. Points are not being earned or tracked yet, and rewards registration is not available. We will explain the program here once it is ready.",
+              "Le programme de fidélité PPP est en préparation. Aucun point n'est accumulé ni comptabilisé pour l'instant, et l'inscription aux récompenses n'est pas disponible. Nous présenterons le programme ici lorsqu'il sera prêt.",
+              "El programa de fidelidad PPP está en preparación. Todavía no se acumulan ni registran puntos, y la inscripción no está disponible. Aquí explicaremos el programa cuando esté listo.",
             )}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">

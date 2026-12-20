@@ -1,9 +1,11 @@
+import { localizedName } from "@/lib/search";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import { Minus, Phone, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { usePPP, useSelectedLocation } from "@/context/ppp-store";
+import { useIsPPP } from "@/context/brand";
+import { canContinuePPPDirect } from "@/lib/ppp-checkout-location";
 import { menuRepository } from "@/lib/menu-repository";
-import { localizedName } from "@/lib/search";
 import { cartTotals, selectionLabels } from "@/lib/cart";
 import { marketplaceChannels } from "@/lib/channels";
 import { track } from "@/lib/analytics";
@@ -15,8 +17,21 @@ import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
  * not wired, so the final action is truthful about what happens next.
  */
 export function CartPanel() {
-  const { cart, cartOpen, closeCart, setLineQuantity, removeLine, clearCart, mode, lang, t } =
-    usePPP();
+  const {
+    cart,
+    cartOpen,
+    closeCart,
+    setLineQuantity,
+    removeLine,
+    clearCart,
+    mode,
+    lang,
+    t,
+    locationId,
+    selectedLocationId,
+    openLocationSheet,
+  } = usePPP();
+  const isPPP = useIsPPP();
   const navigate = useNavigate();
   const location = useSelectedLocation();
   const totals = cartTotals(cart);
@@ -26,6 +41,50 @@ export function CartPanel() {
   useDialogKeyboard(cartOpen, closeCart, dialogRef, closeButtonRef);
 
   if (!cartOpen) return null;
+
+  if (!canContinuePPPDirect(isPPP, selectedLocationId, locationId)) {
+    return (
+      <div className="dim-in fixed inset-0 z-[88] flex justify-end bg-background/80 backdrop-blur-sm">
+        <aside
+          ref={dialogRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("Your order", "Votre commande", "Tu pedido")}
+          className="flex h-full w-full max-w-md flex-col gap-4 bg-card p-5"
+        >
+          <button
+            ref={closeButtonRef}
+            onClick={closeCart}
+            aria-label={t("Close", "Fermer", "Cerrar")}
+            className="self-end border border-border p-2 focus-ppp"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <h2 className="font-display text-2xl uppercase">
+            {t("Choose your kitchen", "Choisissez votre cuisine", "Elige tu cocina")}
+          </h2>
+          <p role="status">
+            {t(
+              "PPP Direct is not available for this selection. Your basket has not been transferred to another restaurant.",
+              "PPP Direct n’est pas disponible pour cette sélection. Votre panier n’a pas été transféré à une autre succursale.",
+              "PPP Direct no está disponible para esta selección. Tu carrito no se ha transferido a otro restaurante.",
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              closeCart();
+              openLocationSheet();
+            }}
+            className="bg-primary px-5 py-3 font-display text-lg uppercase text-primary-foreground focus-ppp"
+          >
+            {t("Choose another location", "Choisir une autre succursale", "Elegir otra sucursal")}
+          </button>
+        </aside>
+      </div>
+    );
+  }
 
   return (
     <div className="dim-in fixed inset-0 z-[88] flex justify-end bg-background/80 backdrop-blur-sm">
@@ -64,8 +123,8 @@ export function CartPanel() {
               <p className="mt-2 text-sm text-muted-foreground">
                 {t(
                   "Add something from the menu to get started.",
-                  "Ajoutez un plat du menu pour commencer.",
-                  "Añade un plato del menú para empezar.",
+                  "Ajoutez un article du menu pour commencer.",
+                  "Agrega un artículo del menú para empezar.",
                 )}
               </p>
             </div>
@@ -153,7 +212,7 @@ export function CartPanel() {
                 {t(
                   "Subtotal of priced items",
                   "Sous-total des items avec prix",
-                  "Subtotal de artículos con precio",
+                  "Subtotal de los artículos con precio",
                 )}
               </span>
               <span className="font-display text-3xl leading-none">
@@ -165,7 +224,7 @@ export function CartPanel() {
                 {t(
                   `${totals.unpricedLines} item(s) are priced by the restaurant and are not in this subtotal.`,
                   `${totals.unpricedLines} item(s) sont tarifés par le restaurant et ne sont pas inclus dans ce sous-total.`,
-                  `${totals.unpricedLines} artículo(s) pendientes de precio no se incluyen en este subtotal.`,
+                  `El restaurante fijará el precio de ${totals.unpricedLines} artículo(s) que aún no figuran en el subtotal.`,
                 )}
               </p>
             )}
@@ -173,7 +232,7 @@ export function CartPanel() {
               {t(
                 "Taxes, delivery and any fees are confirmed by the restaurant when the order is placed.",
                 "Taxes, livraison et frais sont confirmés par le restaurant au moment de la commande.",
-                "El restaurante confirma los impuestos y los gastos de entrega al hacer el pedido.",
+                "El restaurante confirma los impuestos, el envío y los demás cargos al hacer el pedido.",
               )}
             </p>
 
@@ -199,13 +258,13 @@ export function CartPanel() {
               className="cta-motion mt-4 w-full bg-primary px-5 py-4 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
               style={{ boxShadow: "var(--shadow-glow)" }}
             >
-              {t("Review order", "Vérifier la commande", "Revisar el pedido")}
+              {t("Continue", "Continuer", "Continuar")}
             </button>
             <p className="mt-2 text-center text-[0.6rem] uppercase tracking-widest text-muted-foreground">
               {t(
-                "Check your kitchen and ordering options before submitting.",
-                "Vérifiez la cuisine et les options de commande avant de confirmer.",
-                "Comprueba la cocina y las opciones antes de confirmar.",
+                "Review your details next — payment is confirmed with the restaurant.",
+                "Vérifiez vos informations ensuite — le paiement se confirme avec le restaurant.",
+                "Revisa tus datos — el pago se confirma con el restaurante.",
               )}
             </p>
 
@@ -237,7 +296,7 @@ export function CartPanel() {
               onClick={clearCart}
               className="mt-3 w-full text-[0.6rem] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
             >
-              {t("Clear order", "Vider la commande", "Vaciar pedido")}
+              {t("Clear order", "Vider la commande", "Vaciar el pedido")}
             </button>
           </div>
         )}

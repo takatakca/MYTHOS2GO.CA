@@ -9,7 +9,7 @@ import { pppBusiness } from "@/config/business";
 import { RESTAURANT_COORDS } from "@/config/delivery";
 
 export const dispatchPickup = {
-  businessName: "Mythos & Go — NDG",
+  businessName: "PPP Pizzeria — NDG",
   street: pppBusiness.address.line1,
   city: pppBusiness.address.city,
   province: pppBusiness.address.province,

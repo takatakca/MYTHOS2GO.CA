@@ -1,5 +1,5 @@
 /**
- * Clover inventory, normalised for the Mythos & Go site. PURE: no imports, no I/O, no credentials.
+ * Clover inventory, normalised for the PPP site. PURE: no imports, no I/O, no credentials.
  *
  * Used in three places with the same rules:
  *   - `scripts/clover/snapshot.ts` writes `src/data/clover/inventory.snapshot.json` from a Clover export or the API;
@@ -63,7 +63,7 @@ export interface CloverInventory {
 export const INTERNAL_CATEGORY =
   /^\s*(archive\b|menu\s+employ|instore\s+promo|in-store\s+promo|menu\s+promotionnel|test\b)/i;
 
-/** The slug rule of the Mythos & Go site ids (`sous-marin-steak`, `quesadillas-buf`), capped like the site's ids. */
+/** The slug rule of the PPP site ids (`sous-marin-steak`, `quesadillas-buf`), capped like the site's ids. */
 export function slugify(value: string): string {
   return value
     .toLowerCase()

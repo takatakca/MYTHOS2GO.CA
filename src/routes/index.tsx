@@ -1,4 +1,3 @@
-import { DEFAULT_BRAND_ID } from "@/config/brands";
 import { createFileRoute } from "@tanstack/react-router";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
@@ -10,11 +9,12 @@ import { MostOrdered } from "@/components/home/most-ordered";
 import { OffersGrid } from "@/components/home/offers-grid";
 import { CategoryExplorer } from "@/components/home/category-explorer";
 import { CartPanel } from "@/components/order/cart-panel";
-
+import { Rewards } from "@/components/home/rewards";
 import { DealBanner } from "@/components/marketing/deal-banner";
 import { StickyOrderCTA } from "@/components/layout/sticky-order-cta";
 import { AccountModule } from "@/components/home/account-module";
-
+import { AppMenu } from "@/components/home/app-preview";
+import { GiftCardBlock } from "@/components/home/gift-card-block";
 import { OrderYourWay } from "@/components/home/order-your-way";
 import { FreshFromPPP } from "@/components/home/fresh-from-ppp";
 import { WhatPeopleSay } from "@/components/home/what-people-say";
@@ -58,7 +58,7 @@ function franchiseHomeHead(brand: Brand) {
 export const Route = createFileRoute("/")({
   head: () => {
     const brand = currentBrand();
-    return brand.id === DEFAULT_BRAND_ID ? pppHomeHead() : franchiseHomeHead(brand);
+    return brand.id === "ppp" ? pppHomeHead() : franchiseHomeHead(brand);
   },
   component: Index,
 });
@@ -66,17 +66,17 @@ export const Route = createFileRoute("/")({
 function pppHomeHead() {
   return {
     meta: [
-      { title: "Mythos & Go | Gyros & Souvlaki in Notre-Dame-de-Grâce" },
+      { title: "PPP Pizzeria Montreal | Pizza, Chicken & Poutine in NDG" },
       {
         name: "description",
         content:
-          "Explore the Mythos & Go menu in Montréal. Gyros, souvlaki, pitas, plates, poutine and Greek salad. Find our NDG and Saint-Léonard kitchens.",
+          "Order pickup or delivery from PPP Pizzeria Montreal in Notre-Dame-de-Grâce, 6280 Av. Somerled. Pizza, rotisserie chicken, poutine, shawarma and combo deals.",
       },
-      { property: "og:title", content: "Mythos & Go NDG | Gyros et souvlaki" },
+      { property: "og:title", content: "PPP Pizzeria NDG | Poulet · Pizza · Poutine" },
       {
         property: "og:description",
         content:
-          "Greek pita wraps, souvlaki plates and gyros poutine at 6280 Av. Somerled in Notre-Dame-de-Grâce.",
+          "Explore the PPP Pizzeria menu, prices and pickup or delivery options at 6280 Av. Somerled, Notre-Dame-de-Grâce.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -89,10 +89,14 @@ function pppHomeHead() {
 
 function Index() {
   const brand = useBrand();
-  if (brand.id !== DEFAULT_BRAND_ID) {
+  if (brand.id !== "ppp") {
     return (
       <FranchiseShell>
-        <BrandStorePage brand={brand} origin={currentOrigin()} />
+        <BrandStorePage
+          brand={brand}
+          origin={currentOrigin()}
+          showRelatedRestaurants={brand.id !== "mythos"}
+        />
       </FranchiseShell>
     );
   }
@@ -111,9 +115,10 @@ function PPPIndex() {
         <DealBanner />
         <CategoryExplorer />
         <OrderYourWay />
-
+        <Rewards />
         <AccountModule />
-
+        <AppMenu />
+        <GiftCardBlock />
         <LocationsSection />
         <LocationStrip />
         <StoryBand />

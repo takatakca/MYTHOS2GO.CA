@@ -14,14 +14,13 @@ export function WhatPeopleSay() {
   const location = useSelectedRestaurantLocation();
   const { rating, reviewCount, listingUrl, reviewsUrl } = location.google;
   const link = reviewsUrl ?? listingUrl;
-  if (!link && !(rating && reviewCount)) return null;
 
   return (
     <section className="mx-auto max-w-[110rem] px-3 py-10 sm:px-6 lg:py-14">
       <Reveal className="flex flex-col items-start gap-5 border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div>
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {t("What people say", "Ce qu'on en dit", "Opiniones")}
+            {t("What people say", "Ce qu'on en dit")}
           </p>
           {rating && reviewCount ? (
             <div className="mt-2 flex items-center gap-3">
@@ -43,9 +42,8 @@ export function WhatPeopleSay() {
           ) : (
             <p className="mt-2 max-w-md text-sm text-muted-foreground">
               {t(
-                "See what guests say about this kitchen on Google.",
-                "Consultez les avis de cette cuisine sur Google.",
-                "Consulta las opiniones sobre este local en Google.",
+                "Reviews for this location aren't synced yet — see it live on Google.",
+                "Les avis pour cet emplacement ne sont pas encore synchronisés — consultez-les sur Google.",
               )}
             </p>
           )}
@@ -59,7 +57,7 @@ export function WhatPeopleSay() {
             className="inline-flex items-center gap-2 border border-border px-5 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp"
           >
             <GoogleGlyph className="h-4 w-4 text-primary" />
-            {t("Read reviews on Google", "Lire les avis sur Google", "Leer reseñas en Google")}
+            {t("Read reviews on Google", "Lire les avis sur Google")}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         )}

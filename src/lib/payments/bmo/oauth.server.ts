@@ -2,14 +2,13 @@
  * BMO OAuth 2.0 (authorization code, as BMO's spec defines it). SERVER ONLY.
  *
  *   1. An admin on the tablet taps "Connect BMO" → GET /admin/bmo/connect → BMO's login page, where the restaurant's
- *      BMO business user authorizes Mythos & Go once.
+ *      BMO business user authorizes PPP once.
  *   2. BMO → GET /auth/bmo/callback?code&state → tokens stored sealed (AES-256-GCM) in ppp.integration_tokens
  *      (migration 0004), or in memory when that table is missing (then a restart asks to connect again).
  *   3. Access tokens last 15 min and are refreshed with the refresh token (1 month, renewed on every refresh).
  * Register this redirect URI with BMO:  <PUBLIC_SITE_URL>/auth/bmo/callback
  */
 import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
-import { SITE_URL } from "@/config/site";
 import { adminRequestAuthorized } from "@/lib/security/admin.server";
 import { cookieFrom, setCookieHeader, signValue, verifyValue } from "@/lib/security/signed-cookie";
 import {
@@ -38,7 +37,7 @@ export interface BmoTokens {
 }
 
 const env = (k: string) => process.env[k]?.trim() || "";
-const siteUrl = () => (env("PUBLIC_SITE_URL") || SITE_URL).replace(/\/+$/, "");
+const siteUrl = () => (env("PUBLIC_SITE_URL") || "https://pppmtl.com").replace(/\/+$/, "");
 export const bmoRedirectUri = () => `${siteUrl()}/auth/bmo/callback`;
 
 function derivedKey(purpose: string): Buffer | null {
