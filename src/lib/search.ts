@@ -1,14 +1,42 @@
 import { categories, menuItems, type Lang, type MenuCategory, type MenuItem } from "@/data/menu";
 import { expandFoodTerm } from "@/data/food-terms";
 
-export function normalize(value: string) {
-  return value
+/** One character, lower-cased, without accents; ligatures spelled out ("Bœuf" is typed "boeuf"). */
+function fold(char: string) {
+  return char
     .toLowerCase()
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/[^a-z0-9\s]/g, " ");
+}
+
+/** Normalized text, plus the position in `value` that each normalized character came from. */
+function normalizeWithOrigin(value: string) {
+  let text = "";
+  const origin: number[] = [];
+  let gapAt = -1;
+  for (let i = 0; i < value.length; i++) {
+    for (const c of fold(value.charAt(i))) {
+      if (/\s/.test(c)) {
+        if (text && gapAt < 0) gapAt = i;
+        continue;
+      }
+      if (gapAt >= 0) {
+        text += " ";
+        origin.push(gapAt);
+        gapAt = -1;
+      }
+      text += c;
+      origin.push(i);
+    }
+  }
+  return { text, origin };
+}
+
+export function normalize(value: string) {
+  return normalizeWithOrigin(value).text;
 }
 
 /** Words that carry no food meaning in either language. */
@@ -269,14 +297,14 @@ export function localizedDescription(
 /** Splits a label so matched search terms can be emphasized without garish highlighting. */
 export function highlightParts(label: string, terms: string[]) {
   if (terms.length === 0) return [{ text: label, match: false }];
-  const normalizedLabel = normalize(label);
+  const { text, origin } = normalizeWithOrigin(label);
   const flags = new Array(label.length).fill(false);
   for (const term of terms) {
     let from = 0;
-    while (from <= normalizedLabel.length) {
-      const idx = normalizedLabel.indexOf(term, from);
+    while (from <= text.length) {
+      const idx = text.indexOf(term, from);
       if (idx === -1) break;
-      for (let k = idx; k < idx + term.length && k < flags.length; k++) flags[k] = true;
+      for (const at of origin.slice(idx, idx + term.length)) flags[at] = true;
       from = idx + term.length;
     }
   }
