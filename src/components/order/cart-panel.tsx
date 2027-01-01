@@ -261,7 +261,7 @@ export function CartPanel() {
                 >
                   <Phone className="h-5 w-5" aria-hidden="true" />
                   {t("Call to order", "Appeler pour commander", "Llamar para pedir")}{" "}
-                  {phoneOnly.display}
+                  <span className="whitespace-nowrap">{phoneOnly.display}</span>
                 </a>
                 <p className="mt-2 text-center text-xs text-muted-foreground">
                   {t(
