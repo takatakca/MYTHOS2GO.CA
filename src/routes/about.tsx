@@ -38,11 +38,10 @@ export const Route = createFileRoute("/about")({
     if (currentBrandId() === "mythos") {
       return {
         meta: [
-          { title: "About Mythos & Go" },
+          { title: "À propos de Mythos & Go" },
           {
             name: "description",
-            content:
-              "Our Greek street food includes gyros and souvlaki, served in pitas or on plates.",
+            content: "Notre cuisine de rue grecque : gyros et souvlaki, en pita ou en assiette.",
           },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/about") }],

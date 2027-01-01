@@ -49,16 +49,6 @@ const CHANNEL_ID = { ubereats: "uber_eats", doordash: "doordash", skip: "skip" }
 
 /** Square brand mark (the logo) of any brand, not only the site's own. */
 export function BrandMark({ brand, className = "" }: { brand: Brand; className?: string }) {
-  if (brand.id === "ppp") {
-    return (
-      <img
-        src="/brand/ppp-pizzeria-logo.png"
-        alt="PPP Pizzeria"
-        className={`bg-black object-contain p-1 ${className}`}
-        loading="lazy"
-      />
-    );
-  }
   return (
     <span
       className={`block overflow-hidden [&>svg]:h-full [&>svg]:w-full ${className}`}
@@ -172,7 +162,9 @@ function OrderButtons({
           style={{ boxShadow: "var(--shadow-glow)" }}
         >
           <ShoppingBag className="h-4 w-4" />
-          {t("Order online", "Commander en ligne")}
+          {brand.id === "mythos"
+            ? t("Choose my dishes", "Choisir mes plats", "Elegir mis platos")
+            : t("Order online", "Commander en ligne")}
         </a>
       )}
       {apps.map(({ link, name, url }) => (

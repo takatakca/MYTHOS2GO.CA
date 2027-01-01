@@ -115,7 +115,7 @@ function mythosLocationHead({ slug, kitchen, phone, directions }: MythosLocation
   const url = canonicalUrl(`/locations/${slug}`);
   const name = `${mythosBrand.name} — ${kitchen.area}`;
   const title = `${name} | ${kitchen.street}`;
-  const description = `Hours, directions and kitchen contact for ${name} at ${kitchen.street}, ${kitchen.city}.`;
+  const description = `Heures, itinéraire et téléphone de ${name}, ${kitchen.street}, ${kitchen.city}.`;
 
   return {
     meta: [

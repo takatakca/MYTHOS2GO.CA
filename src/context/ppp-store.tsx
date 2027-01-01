@@ -132,7 +132,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
   // Franchise domains start in French (Québec); PPP keeps English. A saved choice still wins.
   const brand = useBrand();
   const [state, setState] = useState<Persisted>(() =>
-    brand.id === "ppp" || brand.id === "mythos" ? defaults : { ...defaults, lang: "fr" },
+    brand.id === "ppp" ? defaults : { ...defaults, lang: "fr" },
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchSeed, setSearchSeed] = useState("");
@@ -205,7 +205,11 @@ export function PPPProvider({ children }: { children: ReactNode }) {
       ...state,
       setLang: (lang) => persist({ ...state, lang, preferredLanguage: lang }),
       setPreferredLanguage: (lang) => persist({ ...state, lang, preferredLanguage: lang }),
-      tr: (key) => translate(state.lang, key),
+      // The shared dictionary is written for PPP: another brand shows its own name.
+      tr: (key) => {
+        const text = translate(state.lang, key);
+        return brand.id === "ppp" ? text : text.replace(/\bPPP(?: Direct)?\b/g, brand.name);
+      },
       setLocationId: (locationId) => {
         track("location_selected", { locationId });
         persist({ ...state, locationId });
@@ -323,7 +327,17 @@ export function PPPProvider({ children }: { children: ReactNode }) {
         }
       },
     };
-  }, [state, persist, searchOpen, searchSeed, locationSheetOpen, orderSheetOpen, cartOpen]);
+  }, [
+    brand.id,
+    brand.name,
+    state,
+    persist,
+    searchOpen,
+    searchSeed,
+    locationSheetOpen,
+    orderSheetOpen,
+    cartOpen,
+  ]);
 
   const recoveryMessage = cartRecovery
     ? state.lang === "fr"

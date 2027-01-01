@@ -213,7 +213,7 @@ for (const path of routes) {
     );
   }
   if (path === "/checkout") {
-    assert.match(body, /<h1[^>]*>Online checkout is unavailable<\/h1>/, path);
+    assert.match(body, /<h1[^>]*>La caisse en ligne est indisponible<\/h1>/, path);
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.match(body, /href="\/order"/, path);
     assert.match(body, /href="\/menu"/, path);
@@ -241,7 +241,7 @@ for (const path of routes) {
     }
   }
   if (path === "/connect") {
-    assert.match(body, /<h1[^>]*>Find Mythos &amp; Go online<\/h1>/, path);
+    assert.match(body, /<h1[^>]*>Trouver Mythos &amp; Go en ligne<\/h1>/, path);
     assert.match(body, /href="tel:\+14509994999"/, path);
     for (const destination of ["/menu", "/locations", "/contact", "/support"]) {
       assert.ok(body.includes('href="' + destination + '"'), path + ": missing " + destination);
@@ -253,7 +253,7 @@ for (const path of routes) {
     );
   }
   if (path === "/help") {
-    assert.match(body, /<h1[^>]*>Mythos &amp; Go Help centre<\/h1>/, path);
+    assert.match(body, /<h1[^>]*>Centre d’aide Mythos &amp; Go<\/h1>/, path);
     assert.match(body, /href="tel:\+14509994999"/, path);
     for (const destination of ["/support", "/track", "/menu", "/locations", "/faq"]) {
       assert.ok(body.includes('href="' + destination + '"'), path + ": missing " + destination);
@@ -265,7 +265,7 @@ for (const path of routes) {
     );
   }
   if (path === "/support/order") {
-    assert.match(body, /<h1[^>]*>Help with a Mythos &amp; Go order<\/h1>/, path);
+    assert.match(body, /<h1[^>]*>Aide pour une commande Mythos &amp; Go<\/h1>/, path);
     assert.match(body, /href="tel:\+14509994999"/, path);
     for (const destination of ["/locations", "/track", "/support"]) {
       assert.ok(body.includes('href="' + destination + '"'), path + ": missing " + destination);
@@ -277,7 +277,7 @@ for (const path of routes) {
     );
   }
   if (path === "/contact") {
-    assert.match(body, /<h1[^>]*>Contact Mythos &amp; Go<\/h1>/, path);
+    assert.match(body, /<h1[^>]*>Contacter Mythos &amp; Go<\/h1>/, path);
     assert.equal((body.match(/href="tel:\+14509994999"/g) ?? []).length, 1, path);
     assert.deepEqual(
       [...body.matchAll(/data-mythos-kitchen="([^"]+)"/g)].map(([, id]) => id),
@@ -300,7 +300,7 @@ for (const path of routes) {
     );
   }
   if (path === "/phone-order") {
-    assert.match(body, /<h1[^>]*>Order by phone<\/h1>/, path);
+    assert.match(body, /<h1[^>]*>Commander par téléphone<\/h1>/, path);
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.match(body, /6280 Av\.? Somerled/, path);
     assert.match(body, /5839 Rue Jean-Talon E/, path);
@@ -308,7 +308,7 @@ for (const path of routes) {
       [...body.matchAll(/data-mythos-kitchen="([^"]+)"/g)].map(([, id]) => id),
       ["ndg", "st-leonard"],
     );
-    assert.equal((body.match(/Every day, 11:00 AM to 11:00 PM/g) ?? []).length, 2);
+    assert.equal((body.match(/Tous les jours, de 11 h à 23 h/g) ?? []).length, 2);
     assert.match(body, /href="\/menu"/, path);
     assert.match(body, /href="\/support"/, path);
     assert.doesNotMatch(
@@ -318,7 +318,7 @@ for (const path of routes) {
     );
   }
   if (path === "/track") {
-    assert.match(body, /<h1[^>]*>Track your order<\/h1>/, path);
+    assert.match(body, /<h1[^>]*>Suivre votre commande<\/h1>/, path);
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.match(body, /href="\/support"/, path);
     assert.doesNotMatch(
@@ -328,7 +328,7 @@ for (const path of routes) {
     );
   }
   if (path === "/account") {
-    assert.match(body, /<h1[^>]*>Mythos &amp; Go account help<\/h1>/, path);
+    assert.match(body, /<h1[^>]*>Aide pour les comptes Mythos &amp; Go<\/h1>/, path);
     assert.match(body, /<meta name="robots" content="noindex"/, path);
     for (const destination of ["/support/order", "/locations"]) {
       assert.ok(body.includes('href="' + destination + '"'), path + ": missing " + destination);
@@ -350,7 +350,7 @@ for (const path of routes) {
     );
     assert.match(locationCopy, /href="\/locations\/ndg"/, path);
     assert.match(locationCopy, /href="\/locations\/saint-leonard"/, path);
-    assert.equal((locationCopy.match(/Every day, 11:00 AM to 11:00 PM/g) ?? []).length, 2);
+    assert.equal((locationCopy.match(/Tous les jours, de 11 h à 23 h/g) ?? []).length, 2);
     assert.doesNotMatch(
       locationCopy,
       /<iframe\b|href="(?:\/checkout|https?:\/\/[^"]*(?:clover\.com|ubereats\.com|doordash\.com|skipthedishes\.com))/i,
@@ -360,7 +360,7 @@ for (const path of routes) {
   if (path === "/locations/ndg" || path === "/locations/saint-leonard") {
     const ndg = path.endsWith("/ndg");
     assert.match(body, ndg ? /6280 Av\.? Somerled/ : /5839 Rue Jean-Talon E/, path);
-    assert.match(body, /Every day, 11:00 AM to 11:00 PM/, path);
+    assert.match(body, /Tous les jours, de 11 h à 23 h/, path);
     assert.match(body, /href="tel:\+14509994999"/, path);
     assert.match(body, /href="\/order"/, path);
     assert.match(markup, /"opens":"11:00","closes":"23:00"/, path);

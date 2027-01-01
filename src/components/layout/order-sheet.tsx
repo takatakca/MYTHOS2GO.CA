@@ -5,7 +5,7 @@ import { DeliveryAddressSheet } from "@/components/order/delivery-address-sheet"
 import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { orderChannels } from "@/lib/channels";
 import { useBrand, useOrderingChannels } from "@/context/brand";
-import { brandPhone } from "@/config/brands";
+import { brandKitchen, brandPhone, hoursText } from "@/config/brands";
 import { canOrder, type RestaurantLocation } from "@/config/locations";
 import { trackExternalOrder } from "@/lib/analytics";
 import { locationLabel } from "@/lib/location-hours";
@@ -71,6 +71,80 @@ function LocalOptions({ restaurant }: { restaurant: RestaurantLocation }) {
   );
 }
 
+/** A brand without online checkout: call the kitchen, never another brand's order page or app stores. */
+function PhoneOrderSheet() {
+  const { closeOrderSheet, t, lang } = usePPP();
+  const brand = useBrand();
+  const phone = brandPhone(brand);
+  const dialog = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  useDialogKeyboard(true, closeOrderSheet, dialog, close);
+  const title = t(
+    `Order at ${brand.name}`,
+    `Commander chez ${brand.name}`,
+    `Pedir en ${brand.name}`,
+  );
+  return (
+    <div className="fixed inset-0 z-[85] flex items-end justify-center bg-background/85 backdrop-blur-sm sm:items-center">
+      <div
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto border border-border bg-card p-5 promo-in"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-2xl uppercase leading-none">{title}</h2>
+          <button
+            type="button"
+            ref={close}
+            onClick={closeOrderSheet}
+            aria-label={t("Close", "Fermer", "Cerrar")}
+            className="border border-border p-3 focus-ppp"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">
+          {t(
+            "Orders are taken by phone. Call to confirm your kitchen, the pickup time or whether delivery is available.",
+            "Les commandes se prennent par téléphone. Appelez pour confirmer la cuisine, l’heure de cueillette ou si la livraison est offerte.",
+            "Los pedidos se hacen por teléfono. Llame para confirmar el local, la hora de recogida o si hay entrega disponible.",
+          )}
+        </p>
+        <a
+          href={`tel:${phone.e164}`}
+          className="mt-4 flex items-center justify-center gap-2 bg-primary px-4 py-4 text-center font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+        >
+          <Phone className="h-5 w-5" aria-hidden="true" />
+          {t("Call", "Appeler", "Llamar")} {phone.display}
+        </a>
+        <Link
+          to="/menu"
+          onClick={closeOrderSheet}
+          className="mt-2 block border border-border px-4 py-3 text-center font-display text-lg uppercase leading-tight focus-ppp"
+        >
+          {t("View the menu", "Voir le menu", "Ver el menú")}
+        </Link>
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          {brand.kitchens.map(({ kitchen }) => {
+            const place = brandKitchen(brand, kitchen);
+            return (
+              <li key={kitchen} className="border border-border p-3 text-sm">
+                <strong className="block">{lang === "fr" ? place.labelFr : place.labelEn}</strong>
+                <span className="block">
+                  {place.street}, {place.city}
+                </span>
+                <span className="block text-muted-foreground">{hoursText(place, lang)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 /**
  * "Order your way" — one place that ranks direct ordering above every
  * marketplace, with phone ordering kept as a first-class fallback.
@@ -88,6 +162,7 @@ export function OrderSheet({ pageLocation }: { pageLocation?: RestaurantLocation
   const [addressOpen, setAddressOpen] = useState(false);
   const [address, setAddress] = useState<string | null>(null);
   if (!orderSheetOpen) return null;
+  if (brand.id === "mythos") return <PhoneOrderSheet />;
   // The legacy menu location can still be NDG when the visitor picked a different storefront.
   if (brand.id === "ppp" && !canOrder(restaurant)) {
     return <LocalOptions restaurant={restaurant} />;

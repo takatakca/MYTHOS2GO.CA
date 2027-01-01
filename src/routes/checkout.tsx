@@ -58,13 +58,13 @@ export const Route = createFileRoute("/checkout")({
     meta:
       currentBrandId() === "mythos"
         ? [
-            { title: "Checkout unavailable | Mythos & Go" },
+            { title: "Caisse en ligne indisponible | Mythos & Go" },
             {
               name: "description",
               content:
-                "Online checkout is unavailable for Mythos & Go. Browse the menu or find the contact details for your kitchen.",
+                "La caisse en ligne de Mythos & Go est indisponible. Consultez le menu ou les coordonnées de votre cuisine.",
             },
-            { property: "og:title", content: "Checkout unavailable | Mythos & Go" },
+            { property: "og:title", content: "Caisse en ligne indisponible | Mythos & Go" },
             { property: "og:type", content: "website" },
             { name: "robots", content: "noindex" },
             { property: "og:url", content: canonicalUrl("/checkout") },

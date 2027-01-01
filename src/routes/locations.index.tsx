@@ -28,13 +28,13 @@ export const Route = createFileRoute("/locations/")({
     meta:
       currentBrandId() === "mythos"
         ? [
-            { title: "Our Kitchens | Mythos & Go" },
+            { title: "Nos cuisines | Mythos & Go" },
             {
               name: "description",
               content:
-                "Find the two Mythos & Go kitchens and browse the public shopping centre address directory.",
+                "Les deux cuisines Mythos & Go et le répertoire public d’adresses de centres commerciaux.",
             },
-            { property: "og:title", content: "Our Kitchens | Mythos & Go" },
+            { property: "og:title", content: "Nos cuisines | Mythos & Go" },
             { property: "og:type", content: "website" },
             { property: "og:url", content: canonicalUrl("/locations") },
             { name: "twitter:card", content: "summary" },

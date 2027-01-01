@@ -145,6 +145,7 @@ export function PPPHeader({ pageLocation }: { pageLocation?: RestaurantLocation 
               {tr("navigation.trackOrder")}
             </Link>
             {showOrderLinks &&
+              orderingChannels.length > 0 &&
               orderingAction("hover:text-foreground focus-ppp", tr("navigation.otherWaysToOrder"))}
             <LanguageSwitcher variant="compact" />
           </div>
@@ -311,7 +312,7 @@ export function PPPHeader({ pageLocation }: { pageLocation?: RestaurantLocation 
               </a>
             ))}
           </div>
-          {showOrderLinks && (
+          {showOrderLinks && orderingChannels.length > 0 && (
             <>
               <p className="mt-5 text-[0.6rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
                 {t("Order online", "Commander en ligne", "Pedir en línea")}

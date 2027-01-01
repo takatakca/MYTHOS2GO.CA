@@ -16,10 +16,10 @@ export const Route = createFileRoute("/rewards")({
     if (currentBrandId() === "mythos") {
       return {
         meta: [
-          { title: "Rewards | Mythos & Go" },
+          { title: "Récompenses | Mythos & Go" },
           {
             name: "description",
-            content: "Ask the kitchen about rewards before placing your order.",
+            content: "Informez-vous des récompenses auprès de la cuisine avant de commander.",
           },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/rewards") }],

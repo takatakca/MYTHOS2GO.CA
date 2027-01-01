@@ -28,6 +28,7 @@ import { Route as OffersRouteImport } from './routes/offers'
 import { Route as OrderRouteImport } from './routes/order'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PhoneOrderRouteImport } from './routes/phone-order'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -160,6 +161,11 @@ const OrdersRoute = OrdersRouteImport.update({
 const PhoneOrderRoute = PhoneOrderRouteImport.update({
   id: '/phone-order',
   path: '/phone-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RewardsRoute = RewardsRouteImport.update({
@@ -375,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/order': typeof OrderRoute
   '/orders': typeof OrdersRouteWithChildren
   '/phone-order': typeof PhoneOrderRoute
+  '/privacy': typeof PrivacyRoute
   '/rewards': typeof RewardsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -433,6 +440,7 @@ export interface FileRoutesByTo {
   '/offers': typeof OffersRoute
   '/order': typeof OrderRoute
   '/phone-order': typeof PhoneOrderRoute
+  '/privacy': typeof PrivacyRoute
   '/rewards': typeof RewardsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -492,6 +500,7 @@ export interface FileRoutesById {
   '/order': typeof OrderRoute
   '/orders': typeof OrdersRouteWithChildren
   '/phone-order': typeof PhoneOrderRoute
+  '/privacy': typeof PrivacyRoute
   '/rewards': typeof RewardsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -553,6 +562,7 @@ export interface FileRouteTypes {
     | '/order'
     | '/orders'
     | '/phone-order'
+    | '/privacy'
     | '/rewards'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -611,6 +621,7 @@ export interface FileRouteTypes {
     | '/offers'
     | '/order'
     | '/phone-order'
+    | '/privacy'
     | '/rewards'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -669,6 +680,7 @@ export interface FileRouteTypes {
     | '/order'
     | '/orders'
     | '/phone-order'
+    | '/privacy'
     | '/rewards'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -729,6 +741,7 @@ export interface RootRouteChildren {
   OrderRoute: typeof OrderRoute
   OrdersRoute: typeof OrdersRouteWithChildren
   PhoneOrderRoute: typeof PhoneOrderRoute
+  PrivacyRoute: typeof PrivacyRoute
   RewardsRoute: typeof RewardsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -898,6 +911,13 @@ declare module '@tanstack/react-router' {
       path: '/phone-order'
       fullPath: '/phone-order'
       preLoaderRoute: typeof PhoneOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rewards': {
@@ -1215,6 +1235,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrderRoute: OrderRoute,
   OrdersRoute: OrdersRouteWithChildren,
   PhoneOrderRoute: PhoneOrderRoute,
+  PrivacyRoute: PrivacyRoute,
   RewardsRoute: RewardsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

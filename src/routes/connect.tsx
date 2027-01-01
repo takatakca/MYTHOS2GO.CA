@@ -24,13 +24,13 @@ export const Route = createFileRoute("/connect")({
     meta:
       currentBrandId() === "mythos"
         ? [
-            { title: "Find Mythos & Go Online | Montréal" },
+            { title: "Trouver Mythos & Go en ligne | Montréal" },
             {
               name: "description",
               content:
-                "Find the Mythos & Go menu, kitchen addresses and contact information in Montréal.",
+                "Le menu, les adresses et les coordonnées des cuisines Mythos & Go à Montréal.",
             },
-            { property: "og:title", content: "Find Mythos & Go Online" },
+            { property: "og:title", content: "Trouver Mythos & Go en ligne" },
             { property: "og:type", content: "website" },
             { property: "og:url", content: canonicalUrl("/connect") },
             { name: "twitter:card", content: "summary" },

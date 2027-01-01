@@ -26,7 +26,7 @@ export const Route = createFileRoute("/contact")({
             {
               name: "description",
               content:
-                "Find the Mythos & Go phone number, hours and directions for NDG and Saint-Léonard.",
+                "Téléphone, heures et itinéraires des cuisines Mythos & Go de NDG et de Saint-Léonard.",
             },
             { property: "og:title", content: "Contact | Mythos & Go" },
             { property: "og:type", content: "website" },

@@ -21,13 +21,13 @@ export const Route = createFileRoute("/track")({
     meta:
       currentBrandId() === "mythos"
         ? [
-            { title: "Track your order | Mythos & Go" },
+            { title: "Suivre votre commande | Mythos & Go" },
             {
               name: "description",
               content:
-                "For a Mythos & Go phone order, call the kitchen. For an order placed in a delivery app, check the receipt in that app.",
+                "Commande par téléphone : appelez la cuisine Mythos & Go. Commande par application : consultez le reçu dans cette application.",
             },
-            { property: "og:title", content: "Track your order | Mythos & Go" },
+            { property: "og:title", content: "Suivre votre commande | Mythos & Go" },
             { property: "og:type", content: "website" },
             { property: "og:url", content: canonicalUrl("/track") },
             { name: "twitter:card", content: "summary_large_image" },

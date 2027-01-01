@@ -20,10 +20,11 @@ export const Route = createFileRoute("/offers")({
     if (currentBrandId() === "mythos") {
       return {
         meta: [
-          { title: "Offers | Mythos & Go" },
+          { title: "Offres | Mythos & Go" },
           {
             name: "description",
-            content: "Call your kitchen to check current offers before ordering.",
+            content:
+              "Appelez votre cuisine pour connaître les offres du moment avant de commander.",
           },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/offers") }],

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/faq")({
             {
               name: "description",
               content:
-                "Find answers about the Mythos & Go kitchens, the NDG menu, pickup and delivery inquiries.",
+                "Réponses sur les cuisines Mythos & Go, le menu de NDG, la cueillette et la livraison.",
             },
             { property: "og:title", content: "FAQ | Mythos & Go" },
             { property: "og:type", content: "website" },
