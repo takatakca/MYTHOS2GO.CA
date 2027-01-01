@@ -14,13 +14,13 @@ export const Route = createFileRoute("/support/")({
     meta:
       currentBrandId() === "mythos"
         ? [
-            { title: "Support | Mythos & Go" },
+            { title: "Assistance | Mythos & Go" },
             {
               name: "description",
               content:
-                "Contact a Mythos & Go kitchen for help with a phone order, pickup or menu questions.",
+                "Joignez une cuisine Mythos & Go pour une commande par téléphone, la cueillette ou le menu.",
             },
-            { property: "og:title", content: "Support | Mythos & Go" },
+            { property: "og:title", content: "Assistance | Mythos & Go" },
             { property: "og:type", content: "website" },
             { name: "twitter:card", content: "summary_large_image" },
           ]

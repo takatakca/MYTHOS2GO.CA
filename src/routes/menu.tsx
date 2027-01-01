@@ -25,17 +25,16 @@ export const Route = createFileRoute("/menu")({
     meta:
       currentBrandId() === "mythos"
         ? [
-            { title: "Full Menu — Mythos & Go NDG | Gyros, Souvlaki & Pitas" },
+            { title: "Menu complet — Mythos & Go NDG | Gyros, souvlaki et pitas" },
             {
               name: "description",
               content:
-                "Browse gyros and souvlaki plates, pita wraps, Greek salad and gyros poutine at Mythos & Go in Notre-Dame-de-Grâce.",
+                "Assiettes et pitas gyros ou souvlaki, salade grecque et poutine gyros chez Mythos & Go à Notre-Dame-de-Grâce.",
             },
-            { property: "og:title", content: "Full Menu — Mythos & Go NDG" },
+            { property: "og:title", content: "Menu complet — Mythos & Go NDG" },
             {
               property: "og:description",
-              content:
-                "Explore the Greek menu at Mythos & Go on Somerled, with dishes and prices by category.",
+              content: "Le menu grec de Mythos & Go sur Somerled : plats et prix par catégorie.",
             },
             { property: "og:type", content: "website" },
             { name: "twitter:card", content: "summary_large_image" },

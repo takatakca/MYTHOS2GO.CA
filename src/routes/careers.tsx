@@ -19,11 +19,11 @@ export const Route = createFileRoute("/careers")({
     if (currentBrandId() === "mythos") {
       return {
         meta: [
-          { title: "Careers | Mythos & Go" },
+          { title: "Emplois | Mythos & Go" },
           {
             name: "description",
             content:
-              "Call the kitchen where you want to work to ask about openings and how to apply.",
+              "Appelez la cuisine où vous voulez travailler pour connaître les postes et la façon de postuler.",
           },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/careers") }],

@@ -3,7 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import { Minus, Phone, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { usePPP, useSelectedLocation } from "@/context/ppp-store";
-import { useIsPPP } from "@/context/brand";
+import { useBrand, useIsPPP } from "@/context/brand";
+import { brandPhone } from "@/config/brands";
 import { canContinuePPPDirect } from "@/lib/ppp-checkout-location";
 import { menuRepository } from "@/lib/menu-repository";
 import { cartTotals, selectionLabels } from "@/lib/cart";
@@ -32,10 +33,13 @@ export function CartPanel() {
     openLocationSheet,
   } = usePPP();
   const isPPP = useIsPPP();
+  const brand = useBrand();
+  // Mythos has no online checkout: the cart is the list to read out on the phone.
+  const phoneOnly = brand.id === "mythos" ? brandPhone(brand) : null;
   const navigate = useNavigate();
   const location = useSelectedLocation();
   const totals = cartTotals(cart);
-  const marketplaces = marketplaceChannels(location, mode).filter((c) => c.href);
+  const marketplaces = phoneOnly ? [] : marketplaceChannels(location, mode).filter((c) => c.href);
   const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   useDialogKeyboard(cartOpen, closeCart, dialogRef, closeButtonRef);
@@ -249,33 +253,55 @@ export function CartPanel() {
               </span>
             </div>
 
-            <button
-              onClick={() => {
-                track("cart_checkout_continued", { mode, lines: cart.length });
-                closeCart();
-                void navigate({ to: "/checkout" });
-              }}
-              className="cta-motion mt-4 w-full bg-primary px-5 py-4 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
-              style={{ boxShadow: "var(--shadow-glow)" }}
-            >
-              {t("Continue", "Continuer", "Continuar")}
-            </button>
-            <p className="mt-2 text-center text-[0.6rem] uppercase tracking-widest text-muted-foreground">
-              {t(
-                "Review your details next — payment is confirmed with the restaurant.",
-                "Vérifiez vos informations ensuite — le paiement se confirme avec le restaurant.",
-                "Revisa tus datos — el pago se confirma con el restaurante.",
-              )}
-            </p>
+            {phoneOnly ? (
+              <>
+                <a
+                  href={`tel:${phoneOnly.e164}`}
+                  className="cta-motion mt-4 flex w-full items-center justify-center gap-2 bg-primary px-5 py-4 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+                >
+                  <Phone className="h-5 w-5" aria-hidden="true" />
+                  {t("Call to order", "Appeler pour commander", "Llamar para pedir")}{" "}
+                  <span className="whitespace-nowrap">{phoneOnly.display}</span>
+                </a>
+                <p className="mt-2 text-center text-xs text-muted-foreground">
+                  {t(
+                    "Nothing is sent online. Read this list to the kitchen to place your order.",
+                    "Rien n’est envoyé en ligne. Lisez cette liste à la cuisine pour passer votre commande.",
+                    "No se envía nada en línea. Lea esta lista a la cocina para hacer su pedido.",
+                  )}
+                </p>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => {
+                    track("cart_checkout_continued", { mode, lines: cart.length });
+                    closeCart();
+                    void navigate({ to: "/checkout" });
+                  }}
+                  className="cta-motion mt-4 w-full bg-primary px-5 py-4 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+                  style={{ boxShadow: "var(--shadow-glow)" }}
+                >
+                  {t("Continue", "Continuer", "Continuar")}
+                </button>
+                <p className="mt-2 text-center text-[0.6rem] uppercase tracking-widest text-muted-foreground">
+                  {t(
+                    "Review your details next — payment is confirmed with the restaurant.",
+                    "Vérifiez vos informations ensuite — le paiement se confirme avec le restaurant.",
+                    "Revisa tus datos — el pago se confirma con el restaurante.",
+                  )}
+                </p>
 
-            {location?.links.phoneOrderNumber && (
-              <a
-                href={`tel:${location.links.phoneOrderNumber}`}
-                className="mt-3 flex items-center justify-center gap-2 border border-border px-5 py-3 font-display text-lg uppercase leading-none focus-ppp hover:border-primary"
-              >
-                <Phone className="h-4 w-4 text-primary" />
-                {t("Call to order", "Appeler pour commander", "Llamar para pedir")}
-              </a>
+                {location?.links.phoneOrderNumber && (
+                  <a
+                    href={`tel:${location.links.phoneOrderNumber}`}
+                    className="mt-3 flex items-center justify-center gap-2 border border-border px-5 py-3 font-display text-lg uppercase leading-none focus-ppp hover:border-primary"
+                  >
+                    <Phone className="h-4 w-4 text-primary" />
+                    {t("Call to order", "Appeler pour commander", "Llamar para pedir")}
+                  </a>
+                )}
+              </>
             )}
             {marketplaces.length > 0 && (
               <div className="mt-3 grid grid-cols-2 gap-2">

@@ -20,11 +20,11 @@ export const Route = createFileRoute("/gift-cards")({
     if (currentBrandId() === "mythos") {
       return {
         meta: [
-          { title: "Gift cards | Mythos & Go" },
+          { title: "Cartes-cadeaux | Mythos & Go" },
           {
             name: "description",
             content:
-              "Call before visiting to check whether your kitchen sells or accepts gift cards.",
+              "Appelez avant de venir pour savoir si votre cuisine vend ou accepte les cartes-cadeaux.",
           },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/gift-cards") }],

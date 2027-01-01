@@ -9,15 +9,16 @@ import { getOrderById, type OrderView } from "@/lib/orders/orders.functions";
 import { awaitingPayment, receiptStatus } from "@/lib/orders/receipt-status";
 import { locationById } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
+import { currentBrand } from "@/lib/brand/current";
 
 export const Route = createFileRoute("/orders/$orderId")({
   head: ({ params }) => ({
     meta: [
-      { title: `Order #${params.orderId} | PPP Pizzeria` },
+      { title: `Commande no ${params.orderId} | ${currentBrand().name}` },
       { name: "robots", content: "noindex" },
-      { name: "description", content: "View your PPP order receipt and live status." },
-      { property: "og:title", content: `PPP Order #${params.orderId}` },
-      { property: "og:description", content: "Your PPP order receipt." },
+      { name: "description", content: `Reçu et état de votre commande ${currentBrand().name}.` },
+      { property: "og:title", content: `Commande ${currentBrand().name} no ${params.orderId}` },
+      { property: "og:description", content: `Reçu de votre commande ${currentBrand().name}.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

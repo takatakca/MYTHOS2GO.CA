@@ -7,18 +7,18 @@ import { usePPP } from "@/context/ppp-store";
 import { useCustomerSession } from "@/lib/customer/session";
 import type { OrderView } from "@/lib/orders/orders.functions";
 import { canonicalUrl } from "@/config/site";
+import { currentBrand } from "@/lib/brand/current";
 
 export const Route = createFileRoute("/orders/")({
   head: () => ({
     meta: [
-      { title: "My Orders | PPP Pizzeria" },
+      { title: `Mes commandes | ${currentBrand().name}` },
       {
         name: "description",
-        content:
-          "Follow your PPP Pizzeria orders — received, preparing, ready and completed — from the Notre-Dame-de-Grâce kitchen.",
+        content: `Suivez vos commandes ${currentBrand().name} : reçues, en préparation, prêtes et terminées.`,
       },
-      { property: "og:title", content: "My Orders | PPP Pizzeria" },
-      { property: "og:description", content: "Follow your PPP Pizzeria orders." },
+      { property: "og:title", content: `Mes commandes | ${currentBrand().name}` },
+      { property: "og:description", content: `Suivez vos commandes ${currentBrand().name}.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: canonicalUrl("/orders") },

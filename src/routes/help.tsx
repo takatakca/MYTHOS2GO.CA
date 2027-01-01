@@ -32,12 +32,13 @@ export const Route = createFileRoute("/help")({
     meta:
       currentBrandId() === "mythos"
         ? [
-            { title: "Mythos & Go Help Centre | Orders, Menu & Kitchens" },
+            { title: "Centre d’aide Mythos & Go | Commandes, menu et cuisines" },
             {
               name: "description",
-              content: "Find Mythos & Go order guidance, kitchen locations and menu information.",
+              content:
+                "Aide pour commander, adresses des cuisines et renseignements sur le menu de Mythos & Go.",
             },
-            { property: "og:title", content: "Mythos & Go Help Centre" },
+            { property: "og:title", content: "Centre d’aide Mythos & Go" },
             { property: "og:type", content: "website" },
             { property: "og:url", content: canonicalUrl("/help") },
             { name: "twitter:card", content: "summary" },

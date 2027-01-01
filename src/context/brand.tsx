@@ -30,9 +30,12 @@ export function useBrand(): Brand {
   return useContext(BrandContext);
 }
 
-/** PPP keeps its own home page and links; every other brand uses the franchise front. */
+/**
+ * PPP keeps its own home page and links; every other brand uses the franchise front. Compare with PPP itself,
+ * never with the default brand: on this site the default brand is Mythos.
+ */
 export function useIsPPP(): boolean {
-  return useBrand().id === DEFAULT_BRAND_ID;
+  return useBrand().id === "ppp";
 }
 
 export function railItems(rail: BrandRail): MenuItem[] {
@@ -71,7 +74,7 @@ const PLATFORM_TO_CHANNEL = { ubereats: "uber_eats", doordash: "doordash", skip:
 export function useOrderingChannels(lang: "en" | "fr" | "es"): OrderingChannelConfig[] {
   const brand = useBrand();
   return useMemo(() => {
-    if (brand.id === DEFAULT_BRAND_ID) return orderingChannels;
+    if (brand.id === "ppp") return orderingChannels;
     const seen = new Set<string>();
     const out: OrderingChannelConfig[] = [];
     for (const { kitchen } of brand.kitchens) {

@@ -20,13 +20,13 @@ export const Route = createFileRoute("/account_/sign-in")({
     meta:
       currentBrandId() === "mythos" && !backendEnabled
         ? [
-            { title: "Account help | Mythos & Go" },
+            { title: "Aide pour les comptes | Mythos & Go" },
             { name: "robots", content: "noindex" },
             {
               name: "description",
-              content: "Find Mythos & Go order help and kitchen contact information.",
+              content: "Aide pour commander et coordonnées des cuisines Mythos & Go.",
             },
-            { property: "og:title", content: "Mythos & Go account help" },
+            { property: "og:title", content: "Aide pour les comptes Mythos & Go" },
             { property: "og:type", content: "website" },
             { name: "twitter:card", content: "summary" },
           ]

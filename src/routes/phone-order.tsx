@@ -21,13 +21,13 @@ export const Route = createFileRoute("/phone-order")({
     meta:
       currentBrandId() === "mythos"
         ? [
-            { title: "Order by phone | Mythos & Go" },
+            { title: "Commander par téléphone | Mythos & Go" },
             {
               name: "description",
               content:
-                "Call Mythos & Go and confirm your kitchen, the pickup time or delivery availability.",
+                "Appelez Mythos & Go pour confirmer la cuisine, l’heure de cueillette ou la livraison.",
             },
-            { property: "og:title", content: "Order by phone | Mythos & Go" },
+            { property: "og:title", content: "Commander par téléphone | Mythos & Go" },
             { property: "og:type", content: "website" },
             { property: "og:url", content: canonicalUrl("/phone-order") },
             { name: "twitter:card", content: "summary_large_image" },

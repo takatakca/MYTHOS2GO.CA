@@ -27,11 +27,11 @@ export const Route = createFileRoute("/around-the-web")({
     if (currentBrandId() === "mythos") {
       return {
         meta: [
-          { title: "Around the web | Mythos & Go" },
+          { title: "Sur le web | Mythos & Go" },
           {
             name: "description",
             content:
-              "View the Saint-Léonard menu listing. For current availability, call the kitchen.",
+              "Voyez la fiche du menu de Saint-Léonard. Pour la disponibilité du moment, appelez la cuisine.",
           },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/around-the-web") }],

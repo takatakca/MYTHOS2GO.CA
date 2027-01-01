@@ -63,7 +63,9 @@ export function BrandFooter() {
               to="/order"
               className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
             >
-              {t("Order online", "Commander en ligne")}
+              {brand.id === "mythos"
+                ? t("Order by phone", "Commander par téléphone", "Pedir por teléfono")
+                : t("Order online", "Commander en ligne")}
             </Link>
             <Link
               to="/gift-cards"

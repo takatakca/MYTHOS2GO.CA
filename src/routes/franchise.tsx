@@ -20,10 +20,10 @@ export const Route = createFileRoute("/franchise")({
     if (currentBrandId() === "mythos") {
       return {
         meta: [
-          { title: "Franchise inquiries | Mythos & Go" },
+          { title: "Demandes de franchise | Mythos & Go" },
           {
             name: "description",
-            content: "Call Mythos & Go to ask who handles franchise inquiries.",
+            content: "Appelez Mythos & Go pour savoir à qui adresser une demande de franchise.",
           },
         ],
         links: [{ rel: "canonical", href: canonicalUrl("/franchise") }],

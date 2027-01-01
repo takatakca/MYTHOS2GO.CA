@@ -7,6 +7,8 @@ import { MenuImage } from "@/components/menu/menu-item-image";
 import { isItemAvailableAt, type LineSelections } from "@/lib/cart";
 import { menuRepository } from "@/lib/menu-repository";
 import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
+import { useBrand } from "@/context/brand";
+import { brandItems } from "@/lib/brand/facts";
 import {
   checkSelections,
   chosenIds,
@@ -62,10 +64,15 @@ export function ItemSheet({
   const missing = checkSelections(groups, selections).missing;
   const unitPrice = item?.price != null ? item.price + optionsTotal(groups, selections) : null;
   const unpricedOptions = groups.some((g) => g.choices.some((c) => c.priceDelta === null));
-  const pairings = useMemo(
-    () => (item ? menuRepository.getRelatedItems(item.id, locationId, 6) : []),
-    [item, locationId],
-  );
+  const brand = useBrand();
+  const pairings = useMemo(() => {
+    if (!item) return [];
+    if (brand.id !== "mythos") return menuRepository.getRelatedItems(item.id, locationId, 6);
+    // The catalogue is shared by the whole group: Mythos only suggests its own dishes.
+    return brandItems(brand)
+      .filter((dish) => dish.id !== item.id && isItemAvailableAt(dish, locationId))
+      .slice(0, 6);
+  }, [item, locationId, brand]);
 
   if (!item) return null;
   const name = localizedName(item, lang);

@@ -46,10 +46,10 @@ jobs:
           for page in track faq support help; do
             curl -fsS "$origin/$page" --output "$RUNNER_TEMP/mythos-page.html"
             case "$page" in
-              track) heading='Track your order' ;;
+              track) heading='Suivre votre commande' ;;
               faq) heading='FAQ' ;;
-              support) heading='How can we' ;;
-              help) heading='Mythos &amp; Go Help centre' ;;
+              support) heading='Comment pouvons-nous' ;;
+              help) heading='Centre d’aide Mythos &amp; Go' ;;
             esac
             grep -Eq "<h1[^>]*>$heading" "$RUNNER_TEMP/mythos-page.html" || {
               echo "Missing customer heading on /$page"

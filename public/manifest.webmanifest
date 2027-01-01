@@ -1,44 +1,44 @@
 {
-  "name": "PPP Pizzeria Montreal",
-  "short_name": "PPP Pizzeria",
-  "description": "Order chicken, pizza and poutine from PPP Pizzeria Montreal, Notre-Dame-de-Grâce.",
+  "name": "Mythos & Go",
+  "short_name": "Mythos & Go",
+  "description": "Gyros et souvlaki à Notre-Dame-de-Grâce et Saint-Léonard, Montréal.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
-  "lang": "en-CA",
+  "lang": "fr-CA",
   "categories": [
     "food",
     "shopping"
   ],
   "icons": [
     {
-      "src": "/icons/ppp-512.png",
-      "sizes": "512x512",
+      "src": "/icons/mythos-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/ppp-512.png",
+      "src": "/icons/mythos-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any"
     }
   ],
   "shortcuts": [
     {
-      "name": "Order now",
+      "name": "Commander par téléphone",
       "url": "/order"
     },
     {
-      "name": "Full menu",
+      "name": "Menu complet",
       "url": "/menu"
     },
     {
-      "name": "Deals",
-      "url": "/offers"
+      "name": "Nos cuisines",
+      "url": "/locations"
     }
   ]
 }
